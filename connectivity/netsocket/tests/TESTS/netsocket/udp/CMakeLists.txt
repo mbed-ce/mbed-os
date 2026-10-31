@@ -42,6 +42,10 @@ if("MBED_CONF_TARGET_NETWORK_DEFAULT_INTERFACE_TYPE=MESH" IN_LIST MBED_CONFIG_DE
     set(TEST_SKIPPED "LwIP does not support mesh networking.")
 endif()
 
+if(NOT NETWORK_SUPPORTS_IPV6)
+    set(TEST_SKIPPED "This test requires an IPv6 internet connection!")
+endif()
+
 mbed_greentea_add_test(
     TEST_NAME
         mbed-connectivity-netsocket-lwipstack-udp
