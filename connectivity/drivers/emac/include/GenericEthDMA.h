@@ -509,6 +509,7 @@ namespace mbed {
             // the cache line size. Otherwise, doing a cache invalidate on the buffer can destroy data after the
             // end of the buffer.
             rxPoolPayloadSize -= rxPoolPayloadSize % RX_BUFFER_ALIGN;
+
             MBED_ASSERT(rxPoolPayloadSize > 0);
 
             rxBuildIndex = 0;
