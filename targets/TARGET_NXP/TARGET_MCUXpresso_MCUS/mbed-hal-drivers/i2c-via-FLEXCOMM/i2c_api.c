@@ -23,6 +23,7 @@
 #include "pinmap.h"
 #include "fsl_i2c.h"
 #include "PeripheralPins.h"
+#include <stdio.h>
 
 /* Array of I2C peripheral base address. */
 static I2C_Type *const i2c_addrs[] = I2C_BASE_PTRS;
@@ -191,11 +192,16 @@ int i2c_write(i2c_t *obj, int address, const char *data, int length, int stop)
             return I2C_ERROR_NO_SLAVE;
         }
 
-        if (((I2C_GetStatusFlags(base) & I2C_STAT_MSTSTATE_MASK) >> I2C_STAT_MSTSTATE_SHIFT) == I2C_STAT_MSTCODE_NACKADR) {
-            i2c_stop(obj);
+        // Wait for transaction to occur in HW
+        uint32_t status;
+        while (!((status = I2C_GetStatusFlags(base)) & kI2C_MasterPendingFlag))
+        {}
+
+        i2c_stop(obj);
+
+        if (status & kI2C_MasterAddrNackFlag) {
             return I2C_ERROR_NO_SLAVE;
         } else {
-            i2c_stop(obj);
             return length;
         }
     }
@@ -273,13 +279,13 @@ int i2c_byte_write(i2c_t *obj, int data)
     } while ((status & I2C_STAT_MSTPENDING_MASK) == 0);
 
     /* Check if arbitration lost */
-    if (status & I2C_STAT_MSTARBLOSS_MASK) {
+    if (status & kI2C_MasterArbitrationLostFlag) {
         I2C_MasterClearStatusFlags(base, I2C_STAT_MSTARBLOSS_MASK);
         ret_value = 2;
     }
 
     /* Check if no acknowledgement (NAK) */
-    if (((status & I2C_STAT_MSTSTATE_MASK) >> I2C_STAT_MSTSTATE_SHIFT) == I2C_STAT_MSTCODE_NACKDAT) {
+    if (status & (kI2C_MasterAddrNackFlag | kI2C_MasterDataNackFlag)) {
         ret_value = 0;
     }
 
