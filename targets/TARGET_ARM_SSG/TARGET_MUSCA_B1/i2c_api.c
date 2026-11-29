@@ -42,14 +42,6 @@
 extern const PinMap PinMap_I2C_SDA[];
 extern const PinMap PinMap_I2C_SCL[];
 
-/* Extend the return values defined in i2c_api.h */
-enum {
-    I2C_ERROR_NONE = 0,
-    /* I2C_ERROR_NO_SLAVE = -1,
-     * I2C_ERROR_BUS_BUSY = -2, */
-    I2C_ERROR_GENERAL = -3
-};
-
 void i2c_init(i2c_t *obj, PinName sda, PinName scl)
 {
     enum i2c_ip6510_error_t ret;
@@ -139,7 +131,7 @@ int i2c_read(i2c_t *obj, int address, char *data, int length, int stop)
             stop, (uint32_t*)(&length));
 
     if (ret != I2C_IP6510_ERR_NONE) {
-        return I2C_ERROR_GENERAL;
+        return I2C_ERROR_OTHER;
     }
 
     return length;
@@ -165,7 +157,7 @@ int i2c_write(i2c_t *obj, int address, const char *data, int length, int stop)
             stop, (uint32_t*)(&length));
 
     if (ret != I2C_IP6510_ERR_NONE) {
-        return I2C_ERROR_GENERAL;
+        return I2C_ERROR_OTHER;
     }
     return length;
 }
@@ -249,7 +241,7 @@ int i2c_byte_read(i2c_t *obj, int last)
             case BYTE_TRANSFER_STATE_START:
             default:
                 /* Reading is invalid in these states */
-                return I2C_ERROR_GENERAL;
+                return I2C_ERROR_INVALID_USAGE;
         }
     } else {
         /* In slave mode the driver only writes and reads data from the

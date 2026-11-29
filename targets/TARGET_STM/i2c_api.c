@@ -1141,8 +1141,8 @@ int i2c_stop(i2c_t *obj)
         return I2C_ERROR_NONE;
     }
     else if(!(obj_s->state == STM_I2C_PENDING_START
-        || obj_s->state == STM_I2C_SB_READ_IN_PROGRESS
-        || obj_s->state == STM_I2C_SB_WRITE_IN_PROGRESS))
+            || obj_s->state == STM_I2C_SB_READ_IN_PROGRESS
+            || obj_s->state == STM_I2C_SB_WRITE_IN_PROGRESS))
     {
         // Cannot use single-byte functions while a transaction is in progress.
         return I2C_ERROR_INVALID_USAGE;

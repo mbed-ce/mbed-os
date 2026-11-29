@@ -80,9 +80,9 @@ I2C::Result I2C::write(int address, const char *data, int length, bool repeated)
     lock();
 
     if (_i2c.state != MBED_HAL_I2C_STATE_IDLE 
-        && _i2c.state != MBED_HAL_I2C_STATE_HOLDING_BUS 
-        && _i2c.state != MBED_HAL_I2C_STATE_BYTE_READ 
-        && _i2c.state != MBED_HAL_I2C_STATE_BYTE_WRITE) {
+            && _i2c.state != MBED_HAL_I2C_STATE_HOLDING_BUS
+            && _i2c.state != MBED_HAL_I2C_STATE_BYTE_READ
+            && _i2c.state != MBED_HAL_I2C_STATE_BYTE_WRITE) {
         // Invalid state for write
         unlock();
         return Result::INVALID_STATE;
@@ -116,9 +116,9 @@ I2C::Result I2C::read(int address, char *data, int length, bool repeated)
     lock();
 
     if (_i2c.state != MBED_HAL_I2C_STATE_IDLE 
-        && _i2c.state != MBED_HAL_I2C_STATE_HOLDING_BUS 
-        && _i2c.state != MBED_HAL_I2C_STATE_BYTE_READ 
-        && _i2c.state != MBED_HAL_I2C_STATE_BYTE_WRITE) {
+            && _i2c.state != MBED_HAL_I2C_STATE_HOLDING_BUS
+            && _i2c.state != MBED_HAL_I2C_STATE_BYTE_READ
+            && _i2c.state != MBED_HAL_I2C_STATE_BYTE_WRITE) {
         // Invalid state for read
         unlock();
         return Result::INVALID_STATE;
@@ -147,10 +147,10 @@ int I2C::start()
 
     int ret = I2C_ERROR_INVALID_USAGE;
     if (_i2c.state == MBED_HAL_I2C_STATE_IDLE
-        || _i2c.state == MBED_HAL_I2C_STATE_HOLDING_BUS 
-        || (_i2c.state == MBED_HAL_I2C_STATE_ADDRESSED && i2c_get_capabilities()->supports_zero_length_transfer_single_byte) 
-        || _i2c.state == MBED_HAL_I2C_STATE_BYTE_READ
-        || _i2c.state == MBED_HAL_I2C_STATE_BYTE_WRITE) {
+            || _i2c.state == MBED_HAL_I2C_STATE_HOLDING_BUS
+            || (_i2c.state == MBED_HAL_I2C_STATE_ADDRESSED && i2c_get_capabilities()->supports_zero_length_transfer_single_byte)
+            || _i2c.state == MBED_HAL_I2C_STATE_BYTE_READ
+            || _i2c.state == MBED_HAL_I2C_STATE_BYTE_WRITE) {
         // Valid state for start
         i2c_start(&_i2c);
         _i2c.state = MBED_HAL_I2C_STATE_STARTED;
@@ -180,8 +180,8 @@ I2C::Result I2C::write_byte(int data)
 
     Result result = Result::INVALID_STATE;
     if (_i2c.state == MBED_HAL_I2C_STATE_STARTED 
-        || _i2c.state == MBED_HAL_I2C_STATE_ADDRESSED 
-        || _i2c.state == MBED_HAL_I2C_STATE_BYTE_WRITE) {
+            || _i2c.state == MBED_HAL_I2C_STATE_ADDRESSED
+            || _i2c.state == MBED_HAL_I2C_STATE_BYTE_WRITE) {
 
         int hal_result = i2c_byte_write(&_i2c, data);
         switch (hal_result) {
@@ -231,9 +231,9 @@ int I2C::stop()
 
     int ret = I2C_ERROR_INVALID_USAGE;
     if (_i2c.state == MBED_HAL_I2C_STATE_STARTED
-        || _i2c.state == MBED_HAL_I2C_STATE_ADDRESSED
-        || _i2c.state == MBED_HAL_I2C_STATE_BYTE_READ
-        || _i2c.state == MBED_HAL_I2C_STATE_BYTE_WRITE) {
+            || _i2c.state == MBED_HAL_I2C_STATE_ADDRESSED
+            || _i2c.state == MBED_HAL_I2C_STATE_BYTE_READ
+            || _i2c.state == MBED_HAL_I2C_STATE_BYTE_WRITE) {
         // Valid state for stop
         i2c_stop(&_i2c);
         _i2c.state = MBED_HAL_I2C_STATE_IDLE;
@@ -314,9 +314,9 @@ int I2C::transfer(int address, const char *tx_buffer, int tx_length, char *rx_bu
     lock();
 
     if (_i2c.state != MBED_HAL_I2C_STATE_IDLE
-        && _i2c.state != MBED_HAL_I2C_STATE_HOLDING_BUS
-        && _i2c.state != MBED_HAL_I2C_STATE_BYTE_READ
-        && _i2c.state != MBED_HAL_I2C_STATE_BYTE_WRITE) {
+            && _i2c.state != MBED_HAL_I2C_STATE_HOLDING_BUS
+            && _i2c.state != MBED_HAL_I2C_STATE_BYTE_READ
+            && _i2c.state != MBED_HAL_I2C_STATE_BYTE_WRITE) {
         // Invalid state for new transaction
         unlock();
         return I2C_ERROR_INVALID_USAGE;
@@ -410,7 +410,7 @@ I2C::Result I2C::transfer_and_wait(int address, const char *tx_buffer, int tx_le
         if (result & I2C_EVENT_ERROR) {
             return Result::OTHER_ERROR;
         } else if ((result & I2C_EVENT_ERROR_NO_SLAVE)
-            || (result & I2C_EVENT_TRANSFER_EARLY_NACK)) {
+                || (result & I2C_EVENT_TRANSFER_EARLY_NACK)) {
             // Both of these events mean that a NACK was received somewhere.  Theoretically NO_SLAVE means
             // NACK while transmitting address and EARLY_NACK means nack during the write operation.
             // But these aren't distinguished in the Result enum and even some of the HALs treat them
