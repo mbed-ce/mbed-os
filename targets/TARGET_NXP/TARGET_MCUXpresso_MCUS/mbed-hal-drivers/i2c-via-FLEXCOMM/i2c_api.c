@@ -35,9 +35,12 @@ void i2c_init_direct(i2c_t *obj, const i2c_pinmap_t *pinmap)
 static void _i2c_init_direct(i2c_t *obj, const i2c_pinmap_t *pinmap)
 #endif
 {
+    mbed_flexcomm_claim(pinmap->peripheral, FCT_I2C);
+
     obj->i2c.instance = (uint32_t) pinmap->peripheral;
     obj->i2c.next_repeated_start = 0;
     obj->i2c.issue_start = 0;
+    obj->i2c.master_mode = true;
     MBED_ASSERT((int)obj->i2c.instance != NC);
 
     i2c_master_config_t master_config;
@@ -111,6 +114,11 @@ void i2c_init(i2c_t *obj, PinName sda, PinName scl)
     const i2c_pinmap_t explicit_i2c_pinmap = {peripheral, sda, sda_function, scl, scl_function};
 
     I2C_INIT_DIRECT(obj, &explicit_i2c_pinmap);
+}
+
+void i2c_free(i2c_t *obj) {
+    I2C_MasterDeinit(i2c_addrs[obj->i2c.instance]);
+    mbed_flexcomm_release(obj->i2c.instance);
 }
 
 int i2c_start(i2c_t *obj)
@@ -307,6 +315,7 @@ void i2c_slave_mode(i2c_t *obj, int enable_slave)
     slave_config.enableSlave = (bool)enable_slave;
 
     I2C_SlaveInit(i2c_addrs[obj->i2c.instance], &slave_config, 12000000);
+    obj->i2c.master_mode = false;
 }
 
 int i2c_slave_receive(i2c_t *obj)
