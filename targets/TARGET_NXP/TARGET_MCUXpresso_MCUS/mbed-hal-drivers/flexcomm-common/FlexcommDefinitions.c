@@ -45,6 +45,12 @@ void mbed_flexcomm_claim(MbedFlexcommName const flexcomm, MbedFlexcommType const
     const bool success = core_util_atomic_cas_u8(flexcommAllocations + flexcomm, &expectedCurrValueAndActualValue, type);
 
     if (!success) {
+        if (expectedCurrValueAndActualValue == type) {
+            // Already claimed as the desired type? This is OK, this must not error to support use cases
+            // like re-initializing an existing SPI peripheral without explicitly freeing it, which _is_ allowed.
+            return;
+        }
+
         char errMsg[128];
         snprintf(errMsg, sizeof(errMsg), "Failed to claim Flexcomm%d as %s, it is already allocated as %s!",
             flexcomm, mbed_flexcomm_type_to_string(type), mbed_flexcomm_type_to_string(expectedCurrValueAndActualValue));

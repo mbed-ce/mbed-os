@@ -22,43 +22,43 @@
 void mbed_flexcomm_enable(MbedFlexcommName flexcomm) {
     switch (flexcomm) {
         case Flexcomm0:
-            CLOCK_AttachClk(kFRO12M_to_FLEXCOMM0);
+            CLOCK_AttachClk(kFRO_HF_to_FLEXCOMM0);
             RESET_PeripheralReset(kFC0_RST_SHIFT_RSTn);
             break;
         case Flexcomm1:
-            CLOCK_AttachClk(kFRO12M_to_FLEXCOMM1);
+            CLOCK_AttachClk(kFRO_HF_to_FLEXCOMM1);
             RESET_PeripheralReset(kFC1_RST_SHIFT_RSTn);
             break;
         case Flexcomm2:
-            CLOCK_AttachClk(kFRO12M_to_FLEXCOMM2);
+            CLOCK_AttachClk(kFRO_HF_to_FLEXCOMM2);
             RESET_PeripheralReset(kFC2_RST_SHIFT_RSTn);
             break;
         case Flexcomm3:
-            CLOCK_AttachClk(kFRO12M_to_FLEXCOMM3);
+            CLOCK_AttachClk(kFRO_HF_to_FLEXCOMM3);
             RESET_PeripheralReset(kFC3_RST_SHIFT_RSTn);
             break;
         case Flexcomm4:
-            CLOCK_AttachClk(kFRO12M_to_FLEXCOMM4);
+            CLOCK_AttachClk(kFRO_HF_to_FLEXCOMM4);
             RESET_PeripheralReset(kFC4_RST_SHIFT_RSTn);
             break;
         case Flexcomm5:
-            CLOCK_AttachClk(kFRO12M_to_FLEXCOMM5);
+            CLOCK_AttachClk(kFRO_HF_to_FLEXCOMM5);
             RESET_PeripheralReset(kFC5_RST_SHIFT_RSTn);
             break;
         case Flexcomm6:
-            CLOCK_AttachClk(kFRO12M_to_FLEXCOMM6);
+            CLOCK_AttachClk(kFRO_HF_to_FLEXCOMM6);
             RESET_PeripheralReset(kFC6_RST_SHIFT_RSTn);
             break;
         case Flexcomm7:
-            CLOCK_AttachClk(kFRO12M_to_FLEXCOMM7);
+            CLOCK_AttachClk(kFRO_HF_to_FLEXCOMM7);
             RESET_PeripheralReset(kFC7_RST_SHIFT_RSTn);
             break;
         case Flexcomm8:
-            CLOCK_AttachClk(kFRO12M_to_FLEXCOMM8);
+            CLOCK_AttachClk(kFRO_HF_to_FLEXCOMM8);
             RESET_PeripheralReset(kFC8_RST_SHIFT_RSTn);
             break;
         case Flexcomm9:
-            CLOCK_AttachClk(kFRO12M_to_FLEXCOMM9);
+            CLOCK_AttachClk(kFRO_HF_to_FLEXCOMM9);
             RESET_PeripheralReset(kFC9_RST_SHIFT_RSTn);
             break;
     }
@@ -66,5 +66,8 @@ void mbed_flexcomm_enable(MbedFlexcommName flexcomm) {
 
 uint32_t mbed_flexcomm_get_clock(MbedFlexcommName flexcomm) {
     (void)flexcomm;
-    return 12000000;
+
+    const uint32_t fro_freq = SYSCON->FROCTRL & SYSCON_FROCTRL_SEL_MASK ? 96000000 : 48000000;
+    const uint32_t fro_div = (SYSCON->FROHFCLKDIV & SYSCON_FROHFCLKDIV_DIV_MASK) + 1;
+    return fro_freq / fro_div;
 }

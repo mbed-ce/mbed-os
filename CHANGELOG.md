@@ -41,6 +41,10 @@ A message that notes the main changes in the update.
 - Fixed spurious "Error setting semaphore" message when powering down CYW43xxx Wi-Fi driver
 - All Kinetis board definitions now use the modern `ARDUINO_UNO` form factor instead of the deprecated `ARDUINO` form factor
 - KL43: Fix speed of us ticker (3MHz) not matching value of `US_TICKER_PERIOD_DEN` constant. This caused inconsistencies such as `wait_us()` not waiting the correct amount of time.
+- LPC546xx:
+  - Sending 16-bit words with the transactional SPI API now works correctly
+  - Fixed incomplete pinmaps, all Flexcomm pins now mapped
+  - Flexcomm clock source changed to 48MHz instead of 12MHz, enabling higher UART baudrates to be hit (theoretically up to 9.6MHz)
 
 ### Removed
 - `LPC54114` target removed (due to low/no current usage and the high effort that would be required to update it)

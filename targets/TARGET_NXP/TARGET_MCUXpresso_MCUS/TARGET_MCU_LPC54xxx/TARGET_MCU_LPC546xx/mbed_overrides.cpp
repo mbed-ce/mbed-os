@@ -31,6 +31,12 @@ void mbed_sdk_init()
     BOARD_BootClockFROHF96M(); /* Boot up FROHF96M for SPIFI to use*/
     LPC_CLOCK_RUN; /* Increase clock to full speed based on chip ID */
 
+    // Annoyingly the clocks tool generated code does not configure the FRO_HF oscillator at boot since it doesn't
+    // see anything using this clock (we enable the flexcomms later) and/or it seems to be bugged.
+    // So we have to do this manually.
+    SYSCON->FROHFCLKDIV |= SYSCON_FROHFCLKDIV_DIV(1); // Divide by 2
+    SYSCON->FROCTRL |= SYSCON_FROCTRL_HSPDCLK_MASK;
+
 #ifdef MBED_RAM_BANK_SDRAM_START
     mbed_lpc546xx_init_sdram();
 #endif

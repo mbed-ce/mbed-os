@@ -161,13 +161,26 @@ int spi_master_write(spi_t *obj, int value)
 int spi_master_block_write(spi_t *obj, const char *tx_buffer, int tx_length,
                            char *rx_buffer, int rx_length, char write_fill)
 {
-    int total = (tx_length > rx_length) ? tx_length : rx_length;
+    size_t bytes_per_word = obj->bits > 8 ? 2 : 1;
+    const size_t total = ((tx_length > rx_length) ? tx_length : rx_length) / bytes_per_word;
 
-    for (int i = 0; i < total; i++) {
-        char out = (i < tx_length) ? tx_buffer[i] : write_fill;
-        char in = spi_master_write(obj, out);
-        if (i < rx_length) {
-            rx_buffer[i] = in;
+    for (size_t i = 0; i < total; i++) {
+
+        if (bytes_per_word == 2) {
+            const uint16_t out = (i < tx_length / bytes_per_word) ?
+                ((uint16_t *)tx_buffer)[i] :
+                ((uint16_t)write_fill << 8) | write_fill;
+            const uint16_t in = spi_master_write(obj, out);
+            if (i < rx_length / bytes_per_word) {
+                ((uint16_t *)rx_buffer)[i] = in;
+            }
+        }
+        else {
+            const uint8_t out = (i < tx_length) ? tx_buffer[i] : write_fill;
+            const uint8_t in = spi_master_write(obj, out);
+            if (i < rx_length) {
+                rx_buffer[i] = in;
+            }
         }
     }
 
@@ -191,6 +204,27 @@ int spi_slave_read(spi_t *obj)
 void spi_slave_write(spi_t *obj, int value)
 {
     SPI_WriteData(spi_address[obj->instance], (uint16_t)value, 0);
+}
+
+void spi_get_capabilities(PinName ssel, bool slave, spi_capabilities_t *cap)
+{
+    MBED_ASSERT(cap);
+
+    uint32_t ssel_flexcomm = pinmap_find_peripheral(ssel, PinMap_SPI_SSEL);
+
+    // Min clock divider = 1, max clock divider = 65536.
+    // The clock speed can theoretically vary based on flexcomm instance (though in practice it is the same so far)
+    // so try to use the ssel pin as a hint if provided.
+    cap->minimum_frequency = mbed_flexcomm_get_clock(ssel_flexcomm != (uint32_t)NC ? ssel_flexcomm : Flexcomm0) / 65536;
+    cap->maximum_frequency = mbed_flexcomm_get_clock(ssel_flexcomm != (uint32_t)NC ? ssel_flexcomm : Flexcomm0);
+
+    cap->word_length = 0b1111111111111000; // 4 through 16 bits
+    cap->slave_delay_between_symbols_ns = 0;
+    cap->clk_modes = 0x0F;
+    cap->support_slave_mode = true;
+    cap->hw_cs_handle = ssel_flexcomm != (uint32_t)NC;
+    cap->async_mode = false;
+    cap->tx_rx_buffers_equal_length = false;
 }
 
 const PinMap *spi_master_mosi_pinmap()
