@@ -16,6 +16,7 @@
 #ifndef MBED_OBJECTS_H
 #define MBED_OBJECTS_H
 
+#include <stdbool.h>
 #include "cmsis.h"
 #include "PortNames.h"
 #include "PeripheralNames.h"
