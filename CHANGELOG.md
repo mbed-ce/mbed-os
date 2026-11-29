@@ -16,7 +16,9 @@ A message that notes the main changes in the update.
 - All Kinetis K-series and KWx1-series targets gained support for DMA SPI transfers. This used to only be implemented for K64F-based targets.
 - Kinetis K-series targets gained support for open-drain I/O pins
 - Flash API is now supported on Teensy4.0/4.1
-- LPC546xx: An error will now be generated if you try to use the same Flexcomm instance for two different peripherals (e.g. use FC0 as both UART and SPI)
+- LPC546xx:
+  - An error will now be generated if you try to use the same Flexcomm instance for two different peripherals (e.g. use FC0 as both UART and SPI)
+  - `spi_get_capabilities()` is now supported
 
 ### Changed
 - All MCUX SDK drivers for all NXP devices have been updated to the latest version
