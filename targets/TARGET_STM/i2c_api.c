@@ -486,11 +486,6 @@ void i2c_init_internal(i2c_t *obj, const i2c_pinmap_t *pinmap)
         // Configure I2C pins
         obj_s->event_i2cIRQ = I2C1_EV_IRQn;
         obj_s->error_i2cIRQ = I2C1_ER_IRQn;
-
-#if defined(TARGET_STM32WL) || defined(TARGET_STM32WB)
-        /* In Stop2 mode, I2C1 and I2C2 instances are powered down (only I2C3 register content is kept) */
-        sleep_manager_lock_deep_sleep();
-#endif
     }
 #endif
 #if defined I2C2_BASE
@@ -500,11 +495,6 @@ void i2c_init_internal(i2c_t *obj, const i2c_pinmap_t *pinmap)
         __HAL_RCC_I2C2_CLK_ENABLE();
         obj_s->event_i2cIRQ = I2C2_EV_IRQn;
         obj_s->error_i2cIRQ = I2C2_ER_IRQn;
-
-#if defined(TARGET_STM32WL)
-        /* In Stop2 mode, I2C1 and I2C2 instances are powered down (only I2C3 register content is kept) */
-        sleep_manager_lock_deep_sleep();
-#endif
     }
 #endif
 #if defined I2C3_BASE
@@ -631,17 +621,11 @@ void i2c_deinit_internal(i2c_t *obj)
 #if defined I2C1_BASE
     if (obj_s->i2c == I2C_1) {
         __HAL_RCC_I2C1_CLK_DISABLE();
-#if defined(TARGET_STM32WL) || defined(TARGET_STM32WB)
-        sleep_manager_unlock_deep_sleep();
-#endif
     }
 #endif
 #if defined I2C2_BASE
     if (obj_s->i2c == I2C_2) {
         __HAL_RCC_I2C2_CLK_DISABLE();
-#if defined(TARGET_STM32WL)
-        sleep_manager_unlock_deep_sleep();
-#endif
     }
 #endif
 #if defined I2C3_BASE
@@ -688,6 +672,18 @@ void i2c_deinit_internal(i2c_t *obj)
     pin_function(obj_s->sda, STM_PIN_DATA(STM_MODE_ANALOG, GPIO_NOPULL, 0));
     pin_function(obj_s->scl, STM_PIN_DATA(STM_MODE_ANALOG, GPIO_NOPULL, 0));
 
+#if (defined(TARGET_STM32WB) || defined(TARGET_STM32WL)) && defined(I2C1_BASE)
+    if (obj_s->i2c == I2C_1) {
+            sleep_manager_unlock_deep_sleep();
+    }
+#endif
+
+#if defined(TARGET_STM32WL) && defined(I2C2_BASE)
+    if (obj_s->i2c == I2C_2) {
+        sleep_manager_unlock_deep_sleep();
+    }
+#endif
+
     obj_s->sda = NC;
     obj_s->scl = NC;
     obj_s->i2c = (I2CName)NC;
@@ -703,6 +699,21 @@ static void _i2c_init_direct(i2c_t *obj, const i2c_pinmap_t *pinmap)
 {
     memset(obj, 0, sizeof(*obj));
     i2c_init_internal(obj, pinmap);
+
+#if (defined(TARGET_STM32WB) || defined(TARGET_STM32WL))
+    struct i2c_s *obj_s = I2C_S(obj);
+#if (defined(TARGET_STM32WB) || defined(TARGET_STM32WL)) && defined(I2C1_BASE)
+    if (obj_s->i2c == I2C_1) {
+        sleep_manager_lock_deep_sleep();
+    }
+#endif
+
+#if defined(TARGET_STM32WL) && defined(I2C2_BASE)
+    if (obj_s->i2c == I2C_2) {
+        sleep_manager_lock_deep_sleep();
+    }
+#endif
+#endif
 }
 
 void i2c_init(i2c_t *obj, PinName sda, PinName scl)
@@ -920,7 +931,7 @@ int i2c_start(i2c_t *obj)
     }
 
     obj_s->bus_held = true;
-    return 0;
+    return I2C_ERROR_NONE;
 }
 
 int i2c_stop(i2c_t *obj)
@@ -945,7 +956,7 @@ int i2c_stop(i2c_t *obj)
     int timeout = FLAG_TIMEOUT;
     while (__HAL_I2C_GET_FLAG(&obj_s->handle, I2C_FLAG_BUSY)) {
         if ((timeout--) == 0) {
-            return -1;
+            return I2C_ERROR_OTHER;
         }
     }
 
@@ -954,7 +965,7 @@ int i2c_stop(i2c_t *obj)
         __HAL_I2C_CLEAR_FLAG(handle, I2C_FLAG_AF);
     }
 
-    return 0;
+    return I2C_ERROR_NONE;;
 }
 
 int i2c_byte_read(i2c_t *obj, int last)
@@ -1033,9 +1044,7 @@ static uint32_t get_hal_xfer_options(struct i2c_s *obj_s, bool stop)
     const bool was_held = obj_s->bus_held;
     obj_s->bus_held = !stop;
 
-    if (!was_held) {
-        return stop ? I2C_FIRST_AND_LAST_FRAME : I2C_FIRST_FRAME;
-    }
+    if (!was_held) return stop ? I2C_FIRST_AND_LAST_FRAME : I2C_FIRST_FRAME;
 #else
     (void)obj_s;
 #endif
@@ -1060,7 +1069,8 @@ bool i2c_is_ready_for_transaction_start(stm_i2c_state state)
  * If currently in a single-byte operation, special reset logic is needed to get the peripheral
  * ready to repeated-start another transaction.  This function performs those steps if they are needed.
  */
-static int prep_for_restart_if_needed(struct i2c_s *obj_s) {
+static int prep_for_restart_if_needed(struct i2c_s *obj_s)
+{
     if (obj_s->state == STM_I2C_SB_READ_IN_PROGRESS || obj_s->state == STM_I2C_SB_WRITE_IN_PROGRESS) {
         // Force an end to the current operation by setting bytes remaining to 0 and RELOAD to false.
         // Without this, the I2C peripheral seems to refuse to send another start condition as it
@@ -1090,7 +1100,7 @@ int i2c_start(i2c_t *obj)
     // The I2C peripheral in this chip cannot issue a start condition without also sending the first address byte.
     // So, this function just has to set a flag, and we will send the actual start condition later.
     obj_s->state = STM_I2C_PENDING_START;
-    return 0;
+    return I2C_ERROR_NONE;
 }
 
 int i2c_stop(i2c_t *obj)
@@ -1098,11 +1108,12 @@ int i2c_stop(i2c_t *obj)
     struct i2c_s *obj_s = I2C_S(obj);
     I2C_HandleTypeDef *handle = &(obj_s->handle);
     int timeout;
+    
 #if DEVICE_I2CSLAVE
     if (obj_s->slave) {
         /*  re-init slave when stop is requested */
         i2c_init_internal(obj, NULL);
-        return 0;
+        return I2C_ERROR_NONE;
     }
 #endif
 
@@ -1122,7 +1133,16 @@ int i2c_stop(i2c_t *obj)
 
         return 0;
     }
-    else if(!(obj_s->state == STM_I2C_SB_READ_IN_PROGRESS || obj_s->state == STM_I2C_SB_WRITE_IN_PROGRESS))
+    else if (obj_s->state == STM_I2C_PENDING_START &&
+             __HAL_I2C_GET_FLAG(handle, I2C_FLAG_TC) == RESET)
+    {
+        // start() has not sent an address yet, so there is no frame to stop.
+        obj_s->state = STM_I2C_IDLE;
+        return I2C_ERROR_NONE;
+    }
+    else if(!(obj_s->state == STM_I2C_PENDING_START
+        || obj_s->state == STM_I2C_SB_READ_IN_PROGRESS
+        || obj_s->state == STM_I2C_SB_WRITE_IN_PROGRESS))
     {
         // Cannot use single-byte functions while a transaction is in progress.
         return I2C_ERROR_INVALID_USAGE;
@@ -1151,7 +1171,8 @@ int i2c_stop(i2c_t *obj)
     }
 
     timeout = BYTE_TIMEOUT;
-    while (!__HAL_I2C_GET_FLAG(handle, I2C_FLAG_STOPF)) {
+    while (!__HAL_I2C_GET_FLAG(handle, I2C_FLAG_STOPF))
+    {
         if ((timeout--) == 0) {
             return I2C_ERROR_BUS_BUSY;
         }
@@ -1173,7 +1194,7 @@ int i2c_stop(i2c_t *obj)
     // This function restores the I2C to IDLE state.
     obj_s->state = STM_I2C_IDLE;
 
-    return 0;
+    return I2C_ERROR_NONE;
 }
 
 int i2c_byte_read(i2c_t *obj, int last)
@@ -1353,7 +1374,10 @@ int i2c_read(i2c_t *obj, int address, char *data, int length, int stop)
         return I2C_ERROR_INVALID_USAGE;
     }
 
-    prep_for_restart_if_needed(obj_s);
+    int restart_result = prep_for_restart_if_needed(obj_s);
+    if (restart_result != I2C_ERROR_NONE) {
+        return restart_result;
+    }
 
     xferOptions = get_hal_xfer_options(obj_s, stop);
 #endif
@@ -1425,7 +1449,10 @@ int i2c_write(i2c_t *obj, int address, const char *data, int length, int stop)
         return I2C_ERROR_INVALID_USAGE;
     }
 
-    prep_for_restart_if_needed(obj_s);
+    int restart_result = prep_for_restart_if_needed(obj_s);
+    if (restart_result != I2C_ERROR_NONE) {
+        return restart_result;
+    }
 
     xferOptions = get_hal_xfer_options(obj_s, stop);
 #endif
@@ -1479,6 +1506,26 @@ int i2c_write(i2c_t *obj, int address, const char *data, int length, int stop)
     return count;
 }
 
+
+#if DEVICE_I2C_ASYNCH
+static void i2c_async_read_start_failed(i2c_t *obj, I2C_HandleTypeDef *hi2c)
+{
+    struct i2c_s *obj_s = I2C_S(obj);
+
+    // The HAL sets Mode to NONE before calling the TX completion callback, so
+    // HAL_I2C_Master_Abort_IT rejects this case. End the held frame with STOP.
+#if defined(I2C_IP_VERSION_V1)
+    hi2c->Instance->CR1 |= I2C_CR1_STOP;
+    obj_s->bus_held = false;
+#else
+    hi2c->Instance->CR2 |= I2C_CR2_STOP;
+#endif
+    i2c_ev_err_disable(obj);
+    STM_I2C_SET_STATE(obj_s, STM_I2C_IDLE);
+    obj_s->event |= I2C_EVENT_ERROR;
+}
+#endif
+
 void HAL_I2C_MasterTxCpltCallback(I2C_HandleTypeDef *hi2c)
 {
     /* Get object ptr based on handler ptr */
@@ -1490,7 +1537,10 @@ void HAL_I2C_MasterTxCpltCallback(I2C_HandleTypeDef *hi2c)
     if (obj_s->async_tx_pending) {
         obj_s->async_tx_pending = false;
         uint32_t XferOperation = get_hal_xfer_options(obj_s, obj_s->stop);
-        HAL_I2C_Master_Seq_Receive_IT(hi2c, obj_s->address, (uint8_t *)obj->rx_buff.buffer, obj->rx_buff.length, XferOperation);
+        if (HAL_I2C_Master_Seq_Receive_IT(hi2c, obj_s->address, (uint8_t *)obj->rx_buff.buffer,
+                                          obj->rx_buff.length, XferOperation) != HAL_OK) {
+            i2c_async_read_start_failed(obj, hi2c);
+        }
     } else
 #elif defined(I2C_IP_VERSION_V2)
     if(obj_s->state == STM_I2C_ASYNC_WRITE_IN_PROGRESS)
@@ -1499,9 +1549,12 @@ void HAL_I2C_MasterTxCpltCallback(I2C_HandleTypeDef *hi2c)
         {
             // This is a write-then-read transaction, switch to reading.
             uint32_t xferOptions = get_hal_xfer_options(obj_s, obj_s->stop);
-            HAL_I2C_Master_Seq_Receive_IT(hi2c, obj_s->address, (uint8_t *) obj->rx_buff.buffer, obj->rx_buff.length,
-                                          xferOptions);
-            obj_s->state = STM_I2C_ASYNC_READ_IN_PROGRESS;
+            if (HAL_I2C_Master_Seq_Receive_IT(hi2c, obj_s->address, (uint8_t *) obj->rx_buff.buffer,
+                                              obj->rx_buff.length, xferOptions) == HAL_OK) {
+                obj_s->state = STM_I2C_ASYNC_READ_IN_PROGRESS;
+            } else {
+                i2c_async_read_start_failed(obj, hi2c);
+            }
         }
         else
         {
@@ -1891,7 +1944,10 @@ int i2c_transfer_asynch(i2c_t *obj, const void *tx, size_t tx_length, void *rx, 
         return I2C_ERROR_BUS_BUSY;
     }
 
-    prep_for_restart_if_needed(obj_s);
+    int restart_result = prep_for_restart_if_needed(obj_s);
+    if (restart_result != I2C_ERROR_NONE) {
+        return restart_result;
+    }
 #endif
 
     /* Update object */
@@ -1940,6 +1996,7 @@ int i2c_transfer_asynch(i2c_t *obj, const void *tx, size_t tx_length, void *rx, 
 #if defined(I2C_IP_VERSION_V1)
         obj_s->bus_held = false;
 #endif
+        STM_I2C_SET_STATE(obj_s, STM_I2C_IDLE);
     }
     return (halRet == HAL_OK) ? I2C_ERROR_NONE : I2C_ERROR_OTHER;
 }
@@ -2509,7 +2566,6 @@ uint32_t i2c_get_timing(I2CName i2c, uint32_t current_timing, int current_hz,
     }
     return tim;
 }
-
 
 #endif /* I2C_IP_VERSION_V2 */
 

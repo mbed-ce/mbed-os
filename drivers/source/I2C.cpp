@@ -155,7 +155,7 @@ int I2C::start()
         i2c_start(&_i2c);
         _i2c.state = MBED_HAL_I2C_STATE_STARTED;
         lock_deep_sleep();
-        ret = I2C_ERROR_OTHER;
+        ret = I2C_ERROR_NONE;
     }
 
     unlock();
@@ -165,7 +165,7 @@ int I2C::start()
 int I2C::read_byte(bool ack)
 {
     lock();
-    int ret = -1 ;
+    int ret = I2C_ERROR_INVALID_USAGE;
     if (_i2c.state == MBED_HAL_I2C_STATE_ADDRESSED || _i2c.state == MBED_HAL_I2C_STATE_BYTE_READ) {
         ret = i2c_byte_read(&_i2c, !ack);
         _i2c.state = MBED_HAL_I2C_STATE_BYTE_READ;
@@ -319,7 +319,7 @@ int I2C::transfer(int address, const char *tx_buffer, int tx_length, char *rx_bu
         && _i2c.state != MBED_HAL_I2C_STATE_BYTE_WRITE) {
         // Invalid state for new transaction
         unlock();
-        return -1;
+        return I2C_ERROR_INVALID_USAGE;
     }
 
     const bool had_open_transaction = _i2c.state != MBED_HAL_I2C_STATE_IDLE;
@@ -328,7 +328,7 @@ int I2C::transfer(int address, const char *tx_buffer, int tx_length, char *rx_bu
             (tx_length > 0 && tx_buffer == nullptr) || (rx_length > 0 && rx_buffer == nullptr)) {
         // Invalid buffer or transfer length
         unlock();
-        return -1;
+        return I2C_ERROR_OTHER;
     }
 
     lock_deep_sleep();
@@ -344,7 +344,7 @@ int I2C::transfer(int address, const char *tx_buffer, int tx_length, char *rx_bu
     // Subscribe the HAL to all terminal events so driver cleanup does not depend
     // on which events the application requested for its callback.
     int result = i2c_transfer_asynch(&_i2c, (void *)tx_buffer, tx_length, (void *)rx_buffer, rx_length, address, stop, _irq.entry(), I2C_EVENT_ALL, _usage);
-    if (result != 0) {
+    if (result != I2C_ERROR_NONE) {
         // If the transfer failed to start, reset state and unlock deep sleep
         _callback = nullptr;
         _event_mask = 0;
@@ -354,7 +354,7 @@ int I2C::transfer(int address, const char *tx_buffer, int tx_length, char *rx_bu
         }
         _i2c.state = MBED_HAL_I2C_STATE_IDLE;
         unlock_deep_sleep();
-        result = -1;
+        result = I2C_ERROR_NO_SLAVE;
     }
     unlock();
     return result;
@@ -407,7 +407,9 @@ I2C::Result I2C::transfer_and_wait(int address, const char *tx_buffer, int tx_le
     } else {
         // Note: Cannot use a switch here because multiple flags might be set at the same time (possible
         // in the STM32 HAL code at least).
-        if ((result & I2C_EVENT_ERROR_NO_SLAVE) 
+        if (result & I2C_EVENT_ERROR) {
+            return Result::OTHER_ERROR;
+        } else if ((result & I2C_EVENT_ERROR_NO_SLAVE)
             || (result & I2C_EVENT_TRANSFER_EARLY_NACK)) {
             // Both of these events mean that a NACK was received somewhere.  Theoretically NO_SLAVE means
             // NACK while transmitting address and EARLY_NACK means nack during the write operation.
