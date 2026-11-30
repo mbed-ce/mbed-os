@@ -479,19 +479,6 @@
 #define MBED_PRETTY_FUNCTION __PRETTY_FUNCTION__
 #endif
 
-#if __DCACHE_PRESENT
-/// Name of the section where non-cached data is stored.
-#define MBED_NONCACHED_SECTION_NAME ".noncached"
-
-/// Attach to a global variable to put it in the noncached section.
-/// Note that this section is always zero-initialized at boot, and any initial value assigned to
-/// noncached values is ignored.
-#define MBED_NONCACHED MBED_SECTION(MBED_NONCACHED_SECTION_NAME)
-#else
-// empty define for compatibility
-#define MBED_NONCACHED
-#endif
-
 #ifndef MBED_PRINTF
 #if defined(__GNUC__)
 #define MBED_PRINTF(format_idx, first_param_idx) __attribute__ ((__format__(__printf__, format_idx, first_param_idx)))

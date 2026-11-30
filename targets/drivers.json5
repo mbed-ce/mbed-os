@@ -393,6 +393,9 @@
         "DEVICE_WATCHDOG": {
             "description": "Peripheral which resets the chip if software doesn't service it within a configurable amount of time.  Used to guard against software hangs.",
             "friendly_name": "Watchdog"
+        },
+        DEVICE_CPU_CACHE: {
+            description: "CPU cache which caches access to code and/or data memory for better speed."
         }
     }
 }

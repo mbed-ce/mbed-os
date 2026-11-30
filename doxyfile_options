@@ -2339,6 +2339,9 @@ PREDEFINED             = DOXYGEN_ONLY \
                          DEVICE_STORAGE \
                          DEVICE_WATCHDOG \
                          DEVICE_LOCALFILESYSTEM \
+                         DEVICE_CPU_CACHE \
+                         MBED_ICACHE_PRESENT \
+                         MBED_DCACHE_PRESENT \
                          TFM_LVL=1 \
                          MBEDTLS_ENTROPY_C \
                          MBEDTLS_CIPHER_MODE_CTR \

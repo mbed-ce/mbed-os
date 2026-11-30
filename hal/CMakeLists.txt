@@ -19,6 +19,11 @@ target_include_directories(mbed-core-flags
         include/hal
 )
 
+# Common CPU cache implementation, if used on this device
+if("CPU_CACHE_CMSIS_SCB" IN_LIST MBED_TARGET_LABELS)
+    target_include_directories(mbed-core-flags INTERFACE source/cpu_cache/CMSIS_SCB)
+endif()
+
 target_sources(mbed-core-sources
     INTERFACE
         source/LowPowerTickerWrapper.cpp
