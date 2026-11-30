@@ -118,7 +118,13 @@ void i2c_init(i2c_t *obj, PinName sda, PinName scl)
 }
 
 void i2c_free(i2c_t *obj) {
-    I2C_MasterDeinit(i2c_addrs[obj->i2c.instance]);
+    if(obj->i2c.master_mode) {
+        I2C_MasterDeinit(i2c_addrs[obj->i2c.instance]);
+    }
+    else {
+        I2C_SlaveDeinit(i2c_addrs[obj->i2c.instance]);
+    }
+
     mbed_flexcomm_release(obj->i2c.instance);
 }
 
@@ -321,7 +327,7 @@ void i2c_slave_mode(i2c_t *obj, int enable_slave)
     slave_config.enableSlave = (bool)enable_slave;
 
     I2C_SlaveInit(i2c_addrs[obj->i2c.instance], &slave_config, 12000000);
-    obj->i2c.master_mode = false;
+    obj->i2c.master_mode = !enable_slave;
 }
 
 int i2c_slave_receive(i2c_t *obj)
