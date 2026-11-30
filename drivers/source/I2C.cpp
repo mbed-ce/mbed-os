@@ -79,7 +79,7 @@ I2C::Result I2C::write(int address, const char *data, int length, bool repeated)
 
     lock();
 
-    if (_i2c.state != MBED_HAL_I2C_STATE_IDLE 
+    if (_i2c.state != MBED_HAL_I2C_STATE_IDLE
             && _i2c.state != MBED_HAL_I2C_STATE_HOLDING_BUS
             && _i2c.state != MBED_HAL_I2C_STATE_BYTE_READ
             && _i2c.state != MBED_HAL_I2C_STATE_BYTE_WRITE) {
@@ -115,7 +115,7 @@ I2C::Result I2C::read(int address, char *data, int length, bool repeated)
 
     lock();
 
-    if (_i2c.state != MBED_HAL_I2C_STATE_IDLE 
+    if (_i2c.state != MBED_HAL_I2C_STATE_IDLE
             && _i2c.state != MBED_HAL_I2C_STATE_HOLDING_BUS
             && _i2c.state != MBED_HAL_I2C_STATE_BYTE_READ
             && _i2c.state != MBED_HAL_I2C_STATE_BYTE_WRITE) {
@@ -179,7 +179,7 @@ I2C::Result I2C::write_byte(int data)
     lock();
 
     Result result = Result::INVALID_STATE;
-    if (_i2c.state == MBED_HAL_I2C_STATE_STARTED 
+    if (_i2c.state == MBED_HAL_I2C_STATE_STARTED
             || _i2c.state == MBED_HAL_I2C_STATE_ADDRESSED
             || _i2c.state == MBED_HAL_I2C_STATE_BYTE_WRITE) {
 
@@ -410,7 +410,7 @@ I2C::Result I2C::transfer_and_wait(int address, const char *tx_buffer, int tx_le
         if (result & I2C_EVENT_ERROR) {
             return Result::OTHER_ERROR;
         } else if ((result & I2C_EVENT_ERROR_NO_SLAVE)
-                || (result & I2C_EVENT_TRANSFER_EARLY_NACK)) {
+                   || (result & I2C_EVENT_TRANSFER_EARLY_NACK)) {
             // Both of these events mean that a NACK was received somewhere.  Theoretically NO_SLAVE means
             // NACK while transmitting address and EARLY_NACK means nack during the write operation.
             // But these aren't distinguished in the Result enum and even some of the HALs treat them
