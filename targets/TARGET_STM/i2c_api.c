@@ -1883,7 +1883,7 @@ int i2c_slave_write(i2c_t *obj, const char *data, int length)
 }
 #endif // DEVICE_I2CSLAVE
 
-#if DEVICE_SLEEP && defined(DEEPSTOP2) 
+#if DEVICE_SLEEP && defined(DEEPSTOP2)
 static void i2c_restore_from_deep_sleep(void)
 {
     for (uint32_t index = 0; index < I2C_NUM; index++) {

@@ -94,9 +94,9 @@ enum {
     I2C_ERROR_NONE = 0,
     I2C_ERROR_NO_SLAVE = -1,
     I2C_ERROR_BUS_BUSY = -2,
-    I2C_ERROR_TIMEOUT = -3,
-    I2C_ERROR_INVALID_USAGE = -4, // Invalid usage of the I2C API, e.g. by mixing single-byte and transactional function calls.
-    I2C_ERROR_OTHER = -5, ///< Other internal error
+    I2C_ERROR_INVALID_USAGE = -3, // Invalid usage of the I2C API, e.g. by mixing single-byte and transactional function calls.
+    I2C_ERROR_OTHER = -4, ///< Other internal error
+    I2C_ERROR_TIMEOUT = -5,
 };
 
 typedef struct {
