@@ -332,20 +332,25 @@ void i2c_slave_mode(i2c_t *obj, int enable_slave)
 
 int i2c_slave_receive(i2c_t *obj)
 {
-    uint32_t status_flags = I2C_GetStatusFlags(i2c_addrs[obj->i2c.instance]);
+    if(I2C_GetStatusFlags(i2c_addrs[obj->i2c.instance]) & kI2C_SlavePendingFlag) {
+        // Addressed, currently stretching clock. Advance to next state
+        i2c_addrs[obj->i2c.instance]->SLVCTL = I2C_SLVCTL_SLVCONTINUE_MASK;
 
-    if (status_flags & kI2C_SlaveSelected) {
-        if (((status_flags & I2C_STAT_SLVSTATE_MASK) >> I2C_STAT_SLVSTATE_SHIFT) == 0x1) {
-            // read addressed
-            return 1;
-        } else {
+        // Wait for next step
+        while(!(I2C_GetStatusFlags(i2c_addrs[obj->i2c.instance]) & kI2C_SlavePendingFlag)) {}
+
+        if(I2C_GetStatusFlags(i2c_addrs[obj->i2c.instance]) & kI2C_SlaveReceiveFlag) {
             // write addressed
             return 3;
         }
-    } else {
-        // slave not addressed
-        return 0;
+        else {
+            // read addressed
+            return 1;
+        }
     }
+
+    // slave not addressed
+    return 0;
 }
 
 int i2c_slave_read(i2c_t *obj, char *data, int length)
@@ -369,7 +374,7 @@ int i2c_slave_write(i2c_t *obj, const char *data, int length)
 void i2c_slave_address(i2c_t *obj, int idx, uint32_t address, uint32_t mask)
 {
     if ((idx >= 0) && (idx <= 3)) {
-        I2C_SlaveSetAddress(i2c_addrs[obj->i2c.instance], (i2c_slave_address_register_t)idx, address, false);
+        I2C_SlaveSetAddress(i2c_addrs[obj->i2c.instance], (i2c_slave_address_register_t)idx, address >> 1, false);
     }
 }
 #endif
