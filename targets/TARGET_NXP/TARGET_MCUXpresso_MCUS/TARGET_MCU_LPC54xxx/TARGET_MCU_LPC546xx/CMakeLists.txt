@@ -8,6 +8,7 @@ target_sources(mbed-mcu-lpc546xx INTERFACE
     PeripheralPins.c
     mbed_overrides.cpp
     mbed_mpu_lpc546xx.c
+    clock_config.c
 )
 
 add_subdirectory(TARGET_FF_LPC546XX)

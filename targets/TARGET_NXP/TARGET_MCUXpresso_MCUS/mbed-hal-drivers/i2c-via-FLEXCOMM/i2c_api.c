@@ -23,6 +23,7 @@
 #include "pinmap.h"
 #include "fsl_i2c.h"
 #include "PeripheralPins.h"
+#include <stdio.h>
 
 /* Array of I2C peripheral base address. */
 static I2C_Type *const i2c_addrs[] = I2C_BASE_PTRS;
@@ -35,9 +36,12 @@ void i2c_init_direct(i2c_t *obj, const i2c_pinmap_t *pinmap)
 static void _i2c_init_direct(i2c_t *obj, const i2c_pinmap_t *pinmap)
 #endif
 {
+    mbed_flexcomm_claim(pinmap->peripheral, FCT_I2C);
+
     obj->i2c.instance = (uint32_t) pinmap->peripheral;
     obj->i2c.next_repeated_start = 0;
     obj->i2c.issue_start = 0;
+    obj->i2c.master_mode = true;
     MBED_ASSERT((int)obj->i2c.instance != NC);
 
     i2c_master_config_t master_config;
@@ -113,6 +117,17 @@ void i2c_init(i2c_t *obj, PinName sda, PinName scl)
     I2C_INIT_DIRECT(obj, &explicit_i2c_pinmap);
 }
 
+void i2c_free(i2c_t *obj) {
+    if(obj->i2c.master_mode) {
+        I2C_MasterDeinit(i2c_addrs[obj->i2c.instance]);
+    }
+    else {
+        I2C_SlaveDeinit(i2c_addrs[obj->i2c.instance]);
+    }
+
+    mbed_flexcomm_release(obj->i2c.instance);
+}
+
 int i2c_start(i2c_t *obj)
 {
     obj->i2c.issue_start = 1;
@@ -183,11 +198,16 @@ int i2c_write(i2c_t *obj, int address, const char *data, int length, int stop)
             return I2C_ERROR_NO_SLAVE;
         }
 
-        if (((I2C_GetStatusFlags(base) & I2C_STAT_MSTSTATE_MASK) >> I2C_STAT_MSTSTATE_SHIFT) == I2C_STAT_MSTCODE_NACKADR) {
-            i2c_stop(obj);
+        // Wait for transaction to occur in HW
+        uint32_t status;
+        while (!((status = I2C_GetStatusFlags(base)) & kI2C_MasterPendingFlag))
+        {}
+
+        i2c_stop(obj);
+
+        if (status & kI2C_MasterAddrNackFlag) {
             return I2C_ERROR_NO_SLAVE;
         } else {
-            i2c_stop(obj);
             return length;
         }
     }
@@ -265,13 +285,13 @@ int i2c_byte_write(i2c_t *obj, int data)
     } while ((status & I2C_STAT_MSTPENDING_MASK) == 0);
 
     /* Check if arbitration lost */
-    if (status & I2C_STAT_MSTARBLOSS_MASK) {
+    if (status & kI2C_MasterArbitrationLostFlag) {
         I2C_MasterClearStatusFlags(base, I2C_STAT_MSTARBLOSS_MASK);
         ret_value = 2;
     }
 
     /* Check if no acknowledgement (NAK) */
-    if (((status & I2C_STAT_MSTSTATE_MASK) >> I2C_STAT_MSTSTATE_SHIFT) == I2C_STAT_MSTCODE_NACKDAT) {
+    if (status & (kI2C_MasterAddrNackFlag | kI2C_MasterDataNackFlag)) {
         ret_value = 0;
     }
 
@@ -307,6 +327,7 @@ void i2c_slave_mode(i2c_t *obj, int enable_slave)
     slave_config.enableSlave = (bool)enable_slave;
 
     I2C_SlaveInit(i2c_addrs[obj->i2c.instance], &slave_config, 12000000);
+    obj->i2c.master_mode = !enable_slave;
 }
 
 int i2c_slave_receive(i2c_t *obj)

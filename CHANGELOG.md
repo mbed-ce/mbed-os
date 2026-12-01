@@ -16,6 +16,9 @@ A message that notes the main changes in the update.
 - All Kinetis K-series and KWx1-series targets gained support for DMA SPI transfers. This used to only be implemented for K64F-based targets.
 - Kinetis K-series targets gained support for open-drain I/O pins
 - Flash API is now supported on Teensy4.0/4.1
+- LPC546xx:
+  - An error will now be generated if you try to use the same Flexcomm instance for two different peripherals (e.g. use FC0 as both UART and SPI)
+  - `spi_get_capabilities()` is now supported
 
 ### Changed
 - All MCUX SDK drivers for all NXP devices have been updated to the latest version
@@ -40,6 +43,11 @@ A message that notes the main changes in the update.
 - Fixed spurious "Error setting semaphore" message when powering down CYW43xxx Wi-Fi driver
 - All Kinetis board definitions now use the modern `ARDUINO_UNO` form factor instead of the deprecated `ARDUINO` form factor
 - KL43: Fix speed of us ticker (3MHz) not matching value of `US_TICKER_PERIOD_DEN` constant. This caused inconsistencies such as `wait_us()` not waiting the correct amount of time.
+- LPC546xx:
+  - Sending 16-bit words with the transactional SPI API now works correctly
+  - Fixed incomplete pinmaps, all Flexcomm pins now mapped
+  - Flexcomm clock source changed to 48MHz instead of 12MHz, enabling higher UART baudrates to be hit (theoretically up to 9.6MHz)
+  - Fixed I2C not detecting address NACKs and always reporting transactions as successful
 
 ### Removed
 - `LPC54114` target removed (due to low/no current usage and the high effort that would be required to update it)

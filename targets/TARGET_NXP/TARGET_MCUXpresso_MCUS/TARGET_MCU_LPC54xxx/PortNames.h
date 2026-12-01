@@ -17,6 +17,8 @@
 #ifndef MBED_PORTNAMES_H
 #define MBED_PORTNAMES_H
 
+#include "FlexcommDefinitions.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -26,18 +28,6 @@ typedef enum {
     Port1 = 1
 } PortName;
 
-typedef enum {
-    Flexcomm0 = 0,
-    Flexcomm1 = 1,
-    Flexcomm2 = 2,
-    Flexcomm3 = 3,
-    Flexcomm4 = 4,
-    Flexcomm5 = 5,
-    Flexcomm6 = 6,
-    Flexcomm7 = 7,
-    Flexcomm8 = 8,
-    Flexcomm9 = 9
-} FlexcommName;
 
 #ifdef __cplusplus
 }

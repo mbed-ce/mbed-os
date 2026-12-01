@@ -78,6 +78,8 @@ target_include_directories(mbed-mcu-lpc54xxx
 # Link Mbed HAL drivers
 target_sources(mbed-mcu-lpc54xxx
     INTERFACE
+        mbed-hal-drivers/flexcomm-common/FlexcommDefinitions.c
+        mbed-hal-drivers/flexcomm-common/FlexcommClockingLPC546xx.c
         mbed-hal-drivers/serial-via-FLEXCOMM/serial_api.c
         mbed-hal-drivers/gpio-via-LPC-GPIO/gpio_api.c
         mbed-hal-drivers/interruptin-via-PINT/gpio_irq_api.c
@@ -96,6 +98,7 @@ target_sources(mbed-mcu-lpc54xxx
 
 target_include_directories(mbed-mcu-lpc54xxx
     INTERFACE
+        mbed-hal-drivers/flexcomm-common
         mbed-hal-drivers/us-ticker-via-CTIMER
 )
 

@@ -31,6 +31,17 @@
 static SPI_Type *const spi_address[] = SPI_BASE_PTRS;
 static int baud_rate = 0;
 
+SPIName spi_get_peripheral_name(PinName mosi, PinName miso, PinName sclk)
+{
+    uint32_t spi_mosi = pinmap_peripheral(mosi, PinMap_SPI_MOSI);
+    uint32_t spi_miso = pinmap_peripheral(miso, PinMap_SPI_MISO);
+    uint32_t spi_sclk = pinmap_peripheral(sclk, PinMap_SPI_SCLK);
+    uint32_t spi_data = pinmap_merge(spi_mosi, spi_miso);
+
+    SPIName spi_instance = pinmap_merge(spi_sclk, spi_data);
+    return spi_instance;
+}
+
 #if STATIC_PINMAP_READY
 #define SPI_INIT_DIRECT spi_init_direct
 void spi_init_direct(spi_t *obj, const spi_pinmap_t *pinmap)
@@ -39,56 +50,12 @@ void spi_init_direct(spi_t *obj, const spi_pinmap_t *pinmap)
 static void _spi_init_direct(spi_t *obj, const spi_pinmap_t *pinmap)
 #endif
 {
+    mbed_flexcomm_claim(pinmap->peripheral, FCT_SPI);
+    mbed_flexcomm_enable(pinmap->peripheral);
+
     obj->instance = pinmap->peripheral;
     MBED_ASSERT((int)obj->instance != NC);
     obj->ssel_num = 0;
-
-    switch (obj->instance) {
-        case 0:
-            CLOCK_AttachClk(kFRO12M_to_FLEXCOMM0);
-            RESET_PeripheralReset(kFC0_RST_SHIFT_RSTn);
-            break;
-        case 1:
-            CLOCK_AttachClk(kFRO12M_to_FLEXCOMM1);
-            RESET_PeripheralReset(kFC1_RST_SHIFT_RSTn);
-            break;
-        case 2:
-            CLOCK_AttachClk(kFRO12M_to_FLEXCOMM2);
-            RESET_PeripheralReset(kFC2_RST_SHIFT_RSTn);
-            break;
-        case 3:
-            CLOCK_AttachClk(kFRO12M_to_FLEXCOMM3);
-            RESET_PeripheralReset(kFC3_RST_SHIFT_RSTn);
-            break;
-        case 4:
-            CLOCK_AttachClk(kFRO12M_to_FLEXCOMM4);
-            RESET_PeripheralReset(kFC4_RST_SHIFT_RSTn);
-            break;
-        case 5:
-            CLOCK_AttachClk(kFRO12M_to_FLEXCOMM5);
-            RESET_PeripheralReset(kFC5_RST_SHIFT_RSTn);
-            break;
-        case 6:
-            CLOCK_AttachClk(kFRO12M_to_FLEXCOMM6);
-            RESET_PeripheralReset(kFC6_RST_SHIFT_RSTn);
-            break;
-        case 7:
-            CLOCK_AttachClk(kFRO12M_to_FLEXCOMM7);
-            RESET_PeripheralReset(kFC7_RST_SHIFT_RSTn);
-            break;
-#if (FSL_FEATURE_SOC_SPI_COUNT > 8U)
-        case 8:
-            CLOCK_AttachClk(kFRO12M_to_FLEXCOMM8);
-            RESET_PeripheralReset(kFC8_RST_SHIFT_RSTn);
-            break;
-#endif
-#if (FSL_FEATURE_SOC_SPI_COUNT > 9U)
-        case 9:
-            CLOCK_AttachClk(kFRO12M_to_FLEXCOMM9);
-            RESET_PeripheralReset(kFC9_RST_SHIFT_RSTn);
-            break;
-#endif
-    }
 
     // pin out the spi pins
     if (pinmap->mosi_pin != NC) {
@@ -134,6 +101,7 @@ void spi_init(spi_t *obj, PinName mosi, PinName miso, PinName sclk, PinName ssel
 void spi_free(spi_t *obj)
 {
     SPI_Deinit(spi_address[obj->instance]);
+    mbed_flexcomm_release(obj->instance);
 }
 
 void spi_format(spi_t *obj, int bits, int mode, int slave)
@@ -164,7 +132,7 @@ void spi_format(spi_t *obj, int bits, int mode, int slave)
         if (baud_rate > 0) {
             master_config.baudRate_Bps = baud_rate;
         }
-        SPI_MasterInit(spi_address[obj->instance], &master_config, 12000000);
+        SPI_MasterInit(spi_address[obj->instance], &master_config, mbed_flexcomm_get_clock(obj->instance));
     }
 }
 
@@ -193,13 +161,26 @@ int spi_master_write(spi_t *obj, int value)
 int spi_master_block_write(spi_t *obj, const char *tx_buffer, int tx_length,
                            char *rx_buffer, int rx_length, char write_fill)
 {
-    int total = (tx_length > rx_length) ? tx_length : rx_length;
+    size_t bytes_per_word = obj->bits > 8 ? 2 : 1;
+    const size_t total = ((tx_length > rx_length) ? tx_length : rx_length) / bytes_per_word;
 
-    for (int i = 0; i < total; i++) {
-        char out = (i < tx_length) ? tx_buffer[i] : write_fill;
-        char in = spi_master_write(obj, out);
-        if (i < rx_length) {
-            rx_buffer[i] = in;
+    for (size_t i = 0; i < total; i++) {
+
+        if (bytes_per_word == 2) {
+            const uint16_t out = (i < tx_length / bytes_per_word) ?
+                ((uint16_t *)tx_buffer)[i] :
+                ((uint16_t)write_fill << 8) | write_fill;
+            const uint16_t in = spi_master_write(obj, out);
+            if (i < rx_length / bytes_per_word) {
+                ((uint16_t *)rx_buffer)[i] = in;
+            }
+        }
+        else {
+            const uint8_t out = (i < tx_length) ? tx_buffer[i] : write_fill;
+            const uint8_t in = spi_master_write(obj, out);
+            if (i < rx_length) {
+                rx_buffer[i] = in;
+            }
         }
     }
 
@@ -223,6 +204,27 @@ int spi_slave_read(spi_t *obj)
 void spi_slave_write(spi_t *obj, int value)
 {
     SPI_WriteData(spi_address[obj->instance], (uint16_t)value, 0);
+}
+
+void spi_get_capabilities(PinName ssel, bool slave, spi_capabilities_t *cap)
+{
+    MBED_ASSERT(cap);
+
+    uint32_t ssel_flexcomm = pinmap_find_peripheral(ssel, PinMap_SPI_SSEL);
+
+    // Min clock divider = 1, max clock divider = 65536.
+    // The clock speed can theoretically vary based on flexcomm instance (though in practice it is the same so far)
+    // so try to use the ssel pin as a hint if provided.
+    cap->minimum_frequency = mbed_flexcomm_get_clock(ssel_flexcomm != (uint32_t)NC ? ssel_flexcomm : Flexcomm0) / 65536;
+    cap->maximum_frequency = mbed_flexcomm_get_clock(ssel_flexcomm != (uint32_t)NC ? ssel_flexcomm : Flexcomm0);
+
+    cap->word_length = 0b1111111111111000; // 4 through 16 bits
+    cap->slave_delay_between_symbols_ns = 0;
+    cap->clk_modes = 0x0F;
+    cap->support_slave_mode = true;
+    cap->hw_cs_handle = ssel_flexcomm != (uint32_t)NC;
+    cap->async_mode = false;
+    cap->tx_rx_buffers_equal_length = false;
 }
 
 const PinMap *spi_master_mosi_pinmap()

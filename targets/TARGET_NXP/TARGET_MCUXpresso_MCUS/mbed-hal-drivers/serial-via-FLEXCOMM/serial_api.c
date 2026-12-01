@@ -47,64 +47,20 @@ void serial_init_direct(serial_t *obj, const serial_pinmap_t *pinmap)
 static void _serial_init_direct(serial_t *obj, const serial_pinmap_t *pinmap)
 #endif
 {
+    mbed_flexcomm_claim(pinmap->peripheral, FCT_UART);
+    mbed_flexcomm_enable(pinmap->peripheral);
+
     obj->index = (uint32_t)pinmap->peripheral;
     MBED_ASSERT((int)obj->index != NC);
 
     usart_config_t config;
-
-    switch (obj->index) {
-        case 0:
-            CLOCK_AttachClk(kFRO12M_to_FLEXCOMM0);
-            RESET_PeripheralReset(kFC0_RST_SHIFT_RSTn);
-            break;
-        case 1:
-            CLOCK_AttachClk(kFRO12M_to_FLEXCOMM1);
-            RESET_PeripheralReset(kFC1_RST_SHIFT_RSTn);
-            break;
-        case 2:
-            CLOCK_AttachClk(kFRO12M_to_FLEXCOMM2);
-            RESET_PeripheralReset(kFC2_RST_SHIFT_RSTn);
-            break;
-        case 3:
-            CLOCK_AttachClk(kFRO12M_to_FLEXCOMM3);
-            RESET_PeripheralReset(kFC3_RST_SHIFT_RSTn);
-            break;
-        case 4:
-            CLOCK_AttachClk(kFRO12M_to_FLEXCOMM4);
-            RESET_PeripheralReset(kFC4_RST_SHIFT_RSTn);
-            break;
-        case 5:
-            CLOCK_AttachClk(kFRO12M_to_FLEXCOMM5);
-            RESET_PeripheralReset(kFC5_RST_SHIFT_RSTn);
-            break;
-        case 6:
-            CLOCK_AttachClk(kFRO12M_to_FLEXCOMM6);
-            RESET_PeripheralReset(kFC6_RST_SHIFT_RSTn);
-            break;
-        case 7:
-            CLOCK_AttachClk(kFRO12M_to_FLEXCOMM7);
-            RESET_PeripheralReset(kFC7_RST_SHIFT_RSTn);
-            break;
-#if (FSL_FEATURE_SOC_USART_COUNT > 8U)
-        case 8:
-            CLOCK_AttachClk(kFRO12M_to_FLEXCOMM8);
-            RESET_PeripheralReset(kFC8_RST_SHIFT_RSTn);
-            break;
-#endif
-#if (FSL_FEATURE_SOC_USART_COUNT > 9U)
-        case 9:
-            CLOCK_AttachClk(kFRO12M_to_FLEXCOMM9);
-            RESET_PeripheralReset(kFC9_RST_SHIFT_RSTn);
-            break;
-#endif
-    }
 
     USART_GetDefaultConfig(&config);
     config.baudRate_Bps = 9600;
     config.enableTx = true;
     config.enableRx = true;
 
-    USART_Init(uart_addrs[obj->index], &config, 12000000);
+    USART_Init(uart_addrs[obj->index], &config, mbed_flexcomm_get_clock(pinmap->peripheral));
 
     pin_function(pinmap->tx_pin, pinmap->tx_function);
     pin_function(pinmap->rx_pin, pinmap->rx_function);
@@ -141,11 +97,12 @@ void serial_free(serial_t *obj)
 {
     USART_Deinit(uart_addrs[obj->index]);
     serial_irq_ids[obj->index] = 0;
+    mbed_flexcomm_release(obj->index);
 }
 
 void serial_baud(serial_t *obj, int baudrate)
 {
-    USART_SetBaudRate(uart_addrs[obj->index], (uint32_t)baudrate, 12000000);
+    USART_SetBaudRate(uart_addrs[obj->index], (uint32_t)baudrate, mbed_flexcomm_get_clock(obj->index));
 }
 
 void serial_format(serial_t *obj, int data_bits, SerialParity parity, int stop_bits)

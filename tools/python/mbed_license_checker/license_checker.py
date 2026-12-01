@@ -178,6 +178,8 @@ EXCLUDE_PATH_PATTERNS = [
     re.compile(r"TARGET_STM/.*STM32Cube_FW"),
     # There are also a few Pico SDK files missing headers
     re.compile(r"TARGET_RASPBERRYPI/pico-sdk"),
+    # MCUX Config Tools generated clock config files don't (always) have copyrights
+    re.compile(r"TARGET_NXP.*clock_config.[ch]"),
 ]
 
 FILE_PATTERNS_TO_CHECK = ["*.c", "*.cpp", "*.h", "*.hpp", "*.py"]

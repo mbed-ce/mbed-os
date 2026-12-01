@@ -71,7 +71,7 @@ void pin_mode(PinName pin, PinMode mode)
 
     if(mode & OpenDrain) {
         if(is_type_i_pin) {
-            MBED_ERROR1(MBED_MAKE_ERROR(MBED_MODULE_HAL, MBED_ERROR_CODE_INVALID_OPERATION), "Cannot enable open drain  on Type-I GPIO pin", pin);
+            MBED_ERROR1(MBED_MAKE_ERROR(MBED_MODULE_HAL, MBED_ERROR_CODE_INVALID_OPERATION), "Cannot enable open drain on Type-I GPIO pin", pin);
         }
 
         reg |= IOCON_PIO_OD_MASK;

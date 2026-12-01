@@ -28,7 +28,7 @@ typedef enum {
     OSC32KCLK = 0,
 } RTCName;
 
-typedef FlexcommName UARTName;
+typedef MbedFlexcommName UARTName;
 
 #if defined(MBED_CONF_TARGET_STDIO_UART_TX)
 #define STDIO_UART_TX MBED_CONF_TARGET_STDIO_UART_TX
@@ -42,7 +42,9 @@ typedef FlexcommName UARTName;
 #endif
 #define STDIO_UART        Flexcomm0
 
-typedef FlexcommName I2CName;
+typedef MbedFlexcommName I2CName;
+
+#define DEVICE_SPI_COUNT FSL_FEATURE_SOC_FLEXCOMM_COUNT
 
 #define ADC_INSTANCE_SHIFT           8
 #define ADC_B_CHANNEL_SHIFT        5
@@ -73,7 +75,7 @@ typedef enum {
 #define MBED_LPC_PIN_FUNCTION_SSELNUM_Msk (0xF << 16)
 #define MBED_LPC_PIN_FUNCTION_SSELNUM_Pos 16
 
-typedef FlexcommName SPIName;
+typedef MbedFlexcommName SPIName;
 
 typedef enum {
     QSPI_0 = 0
