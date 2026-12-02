@@ -328,7 +328,7 @@ void i2c_slave_mode(i2c_t *obj, int enable_slave)
     I2C_SlaveGetDefaultConfig(&slave_config);
     slave_config.enableSlave = (bool)enable_slave;
 
-    I2C_SlaveInit(i2c_addrs[obj->i2c.instance], &slave_config, 12000000);
+    I2C_SlaveInit(i2c_addrs[obj->i2c.instance], &slave_config, mbed_flexcomm_get_clock(obj->i2c.instance));
     obj->i2c.master_mode = !enable_slave;
 }
 
