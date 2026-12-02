@@ -1035,9 +1035,13 @@ int i2c_byte_write(i2c_t *obj, int data)
 #endif // I2C_IP_VERSION_V1
 
 /*
- * Each Mbed transaction starts with an address. FIRST frames are correct when
- * the bus was idle. If driver already owns the bus, OTHER frames are required to
- * force a repeated START and address even when the direction is unchanged.
+ * V1 uses FIRST_AND_LAST_FRAME for a single transfer that ends with STOP.
+ * For a repeated transaction, it uses FIRST_FRAME for the first transfer,
+ * OTHER_FRAME for any transfers that keep the bus held, and
+ * OTHER_AND_LAST_FRAME for the final transfer.
+ *
+ * V2 uses OTHER_FRAME whenever the bus must remain held, and
+ * OTHER_AND_LAST_FRAME when the transfer ends with STOP.
  */
 static uint32_t get_hal_xfer_options(struct i2c_s *obj_s, bool stop)
 {
