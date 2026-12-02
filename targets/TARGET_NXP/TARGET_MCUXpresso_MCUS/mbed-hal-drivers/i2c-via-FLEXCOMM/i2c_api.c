@@ -25,6 +25,8 @@
 #include "PeripheralPins.h"
 #include <stdio.h>
 
+#include "mbed_error.h"
+
 /* Array of I2C peripheral base address. */
 static I2C_Type *const i2c_addrs[] = I2C_BASE_PTRS;
 
@@ -330,6 +332,10 @@ void i2c_slave_mode(i2c_t *obj, int enable_slave)
     obj->i2c.master_mode = !enable_slave;
 }
 
+static void wait_slave_pending(i2c_t *obj) {
+    while(!(I2C_GetStatusFlags(i2c_addrs[obj->i2c.instance]) & kI2C_SlavePendingFlag)) {}
+}
+
 int i2c_slave_receive(i2c_t *obj)
 {
     if(I2C_GetStatusFlags(i2c_addrs[obj->i2c.instance]) & kI2C_SlavePendingFlag) {
@@ -337,7 +343,7 @@ int i2c_slave_receive(i2c_t *obj)
         i2c_addrs[obj->i2c.instance]->SLVCTL = I2C_SLVCTL_SLVCONTINUE_MASK;
 
         // Wait for next step
-        while(!(I2C_GetStatusFlags(i2c_addrs[obj->i2c.instance]) & kI2C_SlavePendingFlag)) {}
+        wait_slave_pending(obj);
 
         if(I2C_GetStatusFlags(i2c_addrs[obj->i2c.instance]) & kI2C_SlaveReceiveFlag) {
             // write addressed
@@ -357,16 +363,77 @@ int i2c_slave_read(i2c_t *obj, char *data, int length)
 {
     I2C_Type *base = i2c_addrs[obj->i2c.instance];
 
-    I2C_SlaveReadBlocking(base, (uint8_t *)data, length);
+    // Note: The below logic is adapted from I2C_SlaveReadBlocking(). This function mostly
+    // works correctly but is not smart enough to handle the case where the master ends the transaction
+    // early (creates an infinite hang). So it had to be adapted.
 
-    return length;
+    // Are we in the correct state to initiate a slave read?
+    uint32_t stat = I2C_GetStatusFlags(base);
+    if(!(stat & kI2C_SlavePendingFlag) || !(stat & kI2C_SlaveReceiveFlag)) {
+        MBED_ERROR(MBED_MAKE_ERROR(MBED_MODULE_DRIVER_I2C, MBED_ERROR_CODE_INVALID_OPERATION),
+            "i2c_slave_read() may only be called after i2c_slave_receive() returns write addressed!");
+    }
+
+    /* receive bytes up to length */
+    int bytesRead = 0;
+    while(true) {
+
+        // Wait until the pending flag sets or the slave selected flag clears
+        while(!((stat = I2C_GetStatusFlags(base)) & kI2C_SlavePendingFlag) && (stat & kI2C_SlaveSelected))
+        {}
+
+        if(!(stat & kI2C_SlaveSelected)) {
+            // Master ended transaction
+            return bytesRead;
+        }
+
+        if(bytesRead < length) {
+            /* Read 8 bits of data from the SLVDAT register */
+            data[bytesRead] = (uint8_t)base->SLVDAT;
+            ++bytesRead;
+        }
+
+        /* continue transaction */
+        base->SLVCTL = I2C_SLVCTL_SLVCONTINUE_MASK;
+    }
 }
 
 int i2c_slave_write(i2c_t *obj, const char *data, int length)
 {
     I2C_Type *base = i2c_addrs[obj->i2c.instance];
 
-    I2C_SlaveWriteBlocking(base, (uint8_t *)data, length);
+    // Are we in the correct state to initiate a slave write?
+    uint32_t stat = I2C_GetStatusFlags(base);
+    if(!(stat & kI2C_SlavePendingFlag) || !(stat & kI2C_SlaveTransmitFlag)) {
+        MBED_ERROR(MBED_MAKE_ERROR(MBED_MODULE_DRIVER_I2C, MBED_ERROR_CODE_INVALID_OPERATION),
+            "i2c_slave_write() may only be called after i2c_slave_receive() returns read addressed!");
+    }
+
+    // Write bytes up to the desired length
+    int bytesWritten = 0;
+    while(true) {
+        // Wait until the pending flag sets or the slave selected flag clears
+        while(!((stat = I2C_GetStatusFlags(base)) & kI2C_SlavePendingFlag) && (stat & kI2C_SlaveSelected))
+        {}
+
+        if(!(stat & kI2C_SlaveSelected)) {
+            // Master ended transaction
+            return bytesWritten;
+        }
+
+        // Write next byte
+        if(bytesWritten < length) {
+            base->SLVDAT = data[bytesWritten];
+            ++bytesWritten;
+        }
+        else {
+            // Fallback: send zeros if master keeps trying to read
+            base->SLVDAT = 0;
+        }
+
+        /* continue transaction */
+        base->SLVCTL = I2C_SLVCTL_SLVCONTINUE_MASK;
+    }
 
     return length;
 }
