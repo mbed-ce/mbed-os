@@ -185,7 +185,8 @@ static uint32_t      I2c_valid_timing_nbr = 0;
 #else
 #define I2C_NUM 1
 #endif
-static I2C_HandleTypeDef *i2c_handles[I2C_NUM];
+
+static I2C_HandleTypeDef *volatile i2c_handles[I2C_NUM];
 
 #if DEVICE_SLEEP && defined(DEEPSTOP2) 
 static void i2c_restore_from_deep_sleep(void);
@@ -1041,10 +1042,7 @@ int i2c_byte_write(i2c_t *obj, int data)
 static uint32_t get_hal_xfer_options(struct i2c_s *obj_s, bool stop)
 {
 #ifdef I2C_IP_VERSION_V1
-    const bool was_held = obj_s->bus_held;
-    obj_s->bus_held = !stop;
-
-    if (!was_held) return stop ? I2C_FIRST_AND_LAST_FRAME : I2C_FIRST_FRAME;
+    if (!obj_s->bus_held) return stop ? I2C_FIRST_AND_LAST_FRAME : I2C_FIRST_FRAME;
 #else
     (void)obj_s;
 #endif
@@ -1367,6 +1365,7 @@ int i2c_read(i2c_t *obj, int address, char *data, int length, int stop)
     uint32_t xferOptions;
 #if defined(I2C_IP_VERSION_V1)
     xferOptions = get_hal_xfer_options(obj_s, stop);
+    obj_s->bus_held = !stop;
 #elif defined(I2C_IP_VERSION_V2)
     if(!i2c_is_ready_for_transaction_start(obj_s->state))
     {
@@ -1442,6 +1441,7 @@ int i2c_write(i2c_t *obj, int address, const char *data, int length, int stop)
 
 #if defined(I2C_IP_VERSION_V1)
     xferOptions = get_hal_xfer_options(obj_s, stop);
+    obj_s->bus_held = !stop;
 #elif defined(I2C_IP_VERSION_V2)
     if(!i2c_is_ready_for_transaction_start(obj_s->state))
     {
@@ -1537,6 +1537,7 @@ void HAL_I2C_MasterTxCpltCallback(I2C_HandleTypeDef *hi2c)
     if (obj_s->async_tx_pending) {
         obj_s->async_tx_pending = false;
         uint32_t XferOperation = get_hal_xfer_options(obj_s, obj_s->stop);
+        obj_s->bus_held = !obj_s->stop;
         if (HAL_I2C_Master_Seq_Receive_IT(hi2c, obj_s->address, (uint8_t *)obj->rx_buff.buffer,
                                           obj->rx_buff.length, XferOperation) != HAL_OK) {
             i2c_async_read_start_failed(obj, hi2c);
@@ -1980,6 +1981,9 @@ int i2c_transfer_asynch(i2c_t *obj, const void *tx, size_t tx_length, void *rx, 
     bool sendStopOnFirstTransfer = stop && !(tx_length && rx_length);
 
     uint32_t xferOptions = get_hal_xfer_options(obj_s, sendStopOnFirstTransfer);
+#ifdef I2C_IP_VERSION_V1
+    obj_s->bus_held = !sendStopOnFirstTransfer;
+#endif
 
     int halRet = HAL_ERROR;
     if (tx_length) {
