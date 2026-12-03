@@ -48,6 +48,7 @@ A message that notes the main changes in the update.
   - Fixed incomplete pinmaps, all Flexcomm pins now mapped
   - Flexcomm clock source changed to 48MHz instead of 12MHz, enabling higher UART baudrates to be hit (theoretically up to 9.6MHz)
   - Fixed I2C not detecting address NACKs and always reporting transactions as successful
+  - Fixed I2C slave implementation being completely nonfunctional since day 1 of this device existing in Mbed
 
 ### Removed
 - `LPC54114` target removed (due to low/no current usage and the high effort that would be required to update it)
