@@ -3001,6 +3001,15 @@ mode is recommended for target MCUs with small amounts of flash and RAM.",
             "clock-source": "USE_PLL_HSE_EXTC",
             "lse-available": 1,
             "network-default-interface-type": "ETHERNET",
+            // Opta has no UART broken out to an accessible header/connector --
+            // CONSOLE_TX/RX (PG_14/PG_9) are internal-only. Same situation
+            // Portenta H7 solved by routing stdio over mbed's own USBSerial
+            // instead (see ARDUINO_PORTENTA_H7's identical override below);
+            // adopting that here too, at least for now. Opta's USB connector
+            // is wired to the OTG_FS pins (per usb-speed override above,
+            // unlike Portenta's OTG_HS wiring), which is already set correctly.
+            "console-usb": true,
+            "console-uart": false,
         },
         "device_has_add": [
             "EMAC"
