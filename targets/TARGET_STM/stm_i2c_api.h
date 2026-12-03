@@ -68,7 +68,7 @@ struct i2c_s {
 #if DEVICE_I2CSLAVE
     uint8_t slave;
     volatile uint8_t pending_slave_tx_master_rx;
-    volatile uint8_t pending_slave_rx_maxter_tx;
+    volatile uint8_t pending_slave_rx_master_tx;
     volatile uint8_t slave_tx_transfer_in_progress;
     volatile uint8_t slave_rx_transfer_in_progress;
     uint8_t *slave_rx_buffer;
@@ -100,6 +100,19 @@ struct i2c_s {
 #define STM_I2C_SET_STATE(i2c_s, new_state) i2c_s->state = new_state
 #else
 #define STM_I2C_SET_STATE(i2c_s, new_state) (void)i2c_s
+#endif
+
+#if DEVICE_SLEEP && defined(DEEPSTOP2) 
+typedef enum {
+    PERIPHERAL_I2C,
+    PERIPHERAL_COUNT
+} peripheral_t;
+
+typedef void (*peripheral_restore_callback_t)(void);
+
+void register_peripheral_restore_callback(
+    peripheral_t peripheral,
+    peripheral_restore_callback_t callback);
 #endif
 
 #endif //MBED_STM_I2C_API_H
