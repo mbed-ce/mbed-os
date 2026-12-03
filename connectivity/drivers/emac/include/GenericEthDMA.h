@@ -352,13 +352,16 @@ namespace mbed {
             }
 
 
-            // Step 4: Wait for needed amount of buffers to be available.
-            // Note that, in my experience, it's better to block here, as dropping the packet
-            // due to not having enough buffers can create weird effects when the application sends
-            // lots of packets at once.
+            // Step 4: Wait for enough free Tx descriptors so bursts don't cause drops.
+            // link_out() holds macOpsMutex, so waiting for macTask() to reclaim descriptors
+            // would deadlock: it needs the same mutex. Reclaim directly under the lock.
+            // If the next descriptor still belongs to DMA, wait briefly and poll again.
             while(txDescsOwnedByApplication < neededFreeDescs)
             {
-                txDescAvailFlag.wait_any_for(1, rtos::Kernel::wait_for_u32_forever);
+                if(!reclaimTxDescs())
+                {
+                    txDescAvailFlag.wait_any_for(1, rtos::Kernel::Clock::duration_u32(1));
+                }
             }
 
             // Step 5: Load buffer into descriptors and send
