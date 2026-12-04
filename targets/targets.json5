@@ -4676,11 +4676,10 @@ mode is recommended for target MCUs with small amounts of flash and RAM.",
             "XIP_BOOT_HEADER_DCD_ENABLE=1",
             "FSL_FEATURE_PHYKSZ8081_USE_RMII50M_MODE",
             "SKIP_SYSCLK_INIT", // Don't configure PLL2 (Sys PLL) in clock_config.c as it's configured by DCD
-            "BOARD_ENET_PHY_ADDR=2"
         ],
-//        "overrides": {
-//            "network-default-interface-type": "ETHERNET"
-//        },
+        "overrides": {
+            "network-default-interface-type": "ETHERNET"
+        },
         "memory_banks": {
             "SDRAM": {
                 "access": {
@@ -4732,9 +4731,9 @@ mode is recommended for target MCUs with small amounts of flash and RAM.",
             "SKIP_SYSCLK_INIT", // Don't configure PLL2 (Sys PLL) in clock_config.c as it's configured by DCD
             "BOARD_ENET_PHY_ADDR=2"
         ],
-//        "overrides": {
-//            "network-default-interface-type": "ETHERNET"
-//        },
+        "overrides": {
+            "network-default-interface-type": "ETHERNET"
+        },
         "memory_banks": {
             "SDRAM": {
                 "access": {
@@ -4831,10 +4830,7 @@ mode is recommended for target MCUs with small amounts of flash and RAM.",
             "network-default-interface-type": "ETHERNET"
         },
         "macros_add": [
-            "CPU_MIMXRT1062DVL6B",
-
-            // Set to 1 by MIMXRT pullups/pulldowns on CRS_DV and RXD0
-            "BOARD_ENET_PHY_ADDR=1"
+            "CPU_MIMXRT1062DVL6B"
         ],
 
         // 8MB QSPI flash
