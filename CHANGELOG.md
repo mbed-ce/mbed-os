@@ -54,6 +54,9 @@ A message that notes the main changes in the update.
 - `LPC54114` target removed (due to low/no current usage and the high effort that would be required to update it)
 
 ### Security
+- Fix issue allowing a malicious DNS server to perform an out-of-bounds write via a crafted DNS response
+  - The write address is semi-controllable, allowing 10 bytes of arbitrary data to be written at a positive offset of up to ~16 bits from a heap-allocated buffer
+  - This issue was reported by @Pratikshresth as [GHSA-m9wp-f9r5-9cm9](https://github.com/mbed-ce/mbed-os/security/advisories/GHSA-m9wp-f9r5-9cm9)
 
 _______________________________________________________________________________
  
