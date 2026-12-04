@@ -119,7 +119,7 @@ protected:
 
 std::list<std::future<void>> Test_IfaceDnsSocket::eventQueue;
 nsapi_error_t Test_IfaceDnsSocket::hostname_cb_result = NSAPI_ERROR_DEVICE_ERROR;
-SocketAddress *Test_IfaceDnsSocket::hostname_cb_address = NULL;
+SocketAddress * Test_IfaceDnsSocket::hostname_cb_address = NULL;
 int Test_IfaceDnsSocket::query_id = 1; // Default after nsapi_dns_reset()
 
 // An actual google.com DNS resolution packet captured using a greentea test.
