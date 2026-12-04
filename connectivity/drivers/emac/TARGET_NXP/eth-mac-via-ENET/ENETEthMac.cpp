@@ -12,6 +12,7 @@
 
 #include "mbed_error.h"
 #include "mbed_math_helpers.h"
+#include "mbed_power_mgmt.h"
 
 extern "C" void kinetis_init_eth_hardware(); // Defined in hardware_init.c for your target
 
@@ -229,6 +230,9 @@ CompositeEMAC::ErrCode ENETEthMac::MACDriver::init() {
     base->EIR = ALL_USED_INTERRUPTS;
     base->EIMR = ALL_USED_INTERRUPTS;
 
+    // Enable Ethernet counters (useful for debugging)
+    base->MIBC = ENET_MIBC_MIB_DIS(0);
+
     // Enable IRQs.
     // Note that on Kinetis these are different IRQs but on MIMXRT they have been combined
     // into one. So, we just point all of them to the same handler.
@@ -239,10 +243,15 @@ CompositeEMAC::ErrCode ENETEthMac::MACDriver::init() {
         NVIC_EnableIRQ(irq);
     }
 
+    sleep_manager_lock_deep_sleep();
+
     return ErrCode::SUCCESS;
 }
 
 CompositeEMAC::ErrCode ENETEthMac::MACDriver::deinit() {
+
+    sleep_manager_unlock_deep_sleep();
+
     // Put the ENET under reset, clearing all settings.
     base->ECR |= ENET_ECR_RESET_MASK;
 
@@ -281,6 +290,9 @@ CompositeEMAC::ErrCode ENETEthMac::MACDriver::enable(LinkSpeed speed, Duplex dup
         }
 
         base->ECR = (base->ECR & ~ENET_ECR_SLEEP_MASK) | ENET_ECR_ETHEREN_MASK;
+
+        // Poke Rx DMA so that it sees the descriptors we built
+        base->RDAR = 0;
     }
 
     return ErrCode::SUCCESS;
@@ -462,8 +474,12 @@ bool ENETEthMac::RxDMA::isErrorDesc(size_t descIdx) {
         return false;
     }
 
+    // Note: We are going to ignore the protChksumErr and ipChksumErr fields here, for now.
+    // These also trigger for frames that are not IP or TCP/UDP/ICMP, so we'd also need to detect the Rx frame's type
+    // in order to correctly use them.
+    // Instead we rely on the MAC being configured to drop frames that have invalid IP and protocol checksums.
     return rxDescs[descIdx].lengthViolation || rxDescs[descIdx].nonOctetAligned || rxDescs[descIdx].phyOrCRCError || rxDescs[descIdx].truncated ||
-        rxDescs[descIdx].ipChksumErr || rxDescs[descIdx].protChksumErr || rxDescs[descIdx].macErr || rxDescs[descIdx].phyErr || rxDescs[descIdx].collision;
+        rxDescs[descIdx].macErr || rxDescs[descIdx].phyErr || rxDescs[descIdx].collision;
 }
 
 void ENETEthMac::RxDMA::returnDescriptor(size_t descIdx, uint8_t *buffer) {
@@ -492,4 +508,12 @@ size_t ENETEthMac::RxDMA::getTotalLen(size_t firstDescIdx, size_t lastDescIdx) {
     }
     return totalSize;
 }
+
+}
+
+// Provide default EMAC driver
+MBED_WEAK EMAC &EMAC::get_default_instance()
+{
+    static mbed::ENETEthMac emac(0);
+    return emac;
 }

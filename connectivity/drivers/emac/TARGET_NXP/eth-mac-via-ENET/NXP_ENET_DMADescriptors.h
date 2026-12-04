@@ -79,6 +79,7 @@ struct __attribute__((packed)) EthRxDescriptor
 
     // Flags to ethernet MAC
     bool wrap : 1;
+    bool _reserved3: 1;
     bool empty : 1;
 
     uint8_t const * dataBuffer;
@@ -87,12 +88,12 @@ struct __attribute__((packed)) EthRxDescriptor
     bool fragment : 1;
     bool ipv6 : 1;
     bool vlan : 1;
-    bool _reserved3 : 1;
+    bool _reserved4 : 1;
     bool protChksumErr : 1;
     bool ipChksumErr : 1;
-    uint8_t _reserved4 : 7;
+    uint8_t _reserved5 : 7;
     uint8_t vlanPriority : 3;
-    uint8_t _reserved5: 7;
+    uint8_t _reserved6: 7;
 
     // Flag to the MAC
     bool interrupt: 1;
@@ -101,24 +102,24 @@ struct __attribute__((packed)) EthRxDescriptor
     bool unicast : 1;
     bool collision : 1;
     bool phyErr : 1;
-    uint8_t _reserved6: 4;
+    uint8_t _reserved7: 4;
     bool macErr : 1;
 
     uint16_t payloadChksum;
 
     uint8_t ipProtocol;
-    uint8_t _reserved7 : 3;
+    uint8_t _reserved8 : 3;
     uint8_t headerLenWords : 5;
 
-    uint16_t _reserved8;
+    uint16_t _reserved9;
 
-    uint16_t _reserved9 : 15;
+    uint16_t _reserved10 : 15;
 
     bool lastDescUpdateDone: 1;
 
     uint32_t timestamp;
 
-    uint64_t _reserved10;
+    uint64_t _reserved11;
 };
 
 #if __DCACHE_PRESENT

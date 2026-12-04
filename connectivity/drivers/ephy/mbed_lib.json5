@@ -31,6 +31,26 @@
     "LPCXPRESSO_LPC1769": {
       "model": "LAN87XX",
       "mdio-address": 1
+    },
+    "FRDM_K64F": {
+      "model": "KSZ8081",
+      "mdio-address": 0
+    },
+    "FRDM_K66F": {
+      "model": "KSZ8081",
+      "mdio-address": 0
+    },
+    "MIMXRT1050_EVK": {
+      "model": "KSZ8081",
+      "mdio-address": 2
+    },
+    "MIMXRT1060_EVK": {
+      "model": "KSZ8081",
+      "mdio-address": 2
+    },
+    "TEENSY_41": {
+      "model": "DP83825",
+      "mdio-address": 1
     }
   }
 }

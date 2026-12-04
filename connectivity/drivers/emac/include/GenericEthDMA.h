@@ -571,7 +571,7 @@ namespace mbed {
                 rxBuildIndex = (rxBuildIndex + 1) % RX_NUM_DESCS;
             }
 
-            tr_debug("buildRxDescriptors(): Returned %zu descriptors.", origRxDescsOwnedByApplication - rxDescsOwnedByApplication);
+            tr_info("buildRxDescriptors(): Returned %zu descriptors.", origRxDescsOwnedByApplication - rxDescsOwnedByApplication);
         }
 
         bool rxHasPackets_ISR() override {
@@ -676,14 +676,14 @@ namespace mbed {
                         // (could be caused by incomplete packets/junk in the DMA buffer).
                         // Ignore, free associated memory, and schedule for rebuild.
                         discardRxDescs(descIdx, (descIdx + 1) % RX_NUM_DESCS);
-                        tr_debug("Rx descriptor %zu has error, discarding...\n", descIdx);
+                        tr_info("Rx descriptor %zu has error, discarding...\n", descIdx);
                         continue;
                     }
                     else {
                         // Already seen a first descriptor, but we have an error descriptor.
                         // So, delete the in-progress packet up to this point.
                         discardRxDescs(*firstDescIdx, (descIdx + 1) % RX_NUM_DESCS);
-                        tr_debug("Rx descriptor %zu has error, discarding packet starting at index %zu...\n", descIdx, *firstDescIdx);
+                        tr_info("Rx descriptor %zu has error, discarding packet starting at index %zu...\n", descIdx, *firstDescIdx);
                         firstDescIdx.reset();
                         continue;
                     }
@@ -728,10 +728,10 @@ namespace mbed {
                 // Take the chance to rebuild any available descriptors, then return.
                 rebuildDescriptors();
                 if(!firstDescIdx.has_value()) {
-                    tr_debug("No packet at all seen in Rx descs\n");
+                    tr_info("No packet at all seen in Rx descs\n");
                 }
                 else {
-                    tr_debug("No last descriptor was seen for packet beginning at descriptor %zu\n", *firstDescIdx);
+                    tr_info("No last descriptor was seen for packet beginning at descriptor %zu\n", *firstDescIdx);
                 }
 
                 return nullptr;
@@ -789,7 +789,7 @@ namespace mbed {
             }
 #endif
 
-            tr_debug("Returning packet of length %lu, start %p from Rx descriptors %zu-%zu\n",
+            tr_info("Returning packet of length %lu, start %p from Rx descriptors %zu-%zu\n",
                    memory_manager->get_total_len(headBuffer), memory_manager->get_ptr(headBuffer), *firstDescIdx, *lastDescIdx);
 
             return headBuffer;
