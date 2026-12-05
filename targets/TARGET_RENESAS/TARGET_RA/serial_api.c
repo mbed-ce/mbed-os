@@ -167,7 +167,7 @@ void serial_baud(serial_t *obj, int baudrate)
 {
     MBED_ASSERT(obj);
 
-    baud_setting_t setting;
+    baud_setting_t setting = {0};
     fsp_err_t err = R_SCI_UART_BaudCalculate(baudrate, true, 500, &setting);
     if (err == FSP_SUCCESS) {
         obj->p_api->baudSet(obj->p_ctrl, &setting);

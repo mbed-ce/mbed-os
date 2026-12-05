@@ -77,6 +77,10 @@ SECTIONS
     .noncached (NOLOAD):
     {
         __noncached_start = .;
+        /* Inter-core shared memory comes first, so that it starts at the
+         * (power-of-two aligned) beginning of SRAM where the other core
+         * expects it. */
+        KEEP(*(.rpmsg_shmem))
         *(.noncached)
 
         /* For the MPU configuration, we need to align the size of this section up to

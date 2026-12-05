@@ -48,7 +48,13 @@ MEMORY
     FLASH (rx)  : ORIGIN = MBED_CONFIGURED_ROM_BANK_Flash_START, LENGTH = MBED_CONFIGURED_ROM_BANK_Flash_SIZE
     RAM   (rwx) : ORIGIN = MBED_CONFIGURED_RAM_BANK_SRAM_START,  LENGTH = MBED_CONFIGURED_RAM_BANK_SRAM_SIZE
     ITCM  (rwx) : ORIGIN = MBED_CONFIGURED_RAM_BANK_ITCM_START,  LENGTH = MBED_CONFIGURED_RAM_BANK_ITCM_SIZE
-    DTCM  (rwx) : ORIGIN = MBED_CONFIGURED_RAM_BANK_DTCM_START,  LENGTH = MBED_CONFIGURED_RAM_BANK_DTCM_SIZE
+    DTCM  (rwx) : ORIGIN = MBED_CONFIGURED_RAM_BANK_DTCM_START, LENGTH = MBED_CONFIGURED_RAM_BANK_DTCM_SIZE
+
+    /* SRAM slice shared with the Cortex-M33 (BSP_PARTITION_SHARED_MEM_START in
+     * bsp_dualcore_partition.h), outside both cores' RAM banks. It holds the
+     * non-cached sections so that their address is known to both cores. */
+    SHARED_RAM (rwx) : ORIGIN = 0x22174000, LENGTH = 0x20000
+
 
     /* Option setting bytes (see bsp_linker.c). The 0x12xxxxxx areas are the
      * bank-1 mirrors used on dual-bank devices. */
@@ -249,20 +255,21 @@ SECTIONS
     } > RAM AT > FLASH
     __ram_from_flash$$Load = LOADADDR(.data);
 
-    /* Non-cached RAM. Covered by the MPU nocache range in g_init_info, which
-     * spans from __ram_noinit_nocache$$Base to __ram_zero_nocache$$Limit.
-     * This includes the Mbed .noncached section so that it is genuinely
-     * non-cacheable on the Cortex-M85. */
+    /* Non-cached RAM, in the SRAM slice shared with CPU1. mbed_mpu_init()
+     * programs an ARMv8-M MPU region from __noncached_start to
+     * __noncached_end, and the FSP BSP covers the same range through
+     * __ram_noinit_nocache$$Base/__ram_zero_nocache$$Limit in g_init_info.
+     * The inter-core rpmsg-lite shared memory (.rpmsg_shmem) comes first, so
+     * that it starts at a fixed address known to the other core. */
     __ram_noinit_nocache$$ (NOLOAD) : ALIGN(32)
     {
-        __bss_start__ = .;
-        _sbss = .;
         __ram_noinit_nocache$$Base = .;
         __noncached_start = .;
+        KEEP(*(.rpmsg_shmem))
         *(.noncached)
         *(.ram_noinit_nocache)
         __ram_noinit_nocache$$Limit = .;
-    } > RAM
+    } > SHARED_RAM
 
     __ram_zero_nocache$$ (NOLOAD) :
     {
@@ -272,12 +279,14 @@ SECTIONS
         . = ALIGN(32);
         __noncached_end = .;
         __ram_zero_nocache$$Limit = .;
-    } > RAM
+    } > SHARED_RAM
 
     /* Main stack and no-init data. The main stack is entered before the C
      * runtime runs, so it must not be zeroed or copied. */
     .noinit (NOLOAD) :
     {
+        __bss_start__ = .;
+        _sbss = .;
         __ram_noinit$$Base = .;
         __StackLimit = .;
         *(.bss.g_main_stack)
