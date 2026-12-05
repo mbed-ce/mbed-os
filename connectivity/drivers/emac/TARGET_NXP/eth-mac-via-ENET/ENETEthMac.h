@@ -26,7 +26,11 @@ class ENETEthMac : public CompositeEMAC {
         .rxDMA = {
             .supportsFirstDescFlag = false,
             .canReturnAllDescriptors = true,
-            .packetEndDiscardSize = sizeof(uint32_t),
+
+            // Note: The description for the DMA descriptors says that the Rx length includes the FCS, so this should
+            // be 4, but that actually does not seem to be the case, at least if RCR.PADEN or CRCFWD are set.
+            .packetEndDiscardSize = 0,
+
             .rxBufferSizeMultiple = 64, // Per the datasheet Rx buffer sizes should be a multiple of 64 for best performance
         },
         .duplexChangeRequiresReinit = true
@@ -108,7 +112,7 @@ class ENETEthMac : public CompositeEMAC {
         ENET_Type * const base; // Base address of Ethernet peripheral
 
         // Rx descriptor array. Per the datasheet, for optimal performance this should be 64-byte aligned.
-        alignas(64) NXP_ENET::EthRxDescriptor rxDescs[RX_NUM_DESCS];
+        alignas(64) volatile NXP_ENET::EthRxDescriptor rxDescs[RX_NUM_DESCS];
 
         void startDMA() override;
 

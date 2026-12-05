@@ -439,6 +439,7 @@ void ENETEthMac::TxDMA::giveToDMA(size_t descIdx, uint8_t const *buffer, size_t 
     txDescs[descIdx].ready = true;
 
     // Flush descriptor to main memory
+    __DMB();
 #if __DCACHE_PRESENT
     SCB_CleanDCache_by_Addr(&txDescs[descIdx], sizeof(NXP_ENET::EthTxDescriptor));
 #endif
@@ -502,11 +503,16 @@ void ENETEthMac::RxDMA::returnDescriptor(size_t descIdx, uint8_t *buffer) {
 }
 
 size_t ENETEthMac::RxDMA::getTotalLen(size_t firstDescIdx, size_t lastDescIdx) {
-    size_t totalSize = 0;
-    for(size_t descIdx = firstDescIdx; descIdx != (lastDescIdx + 1) % RX_NUM_DESCS; descIdx = (descIdx + 1) % RX_NUM_DESCS) {
-        totalSize += rxDescs[descIdx].dataLength;
-    }
-    return totalSize;
+
+    // Conveniently, the last buffer descriptor contains the frame's total len.
+    (void)firstDescIdx;
+    return rxDescs[lastDescIdx].dataLength;
+
+    // size_t totalSize = 0;
+    // for(size_t descIdx = firstDescIdx; descIdx != (lastDescIdx + 1) % RX_NUM_DESCS; descIdx = (descIdx + 1) % RX_NUM_DESCS) {
+    //     totalSize += rxDescs[descIdx].dataLength;
+    // }
+    // return totalSize;
 }
 
 }

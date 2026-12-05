@@ -180,7 +180,7 @@ namespace mbed {
                     descStackBuffers[txReclaimIndex] = nullptr;
                 }
 
-                tr_debug("Reclaimed Tx descriptor %zu", txReclaimIndex);
+                tr_info("Reclaimed Tx descriptor %zu", txReclaimIndex);
 
                 // Update counters
                 txReclaimIndex = (txReclaimIndex + 1) % TX_NUM_DESCS;
@@ -284,7 +284,7 @@ namespace mbed {
                 neededFreeDescs = packetDescsUsed + quirks.txDMA.extraTxDescsToLeave;
             }
 
-            tr_debug("Transmitting packet of length %lu in %zu buffers (starting at 0x%" PRIx32 ") and %zu descs (starting at %zu)",
+            tr_info("Transmitting packet of length %lu in %zu buffers (starting at 0x%" PRIx32 ") and %zu descs (starting at %zu)",
                 memory_manager->get_total_len(buf), memory_manager->count_buffers(buf), reinterpret_cast<uint32_t>(memory_manager->get_ptr(buf)), packetDescsUsed, txSendIndex);
 
             // Step 3: Calculate CRC and add to packet if possible.
@@ -580,7 +580,7 @@ namespace mbed {
                 rxBuildIndex = (rxBuildIndex + 1) % RX_NUM_DESCS;
             }
 
-            tr_info("buildRxDescriptors(): Returned %zu descriptors.", origRxDescsOwnedByApplication - rxDescsOwnedByApplication);
+            tr_debug("buildRxDescriptors(): Returned %zu descriptors.", origRxDescsOwnedByApplication - rxDescsOwnedByApplication);
         }
 
         bool rxHasPackets_ISR() override {
@@ -737,7 +737,7 @@ namespace mbed {
                 // Take the chance to rebuild any available descriptors, then return.
                 rebuildDescriptors();
                 if(!firstDescIdx.has_value()) {
-                    tr_info("No packet at all seen in Rx descs\n");
+                    tr_debug("No packet at all seen in Rx descs\n");
                 }
                 else {
                     tr_info("No last descriptor was seen for packet beginning at descriptor %zu\n", *firstDescIdx);
