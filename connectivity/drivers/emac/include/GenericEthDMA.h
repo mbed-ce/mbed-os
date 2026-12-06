@@ -180,7 +180,7 @@ namespace mbed {
                     descStackBuffers[txReclaimIndex] = nullptr;
                 }
 
-                tr_info("Reclaimed Tx descriptor %zu", txReclaimIndex);
+                tr_debug("Reclaimed Tx descriptor %zu", txReclaimIndex);
 
                 // Update counters
                 txReclaimIndex = (txReclaimIndex + 1) % TX_NUM_DESCS;
@@ -284,7 +284,7 @@ namespace mbed {
                 neededFreeDescs = packetDescsUsed + quirks.txDMA.extraTxDescsToLeave;
             }
 
-            tr_info("Transmitting packet of length %lu in %zu buffers (starting at 0x%" PRIx32 ") and %zu descs (starting at %zu)",
+            tr_debug("Transmitting packet of length %lu in %zu buffers (starting at 0x%" PRIx32 ") and %zu descs (starting at %zu)",
                 memory_manager->get_total_len(buf), memory_manager->count_buffers(buf), reinterpret_cast<uint32_t>(memory_manager->get_ptr(buf)), packetDescsUsed, txSendIndex);
 
             // Step 3: Calculate CRC and add to packet if possible.
@@ -685,14 +685,14 @@ namespace mbed {
                         // (could be caused by incomplete packets/junk in the DMA buffer).
                         // Ignore, free associated memory, and schedule for rebuild.
                         discardRxDescs(descIdx, (descIdx + 1) % RX_NUM_DESCS);
-                        tr_info("Rx descriptor %zu has error, discarding...\n", descIdx);
+                        tr_debug("Rx descriptor %zu has error, discarding...\n", descIdx);
                         continue;
                     }
                     else {
                         // Already seen a first descriptor, but we have an error descriptor.
                         // So, delete the in-progress packet up to this point.
                         discardRxDescs(*firstDescIdx, (descIdx + 1) % RX_NUM_DESCS);
-                        tr_info("Rx descriptor %zu has error, discarding packet starting at index %zu...\n", descIdx, *firstDescIdx);
+                        tr_debug("Rx descriptor %zu has error, discarding packet starting at index %zu...\n", descIdx, *firstDescIdx);
                         firstDescIdx.reset();
                         continue;
                     }
@@ -740,7 +740,7 @@ namespace mbed {
                     tr_debug("No packet at all seen in Rx descs\n");
                 }
                 else {
-                    tr_info("No last descriptor was seen for packet beginning at descriptor %zu\n", *firstDescIdx);
+                    tr_debug("No last descriptor was seen for packet beginning at descriptor %zu\n", *firstDescIdx);
                 }
 
                 return nullptr;
@@ -798,7 +798,7 @@ namespace mbed {
             }
 #endif
 
-            tr_info("Returning packet of length %lu, start %p from Rx descriptors %zu-%zu\n",
+            tr_debug("Returning packet of length %lu, start %p from Rx descriptors %zu-%zu\n",
                    memory_manager->get_total_len(headBuffer), memory_manager->get_ptr(headBuffer), *firstDescIdx, *lastDescIdx);
 
             return headBuffer;

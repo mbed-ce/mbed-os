@@ -185,4 +185,8 @@ CompositeEMAC::ErrCode GenericEthPhy::checkLinkType(CompositeEMAC::LinkSpeed &sp
     }
     return CompositeEMAC::ErrCode::SUCCESS;
 }
+
+CompositeEMAC::ErrCode GenericEthPhy::setLoopbackEnabled(bool enabled) {
+    return CompositeEMAC::ErrCode::SUCCESS;
+}
 }

@@ -143,6 +143,8 @@ public:
     CompositeEMAC::ErrCode checkLinkStatus(bool &status) override;
 
     CompositeEMAC::ErrCode checkLinkType(CompositeEMAC::LinkSpeed &speed, CompositeEMAC::Duplex &duplex) override;
+
+    CompositeEMAC::ErrCode setLoopbackEnabled(bool enabled) override;
 };
 
 };

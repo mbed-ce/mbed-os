@@ -290,10 +290,10 @@ CompositeEMAC::ErrCode ENETEthMac::MACDriver::enable(LinkSpeed speed, Duplex dup
         }
 
         base->ECR = (base->ECR & ~ENET_ECR_SLEEP_MASK) | ENET_ECR_ETHEREN_MASK;
-
-        // Poke Rx DMA so that it sees the descriptors we built
-        base->RDAR = 0;
     }
+
+    // Poke Rx DMA to ensure it sees the available descriptors
+    base->RDAR = 0;
 
     return ErrCode::SUCCESS;
 }
@@ -416,9 +416,14 @@ bool ENETEthMac::TxDMA::descOwnedByDMA(size_t descIdx) {
 }
 
 bool ENETEthMac::TxDMA::isDMAReadableBuffer(uint8_t const *start, size_t size) const {
-    // To my knowledge there are no restrictions on what address ranges the EMAC can read in devices where it is present
-    (void)start;
+    // This is completely undocumented, but the ENET seems to be totally unable to read Tx buffers
+    // whose start address is not a multiple of 8.
     (void)size;
+
+    if(reinterpret_cast<uintptr_t>(start) % 8 != 0) {
+        return false;
+    }
+
     return true;
 }
 
@@ -484,6 +489,8 @@ bool ENETEthMac::RxDMA::isErrorDesc(size_t descIdx) {
 }
 
 void ENETEthMac::RxDMA::returnDescriptor(size_t descIdx, uint8_t *buffer) {
+    memset(const_cast<void*>(reinterpret_cast<volatile void*>(rxDescs + descIdx)), 0, sizeof(NXP_ENET::EthRxDescriptor));
+
     rxDescs[descIdx].dataBuffer = buffer;
 
     rxDescs[descIdx].interrupt = true;
@@ -494,6 +501,7 @@ void ENETEthMac::RxDMA::returnDescriptor(size_t descIdx, uint8_t *buffer) {
     rxDescs[descIdx].empty = true;
 
     // Flush descriptor to main memory
+    __DMB();
 #if __DCACHE_PRESENT
     SCB_CleanDCache_by_Addr(&rxDescs[descIdx], sizeof(NXP_ENET::EthTxDescriptor));
 #endif
@@ -503,16 +511,9 @@ void ENETEthMac::RxDMA::returnDescriptor(size_t descIdx, uint8_t *buffer) {
 }
 
 size_t ENETEthMac::RxDMA::getTotalLen(size_t firstDescIdx, size_t lastDescIdx) {
-
     // Conveniently, the last buffer descriptor contains the frame's total len.
     (void)firstDescIdx;
     return rxDescs[lastDescIdx].dataLength;
-
-    // size_t totalSize = 0;
-    // for(size_t descIdx = firstDescIdx; descIdx != (lastDescIdx + 1) % RX_NUM_DESCS; descIdx = (descIdx + 1) % RX_NUM_DESCS) {
-    //     totalSize += rxDescs[descIdx].dataLength;
-    // }
-    // return totalSize;
 }
 
 }

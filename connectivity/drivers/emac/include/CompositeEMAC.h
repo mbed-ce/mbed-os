@@ -67,6 +67,7 @@ public:
         INVALID_ARGUMENT = 5,
         INVALID_USAGE = 6,
         NEGOTIATION_FAILED = 7,
+        NOT_IMPLEMENTED = 8
     };
 
     /// Enumeration of possible Ethernet link speeds
@@ -315,6 +316,18 @@ public:
          * @return Error code or success
          */
         virtual ErrCode checkLinkType(LinkSpeed & speed, Duplex & duplex) = 0;
+
+        /**
+         * @brief Set whether loopback is enabled on the PHY interface
+         *
+         * Optional to implement, used for debugging.
+         *
+         * @param enabled True to enable, false otherwise
+         *
+         * @return Error code or success
+         */
+        virtual ErrCode setLoopbackEnabled(bool enabled) { return ErrCode::NOT_IMPLEMENTED; }
+
     };
 
     /**

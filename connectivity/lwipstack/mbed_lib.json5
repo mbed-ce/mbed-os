@@ -122,8 +122,8 @@
             "value": "osPriorityHigh"
         },
         "mem-size": {
-            "help": "Size of heap (bytes) - used for outgoing packets, and also used by some drivers for reception, see LWIP's opt.h for more information. Note that the total number of network buffer RAM used is approximately equal to (lwip.mem-size + nsapi.emac-rx-pool-num-bufs * emac-rx-pool-buf-size)",
-            "value": 4000
+            "help": "Size of heap (bytes) - used for outgoing packets, and also used by some drivers for reception, see LWIP's opt.h for more information. Note that the total amount of network buffer RAM used is approximately equal to (lwip.mem-size + nsapi.emac-rx-pool-num-bufs * nsapi.emac-rx-pool-buf-size)",
+            "value": 16000
         },
         "tcpip-thread-stacksize": {
             "help": "Stack size for lwip TCPIP thread",
@@ -160,6 +160,10 @@
         "netbuf-recvinfo-enabled": {
             "help": "Enable LWIP option to append destination addr and port to every netbuf",
             "value": false
+        },
+        "mem-alignment": {
+            help: "Alignment value to use for network buffers in the pool and heap.",
+            "value": 4
         }
     },
     "target_overrides": {
@@ -210,6 +214,9 @@
         },
         "MTS_DRAGONFLY_F411RE": {
             "tcpip-thread-stacksize": 1600
+        },
+        "NXP_ENET_EMAC": {
+            "mem-alignment": 8
         }
     }
 }

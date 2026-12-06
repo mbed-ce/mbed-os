@@ -32,7 +32,7 @@ void test_emac_unicast_long_cb(int opt)
     static bool send_request = true;
     static int no_response_cnt = 0;
     static int retries = 0;
-    static int msg_len = 0;
+    static int msg_len = 60;
     static int test_step = 0;
 
     // Timeout

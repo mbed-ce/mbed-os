@@ -4608,7 +4608,8 @@ mode is recommended for target MCUs with small amounts of flash and RAM.",
             "IMX",
             "NXP_EMAC",
             "USB",
-            "MIMXRT105X"
+            "MIMXRT105X",
+            "NXP_ENET_EMAC"
         ],
         "macros": [
             "FSL_RTOS_MBED",
@@ -5273,6 +5274,9 @@ mode is recommended for target MCUs with small amounts of flash and RAM.",
         "device_has_add": [
              "EMAC",
         ],
+        "extra_labels_add": [
+            "NXP_ENET_EMAC",
+        ],
         "is_mcu_family_target": true,
         "public": false
     },
@@ -5314,9 +5318,9 @@ mode is recommended for target MCUs with small amounts of flash and RAM.",
             "K64F"
         ],
         "supported_form_factors": [],
-//        "overrides": {
-//            "network-default-interface-type": "ETHERNET"
-//        },
+        "overrides": {
+            "network-default-interface-type": "ETHERNET"
+        },
         "image_url": "https://os.mbed.com/media/cache/platforms/SDT64B_size.png.250x250_q85.png"
     },
     "HEXIWEAR": {
@@ -5337,9 +5341,6 @@ mode is recommended for target MCUs with small amounts of flash and RAM.",
             "K66F"
         ],
         "device_name": "MK66FN2M0xxx18",
-//        "overrides": {
-//            "network-default-interface-type": "ETHERNET"
-//        },
         "public": false,
     },
     "FRDM_K66F": {
@@ -5355,9 +5356,9 @@ mode is recommended for target MCUs with small amounts of flash and RAM.",
         "inherits": [
             "MCU_K66F",
         ],
-//        "overrides": {
-//            "network-default-interface-type": "ETHERNET"
-//        },
+        "overrides": {
+            "network-default-interface-type": "ETHERNET"
+        },
         "image_url": "https://www.nxp.com/assets/images/en/dev-board-image/FRDM-K66F-BD.jpg"
     },
     "MCU_K8x": {

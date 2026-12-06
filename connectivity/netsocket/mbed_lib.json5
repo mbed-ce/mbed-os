@@ -116,6 +116,9 @@
 
             // Somewhat reduce number of buffers due to increasing their size above
             "emac-rx-pool-num-bufs": 7
+        },
+        "MCU_K6x": {
+            "emac-rx-pool-buf-size": 1540
         }
     }
 }
