@@ -284,7 +284,7 @@ namespace mbed {
                 neededFreeDescs = packetDescsUsed + quirks.txDMA.extraTxDescsToLeave;
             }
 
-            tr_debug("Transmitting packet of length %lu in %zu buffers (starting at 0x%" PRIx32 ") and %zu descs (starting at %zu)",
+            tr_info("Transmitting packet of length %lu in %zu buffers (starting at 0x%" PRIx32 ") and %zu descs (starting at %zu)",
                 memory_manager->get_total_len(buf), memory_manager->count_buffers(buf), reinterpret_cast<uint32_t>(memory_manager->get_ptr(buf)), packetDescsUsed, txSendIndex);
 
             // Step 3: Calculate CRC and add to packet if possible.
@@ -433,13 +433,6 @@ namespace mbed {
         // TODO: When we add multiple Ethernet support, this calculation may need to be changed, because the pool buffers will be split between multiple EMACs
         static constexpr size_t RX_NUM_DESCS = MBED_CONF_NSAPI_EMAC_RX_POOL_NUM_BUFS - RX_POOL_EXTRA_BUFFERS + 1;
 
-        // Alignment required for Rx memory buffers.  Normally they don't need more than word alignment but
-        // if we are doing cache operations they need to be cache aligned.
-#if __DCACHE_PRESENT
-        static constexpr size_t RX_BUFFER_ALIGN = __SCB_DCACHE_LINE_SIZE;
-#else
-        static constexpr size_t RX_BUFFER_ALIGN = sizeof(uint32_t);
-#endif
     protected:
         CompositeEMAC::Quirks const & quirks;
 
@@ -510,13 +503,14 @@ namespace mbed {
 
             // The size of a receive buffer needs to be an even number of cache lines, if the cache is present.
             // We also need to respect the rxBufferSizeMultiple quirk.
-            const size_t bufferSizeAlign = std::max(RX_BUFFER_ALIGN, quirks.rxDMA.rxBufferSizeMultiple);
+            const size_t bufferSizeAlign = std::max(quirks.rxDMA.rxBufferAlign, quirks.rxDMA.rxBufferSizeMultiple);
             rxPoolPayloadSize = mbed_align_size_down_to(
-                memory_manager->get_pool_alloc_unit(RX_BUFFER_ALIGN),
+                memory_manager->get_pool_alloc_unit(quirks.rxDMA.rxBufferAlign),
                 bufferSizeAlign
             );
 
-            rxPoolPayloadSize -= rxPoolPayloadSize % RX_BUFFER_ALIGN;
+            // Leave space for alignment
+            rxPoolPayloadSize -= rxPoolPayloadSize % quirks.rxDMA.rxBufferAlign;
 
             MBED_ASSERT(rxPoolPayloadSize > 0);
 
@@ -555,7 +549,7 @@ namespace mbed {
             // the hardware, because then it thinks there are 0 descriptors left.
             while (rxDescsOwnedByApplication > (quirks.rxDMA.canReturnAllDescriptors ? 0 : 1)) {
                 // Allocate new buffer
-                auto *const buffer = memory_manager->alloc_pool(rxPoolPayloadSize, RX_BUFFER_ALIGN);
+                auto *const buffer = memory_manager->alloc_pool(rxPoolPayloadSize, quirks.rxDMA.rxBufferAlign);
                 if (buffer == nullptr) {
                     // No memory, cannot return any more descriptors.
                     return;
@@ -798,7 +792,7 @@ namespace mbed {
             }
 #endif
 
-            tr_debug("Returning packet of length %lu, start %p from Rx descriptors %zu-%zu\n",
+            tr_info("Returning packet of length %lu, start %p from Rx descriptors %zu-%zu\n",
                    memory_manager->get_total_len(headBuffer), memory_manager->get_ptr(headBuffer), *firstDescIdx, *lastDescIdx);
 
             return headBuffer;

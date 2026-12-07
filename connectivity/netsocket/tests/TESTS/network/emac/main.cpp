@@ -18,6 +18,10 @@
 #error [NOT_SUPPORTED] EMAC test cases require a RTOS to run
 #else
 
+#if !defined(DEVICE_EMAC)
+#error [NOT_SUPPORTED] EMAC test cases require EMAC to run
+#endif
+
 #define ETHERNET 1
 #define WIFI 2
 

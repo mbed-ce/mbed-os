@@ -187,6 +187,16 @@ CompositeEMAC::ErrCode GenericEthPhy::checkLinkType(CompositeEMAC::LinkSpeed &sp
 }
 
 CompositeEMAC::ErrCode GenericEthPhy::setLoopbackEnabled(bool enabled) {
+    uint16_t bmcrVal;
+    FORWARD_ERR(mac->mdioRead(config.address, GenPhyRegs::BMCR, bmcrVal));
+    if(enabled) {
+        bmcrVal |= GenPhyRegs::BMCR_LOOP_Msk;
+    }
+    else {
+        bmcrVal &= ~GenPhyRegs::BMCR_LOOP_Msk;
+    }
+    FORWARD_ERR(mac->mdioWrite(config.address, GenPhyRegs::BMCR, bmcrVal));
+
     return CompositeEMAC::ErrCode::SUCCESS;
 }
 }

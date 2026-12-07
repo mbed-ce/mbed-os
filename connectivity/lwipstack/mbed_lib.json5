@@ -216,6 +216,8 @@
             "tcpip-thread-stacksize": 1600
         },
         "NXP_ENET_EMAC": {
+            // NXP EMAC needs Tx and Rx buffers 8 byte aligned to operate, so for zero-copy to be useful we
+            // have to align to this level.
             "mem-alignment": 8
         }
     }

@@ -15,6 +15,7 @@
  */
 
 #include "GenericEthPhy.h"
+#include "ThisThread.h"
 
 namespace mbed {
 
@@ -92,6 +93,28 @@ public:
     explicit Driver(GenericEthPhy::Config const &config = DefaultConfig):
         GenericEthPhy(config)
     {}
+
+    CompositeEMAC::ErrCode setLoopbackEnabled(bool enabled) override {
+        auto err = GenericEthPhy::setLoopbackEnabled(enabled);
+        if(err != CompositeEMAC::ErrCode::SUCCESS) {
+            return err;
+        }
+
+        // DP83848 has an unacknowledged errata where the loopback mode takes a very long time to initialize.
+        // While the datasheet says it should be 550us, it's actually closer to 75ms.
+        // To figure out when it has actually enabled, check the descrambler lock bit.
+        // https://e2e.ti.com/support/interface-group/interface/f/interface-forum/738500/dp83848-ep-internal-loopback-not-working-sometimes
+
+        if(enabled) {
+            uint16_t phyStsVal = 0;
+            while(!(phyStsVal & (1 << 9))) { // DESCRAMBLER_LOCK bit
+                rtos::ThisThread::sleep_for(1ms);
+                mac->mdioRead(config.address, 0x10, phyStsVal); // PHYSTS register
+            }
+        }
+
+        return CompositeEMAC::ErrCode::SUCCESS;
+    }
 };
 
 
@@ -129,7 +152,8 @@ namespace DP83825 {
 namespace KSZ8081 {
 
     /// Driver for the KSZ8081 PHY
-    /// Datasheet: https://ww1.microchip.com/downloads/en/devicedoc/00002199a.pdf
+    /// Datasheet: https://ww1.microchip.com/downloads/en/devicedoc/00002199a.pdf (-RNA variant)
+    ///            https://ww1.microchip.com/downloads/en/devicedoc/ksz8081mnx-rnb.pdf (-RNB variant)
     /// @{
 
     inline constexpr GenericEthPhy::Config DefaultConfig = {
@@ -150,6 +174,23 @@ namespace KSZ8081 {
         explicit Driver(GenericEthPhy::Config const &config = DefaultConfig):
             GenericEthPhy(config)
         {}
+
+        CompositeEMAC::ErrCode init() override {
+            auto ret = GenericEthPhy::init();
+            if(ret != CompositeEMAC::ErrCode::SUCCESS) {
+                return ret;
+            }
+
+            if(MBED_CONF_EPHY_KSZ8081_REFCLK_SEL) {
+                // Configure ref clk selection based on config
+                uint16_t phycr2Val;
+                mac->mdioRead(config.address, 0x1F, phycr2Val);
+                phycr2Val |= 1 << 7;
+                mac->mdioWrite(config.address, 0x1F, phycr2Val);
+            }
+
+            return CompositeEMAC::ErrCode::SUCCESS;
+        }
     };
 
 

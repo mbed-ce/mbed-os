@@ -12,6 +12,10 @@
     "poll-period": {
       "help": "How often (in ms) to poll the Ethernet PHY and check for link status changes.",
       "value": 100
+    },
+    "ksz8081-refclk-sel": {
+      "help": "Value to configure for the RMII Reference Clock Select bit if using a KSZ8081 family PHY chip. The specific behavior varies by part number. Generally, a value of false sets the clock pin to use the part default input frequency. A value of true switches it to the 'other' frequency (either 25MHz or 50MHz).",
+      value: false
     }
   },
   target_overrides: {
@@ -42,11 +46,13 @@
     },
     "MIMXRT1050_EVK": {
       "model": "KSZ8081",
-      "mdio-address": 2
+      "mdio-address": 2,
+      "ksz8081-refclk-sel": true
     },
     "MIMXRT1060_EVK": {
       "model": "KSZ8081",
-      "mdio-address": 2
+      "mdio-address": 2,
+      "ksz8081-refclk-sel": true
     },
     "TEENSY_41": {
       "model": "DP83825",

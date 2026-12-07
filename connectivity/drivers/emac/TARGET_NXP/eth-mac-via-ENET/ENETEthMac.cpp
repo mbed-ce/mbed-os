@@ -13,6 +13,7 @@
 #include "mbed_error.h"
 #include "mbed_math_helpers.h"
 #include "mbed_power_mgmt.h"
+#include "fsl_clock.h"
 
 extern "C" void kinetis_init_eth_hardware(); // Defined in hardware_init.c for your target
 
@@ -219,7 +220,11 @@ CompositeEMAC::ErrCode ENETEthMac::MACDriver::init() {
     base->TFWR = ENET_TFWR_STRFWD_MASK;
 
     // Set up the MDIO clocking
+#if TARGET_MCU_KINETIS_K_SERIES
     const uint32_t mdioSourceClock = CLOCK_GetFreq(kCLOCK_CoreSysClk); // AKA internal module clock / peripheral bus clock / IPG clock (classic NXP)
+#else
+    const uint32_t mdioSourceClock = CLOCK_GetFreq(kCLOCK_IpgClk);
+#endif
     setupMDIOClocking(mdioSourceClock);
 
     // For now do not enable interrupt coalescing. In the future, we could turn this on to
@@ -415,6 +420,12 @@ bool ENETEthMac::TxDMA::descOwnedByDMA(size_t descIdx) {
     return txDescs[descIdx].ready;
 }
 
+#if __DCACHE_PRESENT
+void ENETEthMac::TxDMA::cacheInvalidateDescriptor(size_t descIdx) {
+    SCB_InvalidateDCache_by_Addr(&txDescs[descIdx], sizeof(NXP_ENET::EthTxDescriptor));
+}
+#endif
+
 bool ENETEthMac::TxDMA::isDMAReadableBuffer(uint8_t const *start, size_t size) const {
     // This is completely undocumented, but the ENET seems to be totally unable to read Tx buffers
     // whose start address is not a multiple of 8.
@@ -461,6 +472,12 @@ void ENETEthMac::RxDMA::startDMA() {
 void ENETEthMac::RxDMA::stopDMA() {
     // No-op, DMA is disabled by disabling ECR.ETHEREN at the MAC level
 }
+
+#if __DCACHE_PRESENT
+void ENETEthMac::RxDMA::cacheInvalidateDescriptor(size_t descIdx) {
+    SCB_InvalidateDCache_by_Addr(&rxDescs[descIdx], sizeof(NXP_ENET::EthRxDescriptor));
+}
+#endif
 
 bool ENETEthMac::RxDMA::descOwnedByDMA(size_t descIdx) {
     return rxDescs[descIdx].empty;

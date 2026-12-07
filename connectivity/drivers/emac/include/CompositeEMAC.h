@@ -131,6 +131,15 @@ public:
             /// rounded down. Note that this controls the _size_ of the buffer, which is different from its _alignment_
             /// Needed for: Kinetis K-series and MIMXRT105x
             size_t rxBufferSizeMultiple = 1;
+
+            /// Alignment required for Rx memory buffers.  Normally they don't need more than word alignment but
+            /// if we are doing cache operations they need to be cache aligned.
+            size_t rxBufferAlign =
+#if __DCACHE_PRESENT
+                __SCB_DCACHE_LINE_SIZE;
+#else
+                sizeof(uint32_t);
+#endif
         } rxDMA;
 
         /// If true, then changing the duplex between half and full requires a full power-down and power-up

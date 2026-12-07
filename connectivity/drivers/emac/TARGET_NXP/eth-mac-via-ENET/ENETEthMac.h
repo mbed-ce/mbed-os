@@ -32,6 +32,7 @@ class ENETEthMac : public CompositeEMAC {
             .packetEndDiscardSize = 0,
 
             .rxBufferSizeMultiple = 64, // Per the datasheet Rx buffer sizes should be a multiple of 64 for best performance
+            .rxBufferAlign = 8, // Found experimentally, things do NOT work with Rx buffers aligned less than this
         },
         .duplexChangeRequiresReinit = true
     };
@@ -97,6 +98,10 @@ class ENETEthMac : public CompositeEMAC {
 
         bool descOwnedByDMA(size_t descIdx) override;
 
+#if __DCACHE_PRESENT
+        void cacheInvalidateDescriptor(size_t descIdx) override;
+#endif
+
         bool isDMAReadableBuffer(uint8_t const * start, size_t size) const override;
 
         void giveToDMA(size_t descIdx, uint8_t const * buffer, size_t len, bool firstDesc, bool lastDesc) override;
@@ -117,6 +122,10 @@ class ENETEthMac : public CompositeEMAC {
         void startDMA() override;
 
         void stopDMA() override;
+
+#if __DCACHE_PRESENT
+        void cacheInvalidateDescriptor(size_t descIdx) override;
+#endif
 
         bool descOwnedByDMA(size_t descIdx) override;
 
@@ -150,6 +159,7 @@ class ENETEthMac : public CompositeEMAC {
     static ENETEthMac * instances[FSL_FEATURE_SOC_ENET_COUNT + 1];
 
     friend void ENET0_IRQHandler();
+    friend void ENET2_IRQHandler();
 
 public:
     explicit ENETEthMac(size_t instanceNumber);

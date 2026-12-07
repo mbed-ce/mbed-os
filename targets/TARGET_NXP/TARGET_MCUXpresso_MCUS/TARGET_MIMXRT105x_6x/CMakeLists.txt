@@ -12,6 +12,7 @@ target_sources(mbed-mcu-mimxrt105x_6x
         startup_MIMXRT105x_6x.S
         PeripheralPins.c
         fsl_flexspi_nor_boot.c
+        mbed_mac_address.cpp
 )
 
 target_include_directories(mbed-mcu-mimxrt105x_6x

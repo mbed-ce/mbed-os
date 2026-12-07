@@ -32,6 +32,9 @@ inline constexpr uint8_t BMCR = 0; ///< Basic Mode Control Register
 inline constexpr size_t BMCR_SW_RST_Pos = 15;
 inline constexpr uint16_t BMCR_SW_RST_Msk = 1 << BMCR_SW_RST_Pos;
 
+inline constexpr size_t BMCR_LOOP_Pos = 15;
+inline constexpr uint16_t BMCR_LOOP_Msk = 1 << BMCR_LOOP_Pos;
+
 inline constexpr size_t BMCR_SPEED_100M_Pos = 13;
 inline constexpr uint16_t BMCR_SPEED_100M_Msk = 1 << BMCR_SPEED_100M_Pos;
 
