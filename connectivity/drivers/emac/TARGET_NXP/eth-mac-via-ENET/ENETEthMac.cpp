@@ -15,6 +15,8 @@
 #include "mbed_power_mgmt.h"
 #include "fsl_clock.h"
 
+#define TRACE_GROUP "NXP_ENET"
+
 extern "C" void kinetis_init_eth_hardware(); // Defined in hardware_init.c for your target
 
 namespace mbed
@@ -337,10 +339,15 @@ CompositeEMAC::ErrCode ENETEthMac::MACDriver::mdioRead(uint8_t devAddr, uint8_t 
     // Clear interrupt
     base->EIR = ENET_EIR_MII_MASK;
 
+    tr_debug("MDIO read: dev 0x%" PRIx8 " reg 0x%" PRIx8 " -> 0x%" PRIx16, devAddr, regAddr, result);
+
     return ErrCode::SUCCESS;
 }
 
 CompositeEMAC::ErrCode ENETEthMac::MACDriver::mdioWrite(uint8_t devAddr, uint8_t regAddr, uint16_t data) {
+
+    tr_debug("MDIO write: dev 0x%" PRIx8 " reg 0x%" PRIx8 " value 0x%" PRIx16, devAddr, regAddr, data);
+
     // Trigger MDIO Write operation.
     // Note that oddly the "TA" field says in the datasheet that it must be set to 10, but MCUX SDK
     // used 2. Not sure what's up there...
