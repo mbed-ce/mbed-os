@@ -480,7 +480,7 @@ void worker_loop(void);
 
 void worker_loop_init(void)
 {
-    static rtos::Thread worker_loop_thread(osPriorityNormal, 2048, thread_stack);
+    static rtos::Thread worker_loop_thread(osPriorityNormal, 2048, thread_stack, "EMAC Test Worker Loop");
 
     static bool init_done = false;
 

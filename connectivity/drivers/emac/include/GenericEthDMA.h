@@ -284,7 +284,7 @@ namespace mbed {
                 neededFreeDescs = packetDescsUsed + quirks.txDMA.extraTxDescsToLeave;
             }
 
-            tr_info("Transmitting packet of length %lu in %zu buffers (starting at 0x%" PRIx32 ") and %zu descs (starting at %zu)",
+            tr_debug("Transmitting packet of length %lu in %zu buffers (starting at 0x%" PRIx32 ") and %zu descs (starting at %zu)",
                 memory_manager->get_total_len(buf), memory_manager->count_buffers(buf), reinterpret_cast<uint32_t>(memory_manager->get_ptr(buf)), packetDescsUsed, txSendIndex);
 
             // Step 3: Calculate CRC and add to packet if possible.
