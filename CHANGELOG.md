@@ -19,6 +19,7 @@ A message that notes the main changes in the update.
 - LPC546xx:
   - An error will now be generated if you try to use the same Flexcomm instance for two different peripherals (e.g. use FC0 as both UART and SPI)
   - `spi_get_capabilities()` is now supported
+  - SPI pins are now tri-stated when an SPI is destroyed
 
 ### Changed
 - All MCUX SDK drivers for all NXP devices have been updated to the latest version
