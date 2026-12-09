@@ -53,6 +53,11 @@ static void _spi_init_direct(spi_t *obj, const spi_pinmap_t *pinmap)
     mbed_flexcomm_claim(pinmap->peripheral, FCT_SPI);
     mbed_flexcomm_enable(pinmap->peripheral);
 
+    obj->mosi_pin = pinmap->mosi_pin;
+    obj->miso_pin = pinmap->miso_pin;
+    obj->sclk_pin = pinmap->sclk_pin;
+    obj->ssel_pin = pinmap->ssel_pin;
+
     obj->instance = pinmap->peripheral;
     MBED_ASSERT((int)obj->instance != NC);
     obj->ssel_num = 0;
@@ -101,6 +106,23 @@ void spi_init(spi_t *obj, PinName mosi, PinName miso, PinName sclk, PinName ssel
 void spi_free(spi_t *obj)
 {
     SPI_Deinit(spi_address[obj->instance]);
+
+    // Reset all pins back to default settings
+    pin_function(obj->sclk_pin, 0);
+    pin_mode(obj->sclk_pin, PullDefault);
+    if (obj->mosi_pin != NC) {
+        pin_function(obj->mosi_pin, 0);
+        pin_mode(obj->mosi_pin, PullDefault);
+    }
+    if (obj->miso_pin != NC) {
+        pin_function(obj->miso_pin, 0);
+        pin_mode(obj->miso_pin, PullDefault);
+    }
+    if (obj->ssel_pin != NC) {
+        pin_function(obj->ssel_pin, 0);
+        pin_mode(obj->ssel_pin, PullDefault);
+    }
+
     mbed_flexcomm_release(obj->instance);
 }
 
@@ -121,6 +143,13 @@ void spi_format(spi_t *obj, int bits, int mode, int slave)
         slave_config.phase = (mode & 0x1) ? kSPI_ClockPhaseSecondEdge : kSPI_ClockPhaseFirstEdge;
 
         SPI_SlaveInit(spi_address[obj->instance], &slave_config);
+
+        // If no MISO pin is provided, preload a data word into the Tx FIFO.
+        // If we don't do this, then (in most cases?) the hardware won't be able to receive data
+        if (obj->miso_pin == NC) {
+            SPI_WriteData(spi_address[obj->instance], 0, 0);
+        }
+
     } else {
         /* Master config */
         SPI_MasterGetDefaultConfig(&master_config);
@@ -161,10 +190,10 @@ int spi_master_write(spi_t *obj, int value)
 int spi_master_block_write(spi_t *obj, const char *tx_buffer, int tx_length,
                            char *rx_buffer, int rx_length, char write_fill)
 {
-    size_t bytes_per_word = obj->bits > 8 ? 2 : 1;
-    const size_t total = ((tx_length > rx_length) ? tx_length : rx_length) / bytes_per_word;
+    int bytes_per_word = obj->bits > 8 ? 2 : 1;
+    const int total = ((tx_length > rx_length) ? tx_length : rx_length) / bytes_per_word;
 
-    for (size_t i = 0; i < total; i++) {
+    for (int i = 0; i < total; i++) {
 
         if (bytes_per_word == 2) {
             const uint16_t out = (i < tx_length / bytes_per_word) ?
@@ -198,11 +227,22 @@ int spi_slave_read(spi_t *obj)
 
     while (!spi_readable(obj));
     rx_data = SPI_ReadData(spi_address[obj->instance]);
+
+    if (obj->miso_pin == NC) {
+        // Preload more dummy data,
+        SPI_WriteData(spi_address[obj->instance], 0, 0);
+    }
+
     return rx_data & 0xffff;
 }
 
 void spi_slave_write(spi_t *obj, int value)
 {
+    // Ignore writes if in Rx-only mode
+    if (obj->miso_pin == NC) {
+        return;
+    }
+
     SPI_WriteData(spi_address[obj->instance], (uint16_t)value, 0);
 }
 
