@@ -19,6 +19,7 @@ A message that notes the main changes in the update.
 - LPC546xx:
   - An error will now be generated if you try to use the same Flexcomm instance for two different peripherals (e.g. use FC0 as both UART and SPI)
   - `spi_get_capabilities()` is now supported
+  - SPI pins are now tri-stated when an SPI is destroyed
 
 ### Changed
 - All MCUX SDK drivers for all NXP devices have been updated to the latest version
@@ -49,6 +50,7 @@ A message that notes the main changes in the update.
   - Flexcomm clock source changed to 48MHz instead of 12MHz, enabling higher UART baudrates to be hit (theoretically up to 9.6MHz)
   - Fixed I2C not detecting address NACKs and always reporting transactions as successful
   - Fixed I2C slave implementation being completely nonfunctional since day 1 of this device existing in Mbed
+  - Fixed SPI slave not working properly if MISO is unmapped and you don't manually send dummy bytes
 
 ### Removed
 - `LPC54114` target removed (due to low/no current usage and the high effort that would be required to update it)

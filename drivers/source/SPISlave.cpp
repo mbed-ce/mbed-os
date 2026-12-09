@@ -63,6 +63,7 @@ void SPISlave::format(int bits, int mode)
 
 int SPISlave::receive(void)
 {
+
     return (spi_slave_receive(&_spi));
 }
 

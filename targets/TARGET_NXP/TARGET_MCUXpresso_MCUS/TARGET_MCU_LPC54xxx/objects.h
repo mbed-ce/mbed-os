@@ -58,6 +58,10 @@ struct spi_s {
     uint8_t instance;
     uint8_t bits;
     uint8_t ssel_num;
+    PinName mosi_pin;
+    PinName miso_pin;
+    PinName sclk_pin;
+    PinName ssel_pin;
 };
 
 #if DEVICE_FLASH && !defined(TARGET_FLASH_CMSIS_ALGO)
