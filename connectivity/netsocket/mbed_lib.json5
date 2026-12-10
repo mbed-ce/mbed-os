@@ -116,16 +116,6 @@
 
             // Somewhat reduce number of buffers due to increasing their size above
             "emac-rx-pool-num-bufs": 7
-        },
-        // Currently it seems that receiving a packet into multiple descriptors causes significant issues
-        // if the packet is just "a bit" (like 1-2 bytes) larger than the descriptor buffer size.
-        // Packets that are significantly larger seem to work OK...
-        // To avoid this we need to increase the pool buffer size.
-        "MCU_K6x": {
-            "emac-rx-pool-buf-size": 1540
-        },
-        "NXP_ENET_EMAC": {
-            "emac-rx-pool-buf-size": 1568
         }
     }
 }

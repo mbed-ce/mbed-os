@@ -434,7 +434,7 @@ void ENETEthMac::TxDMA::cacheInvalidateDescriptor(size_t descIdx) {
 #endif
 
 bool ENETEthMac::TxDMA::isDMAReadableBuffer(uint8_t const *start, size_t size) const {
-    // This is completely undocumented, but the ENET seems to be totally unable to read Tx buffers
+    // This is more or less undocumented, but the ENET seems to be totally unable to read Tx buffers
     // whose start address is not a multiple of 8.
     (void)size;
 
@@ -527,7 +527,7 @@ void ENETEthMac::RxDMA::returnDescriptor(size_t descIdx, uint8_t *buffer) {
     // Flush descriptor to main memory
     __DMB();
 #if __DCACHE_PRESENT
-    SCB_CleanDCache_by_Addr(&rxDescs[descIdx], sizeof(NXP_ENET::EthTxDescriptor));
+    SCB_CleanDCache_by_Addr(&rxDescs[descIdx], sizeof(NXP_ENET::EthRxDescriptor));
 #endif
 
     // Poke DMA to indicate that we have made a new frame available

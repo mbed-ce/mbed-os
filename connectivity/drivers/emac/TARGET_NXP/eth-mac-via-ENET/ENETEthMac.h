@@ -32,7 +32,7 @@ class ENETEthMac : public CompositeEMAC {
             .packetEndDiscardSize = 0,
 
             .rxBufferSizeMultiple = 64, // Per the datasheet Rx buffer sizes should be a multiple of 64 for best performance
-            .rxBufferAlign = 8, // Found experimentally, things do NOT work with Rx buffers aligned less than this
+            .rxBufferAlign = 64, // Per footnote in the descriptor table
         },
         .duplexChangeRequiresReinit = true
     };
