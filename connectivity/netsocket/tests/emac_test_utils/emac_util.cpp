@@ -72,9 +72,9 @@ static rtos::Semaphore link_status_semaphore;
 ETHMEM_SECTION static EventQueue worker_loop_event_queue(50 * EVENTS_EVENT_SIZE);
 
 static void worker_loop_event_cb(int event);
-static Event<void(int)> worker_loop_event(&worker_loop_event_queue, worker_loop_event_cb);
+static Event< void(int) > worker_loop_event(&worker_loop_event_queue, worker_loop_event_cb);
 static void link_input_event_cb(void *buf);
-static Event<void(void *)> link_input_event(&worker_loop_event_queue, link_input_event_cb);
+static Event< void(void *) > link_input_event(&worker_loop_event_queue, link_input_event_cb);
 
 // Found echo server addresses
 static unsigned char eth_mac_echo_server_addr[ECHO_SERVER_COUNT][ETH_MAC_ADDR_LEN];

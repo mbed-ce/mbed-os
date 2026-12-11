@@ -503,14 +503,10 @@ namespace mbed {
 
             // The size of a receive buffer needs to be an even number of cache lines, if the cache is present.
             // We also need to respect the rxBufferSizeMultiple quirk.
-            const size_t bufferSizeAlign = std::max(quirks.rxDMA.rxBufferAlign, quirks.rxDMA.rxBufferSizeMultiple);
             rxPoolPayloadSize = mbed_align_size_down_to(
                 memory_manager->get_pool_alloc_unit(quirks.rxDMA.rxBufferAlign),
-                bufferSizeAlign
+                quirks.rxDMA.rxBufferSizeMultiple
             );
-
-            // Leave space for alignment
-            rxPoolPayloadSize -= rxPoolPayloadSize % quirks.rxDMA.rxBufferAlign;
 
             MBED_ASSERT(rxPoolPayloadSize > 0);
 

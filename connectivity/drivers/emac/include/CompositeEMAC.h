@@ -130,7 +130,15 @@ public:
             /// The Rx buffer size on each descriptor must be a multiple of this value. If it is not, it will be
             /// rounded down. Note that this controls the _size_ of the buffer, which is different from its _alignment_
             /// Needed for: Kinetis K-series and MIMXRT105x
-            size_t rxBufferSizeMultiple = 1;
+            /// Also note that if there is a D-Cache, the buffer size needs to be a multiple of the cache line
+            /// size so that we can invalidate it without invalidating anything after it.
+            size_t rxBufferSizeMultiple =
+#if __DCACHE_PRESENT
+                __SCB_DCACHE_LINE_SIZE;
+#else
+                1;
+#endif
+            ;
 
             /// Alignment required for Rx memory buffers.  Normally they don't need more than word alignment but
             /// if we are doing cache operations they need to be cache aligned.
