@@ -213,7 +213,7 @@ static int dns_append_question(uint8_t *ptr, uint16_t id, const char *host, nsap
  * @brief Scan a response returned by a DNS server.
  *
  * @param response_ptr Pointer to the response (UDP payload)
- * @param respose_len Length of the response
+ * @param response_len Length of the response
  * @param exp_id Expected transaction ID
  * @param[out] ttl Time-To-Live is returned here, in seconds
  * @param[out] addr Location where address responses will be written
@@ -222,9 +222,9 @@ static int dns_append_question(uint8_t *ptr, uint16_t id, const char *host, nsap
  * @return Number of responses scanned into \c addr
  * @retval -1 on error
  */
-static int dns_scan_response(const uint8_t *response_ptr, size_t const respose_len, uint16_t exp_id, duration<uint32_t> &ttl, nsapi_addr_t *addr, unsigned addr_count)
+static int dns_scan_response(const uint8_t *response_ptr, size_t const response_len, uint16_t exp_id, duration<uint32_t> &ttl, nsapi_addr_t *addr, unsigned addr_count)
 {
-    if (respose_len < DNS_RESPONSE_MIN_SIZE) {
+    if (response_len < DNS_RESPONSE_MIN_SIZE) {
         return -1;
     }
 
@@ -233,7 +233,7 @@ static int dns_scan_response(const uint8_t *response_ptr, size_t const respose_l
     // Convenience macros for scanning data from DNS responses.
     // -1 is returned if we ever try to scan past the end.
     // These use GNU statement expressions:
-#define dns_scan_u8() ({ if(p - response_ptr >= respose_len) {return -1;} const uint8_t val = *p; ++p; val; })
+#define dns_scan_u8() ({ if(p - response_ptr >= response_len) {return -1;} const uint8_t val = *p; ++p; val; })
 #define dns_scan_u16() ({ uint16_t a = dns_scan_u8(); uint16_t b = dns_scan_u8(); const uint16_t val = (a << 8) | b; val; })
 #define dns_scan_u32() ({ uint32_t value = dns_scan_u8() << 24; value |= dns_scan_u8() << 16; value |= dns_scan_u8() << 8; value |= dns_scan_u8(); value; })
 
