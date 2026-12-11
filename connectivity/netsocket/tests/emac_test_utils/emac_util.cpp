@@ -72,9 +72,9 @@ static rtos::Semaphore link_status_semaphore;
 ETHMEM_SECTION static EventQueue worker_loop_event_queue(50 * EVENTS_EVENT_SIZE);
 
 static void worker_loop_event_cb(int event);
-static Event<void(int)> worker_loop_event(&worker_loop_event_queue, worker_loop_event_cb);
+static Event< void(int) > worker_loop_event(&worker_loop_event_queue, worker_loop_event_cb);
 static void link_input_event_cb(void *buf);
-static Event<void(void *)> link_input_event(&worker_loop_event_queue, link_input_event_cb);
+static Event< void(void *) > link_input_event(&worker_loop_event_queue, link_input_event_cb);
 
 // Found echo server addresses
 static unsigned char eth_mac_echo_server_addr[ECHO_SERVER_COUNT][ETH_MAC_ADDR_LEN];
@@ -91,7 +91,7 @@ static outgoing_msg_t outgoing_msgs[OUTGOING_MSG_COUNT];
 static unsigned int trace_level = 0;
 static unsigned int error_flags = 0;
 static unsigned int no_response_cnt = 0;
-static bool link_up = false;
+static volatile bool link_up = false;
 
 static bool ctp_server_mode = false;
 
@@ -401,8 +401,10 @@ void emac_if_check_memory(bool output)
 void emac_if_link_state_change_cb(bool up)
 {
     if (up) {
+        link_up = true;
         worker_loop_event.post(LINK_UP);
     } else {
+        link_up = false;
         worker_loop_event.post(LINK_DOWN);
     }
 }
@@ -480,7 +482,7 @@ void worker_loop(void);
 
 void worker_loop_init(void)
 {
-    static rtos::Thread worker_loop_thread(osPriorityNormal, 2048, thread_stack);
+    static rtos::Thread worker_loop_thread(osPriorityNormal, 2048, thread_stack, "EMAC Test Worker Loop");
 
     static bool init_done = false;
 
@@ -523,7 +525,6 @@ void worker_loop_start(void (*test_step_cb_fnc)(int opt), std::chrono::milliseco
 static void worker_loop_event_cb(int event)
 {
     if (event == LINK_UP) {
-        link_up = true;
         link_status_semaphore.release();
     }
 
@@ -567,4 +568,9 @@ void emac_if_set_mtu_size(int mtu_size)
 void emac_if_set_ctp_server_enabled(bool enabled)
 {
     ctp_server_mode = enabled;
+}
+
+bool emac_if_is_link_up()
+{
+    return link_up;
 }

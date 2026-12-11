@@ -4608,7 +4608,8 @@ mode is recommended for target MCUs with small amounts of flash and RAM.",
             "IMX",
             "NXP_EMAC",
             "USB",
-            "MIMXRT105X"
+            "MIMXRT105X",
+            "NXP_ENET_EMAC"
         ],
         "macros": [
             "FSL_RTOS_MBED",
@@ -4631,7 +4632,7 @@ mode is recommended for target MCUs with small amounts of flash and RAM.",
             "USTICKER",
             "LPTICKER",
             "ANALOGIN",
-//            "EMAC",
+            "EMAC",
             "I2C",
             "I2CSLAVE",
             "INTERRUPTIN",
@@ -4676,11 +4677,10 @@ mode is recommended for target MCUs with small amounts of flash and RAM.",
             "XIP_BOOT_HEADER_DCD_ENABLE=1",
             "FSL_FEATURE_PHYKSZ8081_USE_RMII50M_MODE",
             "SKIP_SYSCLK_INIT", // Don't configure PLL2 (Sys PLL) in clock_config.c as it's configured by DCD
-            "BOARD_ENET_PHY_ADDR=2"
         ],
-//        "overrides": {
-//            "network-default-interface-type": "ETHERNET"
-//        },
+        "overrides": {
+            "network-default-interface-type": "ETHERNET"
+        },
         "memory_banks": {
             "SDRAM": {
                 "access": {
@@ -4732,9 +4732,9 @@ mode is recommended for target MCUs with small amounts of flash and RAM.",
             "SKIP_SYSCLK_INIT", // Don't configure PLL2 (Sys PLL) in clock_config.c as it's configured by DCD
             "BOARD_ENET_PHY_ADDR=2"
         ],
-//        "overrides": {
-//            "network-default-interface-type": "ETHERNET"
-//        },
+        "overrides": {
+            "network-default-interface-type": "ETHERNET"
+        },
         "memory_banks": {
             "SDRAM": {
                 "access": {
@@ -4831,10 +4831,7 @@ mode is recommended for target MCUs with small amounts of flash and RAM.",
             "network-default-interface-type": "ETHERNET"
         },
         "macros_add": [
-            "CPU_MIMXRT1062DVL6B",
-
-            // Set to 1 by MIMXRT pullups/pulldowns on CRS_DV and RXD0
-            "BOARD_ENET_PHY_ADDR=1"
+            "CPU_MIMXRT1062DVL6B"
         ],
 
         // 8MB QSPI flash
@@ -5275,7 +5272,10 @@ mode is recommended for target MCUs with small amounts of flash and RAM.",
             "MCU_KINETIS_K_SERIES"
         ],
         "device_has_add": [
-//             "EMAC",
+             "EMAC",
+        ],
+        "extra_labels_add": [
+            "NXP_ENET_EMAC",
         ],
         "is_mcu_family_target": true,
         "public": false
@@ -5306,7 +5306,7 @@ mode is recommended for target MCUs with small amounts of flash and RAM.",
         ],
         "overrides": {
             "default-adc-vref": 3.3,
-//            "network-default-interface-type": "ETHERNET"
+            "network-default-interface-type": "ETHERNET"
         },
         "image_url": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/images/407/MFG_FRDM-K64F.JPG"
     },
@@ -5318,9 +5318,9 @@ mode is recommended for target MCUs with small amounts of flash and RAM.",
             "K64F"
         ],
         "supported_form_factors": [],
-//        "overrides": {
-//            "network-default-interface-type": "ETHERNET"
-//        },
+        "overrides": {
+            "network-default-interface-type": "ETHERNET"
+        },
         "image_url": "https://os.mbed.com/media/cache/platforms/SDT64B_size.png.250x250_q85.png"
     },
     "HEXIWEAR": {
@@ -5341,9 +5341,6 @@ mode is recommended for target MCUs with small amounts of flash and RAM.",
             "K66F"
         ],
         "device_name": "MK66FN2M0xxx18",
-//        "overrides": {
-//            "network-default-interface-type": "ETHERNET"
-//        },
         "public": false,
     },
     "FRDM_K66F": {
@@ -5359,9 +5356,9 @@ mode is recommended for target MCUs with small amounts of flash and RAM.",
         "inherits": [
             "MCU_K66F",
         ],
-//        "overrides": {
-//            "network-default-interface-type": "ETHERNET"
-//        },
+        "overrides": {
+            "network-default-interface-type": "ETHERNET"
+        },
         "image_url": "https://www.nxp.com/assets/images/en/dev-board-image/FRDM-K66F-BD.jpg"
     },
     "MCU_K8x": {

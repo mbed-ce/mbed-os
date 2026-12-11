@@ -47,7 +47,7 @@ void test_emac_initialize()
 /*
  * Test which powers the EMAC down and then up again
  */
-void test_emac_power_down_and_power_up()
+void test_emac_cycle_power()
 {
     // If we are using a wi-fi interface, we need to disconnect from the network first
 #if MBED_CONF_TARGET_NETWORK_DEFAULT_INTERFACE_TYPE == WIFI
@@ -74,5 +74,34 @@ void test_emac_power_down_and_power_up()
     // Wait for link to come back up before continuing
     worker_loop_link_up_wait();
 }
+
+void test_emac_cycle_link_state()
+{
+    // Try to make the EMAC pretend the link is down
+    TEST_SKIP_UNLESS_MESSAGE(!EmacTestNetworkStack::get_instance().get_emac()->test_mode_set_inhibit_link(true), "Not supported in EMAC");
+
+    // Wait for the link state to update
+    Timer timer;
+    timer.start();
+    while (emac_if_is_link_up()) {
+        if (timer.elapsed_time() > 1s) {
+            TEST_FAIL_MESSAGE("Link did not go down when simulated!");
+        }
+    }
+    timer.stop();
+    printf("Link went down after %" PRIi64 "ms.\n", std::chrono::round<std::chrono::milliseconds>(timer.elapsed_time()).count());
+
+    // Now bring the link up again.
+    TEST_ASSERT(EmacTestNetworkStack::get_instance().get_emac()->test_mode_set_inhibit_link(false));
+
+    timer.reset();
+    timer.start();
+    while (emac_if_is_link_up()) {
+        if (timer.elapsed_time() > 2s) {
+            TEST_FAIL_MESSAGE("Link did not up when simulated!");
+        }
+    }
+}
+
 
 #endif // defined(MBED_CONF_RTOS_PRESENT)
