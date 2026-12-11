@@ -49,7 +49,8 @@ static MSTD_CONSTEXPR_FN_14 uint32_t mbed_integer_log_2(uint32_t x)
  *  mbed_integer_div_round_up(-10, 6) -> -1
  */
 template<typename IntegerT>
-static constexpr IntegerT mbed_integer_div_round_up(IntegerT dividend, IntegerT divisor) {
+static constexpr IntegerT mbed_integer_div_round_up(IntegerT dividend, IntegerT divisor)
+{
     return (dividend + (divisor - 1)) / divisor;
 }
 #endif
@@ -72,6 +73,7 @@ static inline void *mbed_align_up_to(void *addr, size_t alignment)
 /**
  * @brief Reduce \c size until it is a multiple of \c alignment
  */
-static MSTD_CONSTEXPR_FN_14 size_t mbed_align_size_down_to(size_t size, size_t alignment) {
+static MSTD_CONSTEXPR_FN_14 size_t mbed_align_size_down_to(size_t size, size_t alignment)
+{
     return size - (size % alignment);
 }

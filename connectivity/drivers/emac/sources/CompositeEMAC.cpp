@@ -69,6 +69,11 @@ namespace mbed {
             tr_error("phyTask(): Phy failed to check link status");
         }
 
+        // Inhibit link?
+        if (test_mode_inhibit_link) {
+            phyLinkState = false;
+        }
+
         if(linkState == LinkState::UP) {
             if(!phyLinkState) {
                 tr_info("Link down");

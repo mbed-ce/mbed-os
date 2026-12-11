@@ -51,7 +51,8 @@ utest::v1::status_t test_setup(const size_t number_of_cases)
 
 // Helper to convert template args into regular args
 template<int ctp_options>
-void test_emac_unicast_with_options() {
+void test_emac_unicast_with_options()
+{
     test_emac_unicast(ctp_options);
 }
 
@@ -64,8 +65,10 @@ Case cases[] = {
     Case("EMAC unicast burst", test_emac_unicast_burst),
     Case("EMAC unicast long", test_emac_unicast_long),
     Case("EMAC memory", test_emac_memory),
-    Case("EMAC power down and power up", test_emac_power_down_and_power_up),
+    Case("EMAC cycle power", test_emac_cycle_power),
     Case("EMAC unicast again after power cycle", test_emac_unicast_with_options<0>),
+    Case("EMAC cycle link state", test_emac_cycle_link_state),
+    Case("EMAC unicast again after link cycle", test_emac_unicast_with_options<0>),
 #if !((MBED_CONF_NETWORK_EMAC_NO_SUPPORT_FOR_MULTICAST_FILTER == 1) && \
     (MBED_CONF_TARGET_NETWORK_DEFAULT_INTERFACE_TYPE == WIFI))
     Case("EMAC multicast filter", test_emac_multicast_filter),

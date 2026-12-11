@@ -486,6 +486,9 @@ protected:
     // one thread calling power_down() while the phy task is still running.
     rtos::Mutex macOpsMutex;
 
+    // If true, pretend the link is down for testing purposes
+    bool test_mode_inhibit_link = false;
+
     /// Re-add all subscribed multicast MACs to the EMAC driver
     void reAddMulticastMacs();
 
@@ -559,6 +562,11 @@ public:
     void set_memory_manager(EMACMemoryManager &mem_mngr) override {
         MBED_ASSERT(state == PowerState::OFF);
         memory_manager = &mem_mngr;
+    }
+
+    bool test_mode_set_inhibit_link(bool inhibit) override {
+        test_mode_inhibit_link = inhibit;
+        return true;
     }
 };
 

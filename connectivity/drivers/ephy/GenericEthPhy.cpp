@@ -112,7 +112,7 @@ CompositeEMAC::ErrCode GenericEthPhy::init()
         // Now restart and enable autoneg. We will also erase any other state configured in BMCR,
         // as in some cases (e.g. MIMXRT EVK) various bits in here may have been strapped to unwanted values.
         FORWARD_ERR(mac->mdioWrite(config.address, GenPhyRegs::BMCR,
-            GenPhyRegs::BMCR_ANEG_EN_Msk | GenPhyRegs::BMCR_ANEG_RESTART_Msk));
+                                   GenPhyRegs::BMCR_ANEG_EN_Msk | GenPhyRegs::BMCR_ANEG_RESTART_Msk));
     } else {
         // Set fixed speed and duplex
         uint16_t bmcrVal = 0;
@@ -181,13 +181,13 @@ CompositeEMAC::ErrCode GenericEthPhy::checkLinkType(CompositeEMAC::LinkSpeed &sp
     return CompositeEMAC::ErrCode::SUCCESS;
 }
 
-CompositeEMAC::ErrCode GenericEthPhy::setLoopbackEnabled(bool enabled) {
+CompositeEMAC::ErrCode GenericEthPhy::setLoopbackEnabled(bool enabled)
+{
     uint16_t bmcrVal;
     FORWARD_ERR(mac->mdioRead(config.address, GenPhyRegs::BMCR, bmcrVal));
-    if(enabled) {
+    if (enabled) {
         bmcrVal |= GenPhyRegs::BMCR_LOOP_Msk;
-    }
-    else {
+    } else {
         bmcrVal &= ~GenPhyRegs::BMCR_LOOP_Msk;
     }
     FORWARD_ERR(mac->mdioWrite(config.address, GenPhyRegs::BMCR, bmcrVal));

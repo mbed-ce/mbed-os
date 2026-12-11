@@ -91,7 +91,7 @@ static outgoing_msg_t outgoing_msgs[OUTGOING_MSG_COUNT];
 static unsigned int trace_level = 0;
 static unsigned int error_flags = 0;
 static unsigned int no_response_cnt = 0;
-static bool link_up = false;
+static volatile bool link_up = false;
 
 static bool ctp_server_mode = false;
 
@@ -401,8 +401,10 @@ void emac_if_check_memory(bool output)
 void emac_if_link_state_change_cb(bool up)
 {
     if (up) {
+        link_up = true;
         worker_loop_event.post(LINK_UP);
     } else {
+        link_up = false;
         worker_loop_event.post(LINK_DOWN);
     }
 }
@@ -523,7 +525,6 @@ void worker_loop_start(void (*test_step_cb_fnc)(int opt), std::chrono::milliseco
 static void worker_loop_event_cb(int event)
 {
     if (event == LINK_UP) {
-        link_up = true;
         link_status_semaphore.release();
     }
 
@@ -567,4 +568,9 @@ void emac_if_set_mtu_size(int mtu_size)
 void emac_if_set_ctp_server_enabled(bool enabled)
 {
     ctp_server_mode = enabled;
+}
+
+bool emac_if_is_link_up()
+{
+    return link_up;
 }
