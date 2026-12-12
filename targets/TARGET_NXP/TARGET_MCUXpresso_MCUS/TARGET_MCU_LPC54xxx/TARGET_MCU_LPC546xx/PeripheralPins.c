@@ -208,8 +208,31 @@ const PinMap PinMap_UART_RTS[] = {
 
 /************SPI***************/
 const PinMap PinMap_SPI_SCLK[] = {
-    {P0_0,  Flexcomm0, 2},
+    {P0_0,  Flexcomm3, 2},
+    {P0_4, Flexcomm4, 2},
+    {P0_6, Flexcomm3, 1},
+    {P0_7, Flexcomm5, 3}, // This has FC5 and FC7 available, chose FC5
+    {P0_21, Flexcomm7, 7},
+    {P0_28, Flexcomm0, 1},
+    {P1_4, Flexcomm0, 1},
+    {P1_9, Flexcomm1, 2},
+    {P1_12, Flexcomm6, 2},
+    {P1_19, Flexcomm4, 5}, // Has FC8 and FC4 available, chose FC4
+    {P1_23, Flexcomm2, 1},
+    {P1_28, Flexcomm7, 1},
+    {P2_11, Flexcomm5, 5},
+    {P2_16, Flexcomm8, 5},
+    {P2_18, Flexcomm7, 3},
+    {P2_26, Flexcomm3, 3},
+    {P2_26, Flexcomm9, 2},
+    {P3_11, Flexcomm0, 2}, // Has FC0 and FC1 available, chose FC4
+    {P3_15, Flexcomm8, 1},
     {P3_20, Flexcomm1, 1},
+    {P3_25, Flexcomm4, 3},
+    {P4_1, Flexcomm6, 2},
+    {P4_8, Flexcomm2, 2},
+    {P4_14, Flexcomm9, 3},
+
     {NC   , NC   , 0}
 };
 

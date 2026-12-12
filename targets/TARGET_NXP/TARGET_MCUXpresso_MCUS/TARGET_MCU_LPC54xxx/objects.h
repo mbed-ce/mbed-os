@@ -22,6 +22,7 @@
 #include "PeripheralNames.h"
 #include "PinNames.h"
 #include <stddef.h>
+#include <stdbool.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -39,7 +40,7 @@ struct port_s {
 };
 
 struct serial_s {
-    int index;
+    uint8_t index;
 };
 
 struct analogin_s {
@@ -47,15 +48,20 @@ struct analogin_s {
 };
 
 struct i2c_s {
-    uint32_t instance;
+    uint8_t instance;
+    bool master_mode;
     uint8_t next_repeated_start;
     uint8_t issue_start;
 };
 
 struct spi_s {
-    uint32_t instance;
+    uint8_t instance;
     uint8_t bits;
     uint8_t ssel_num;
+    PinName mosi_pin;
+    PinName miso_pin;
+    PinName sclk_pin;
+    PinName ssel_pin;
 };
 
 #if DEVICE_FLASH && !defined(TARGET_FLASH_CMSIS_ALGO)

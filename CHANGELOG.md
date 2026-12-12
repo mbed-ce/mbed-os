@@ -16,6 +16,10 @@ A message that notes the main changes in the update.
 - All Kinetis K-series and KWx1-series targets gained support for DMA SPI transfers. This used to only be implemented for K64F-based targets.
 - Kinetis K-series targets gained support for open-drain I/O pins
 - Flash API is now supported on Teensy4.0/4.1
+- LPC546xx:
+  - An error will now be generated if you try to use the same Flexcomm instance for two different peripherals (e.g. use FC0 as both UART and SPI)
+  - `spi_get_capabilities()` is now supported
+  - SPI pins are now tri-stated when an SPI is destroyed
 
 ### Changed
 - All MCUX SDK drivers for all NXP devices have been updated to the latest version
@@ -41,6 +45,13 @@ A message that notes the main changes in the update.
 - Fixed spurious "Error setting semaphore" message when powering down CYW43xxx Wi-Fi driver
 - All Kinetis board definitions now use the modern `ARDUINO_UNO` form factor instead of the deprecated `ARDUINO` form factor
 - KL43: Fix speed of us ticker (3MHz) not matching value of `US_TICKER_PERIOD_DEN` constant. This caused inconsistencies such as `wait_us()` not waiting the correct amount of time.
+- LPC546xx:
+  - Sending 16-bit words with the transactional SPI API now works correctly
+  - Fixed incomplete pinmaps, all Flexcomm pins now mapped
+  - Flexcomm clock source changed to 48MHz instead of 12MHz, enabling higher UART baudrates to be hit (theoretically up to 9.6MHz)
+  - Fixed I2C not detecting address NACKs and always reporting transactions as successful
+  - Fixed I2C slave implementation being completely nonfunctional since day 1 of this device existing in Mbed
+  - Fixed SPI slave not working properly if MISO is unmapped and you don't manually send dummy bytes
 - I2C driver: 
   - Fixed asynchronous I2C error handling so events always reach the driver for cleanup; application callbacks still follow the requested event mask.
   - Improved deep sleep lock and unlock handling.
@@ -51,12 +62,15 @@ A message that notes the main changes in the update.
   - IP V2 single-byte addressing and transfer size handling.
   - Handled START followed by STOP without an address on IP V2, and added timeout reporting during restart preparation.
   - Prevented slave reads from writing beyond the application buffer.
-  
+
 
 ### Removed
 - `LPC54114` target removed (due to low/no current usage and the high effort that would be required to update it)
 
 ### Security
+- Fix issue allowing a malicious DNS server to perform an out-of-bounds write via a crafted DNS response
+  - The write address is semi-controllable, allowing 10 bytes of arbitrary data to be written at a positive offset of up to ~16 bits from a heap-allocated buffer
+  - This issue was reported by @Pratikshresth as [GHSA-m9wp-f9r5-9cm9](https://github.com/mbed-ce/mbed-os/security/advisories/GHSA-m9wp-f9r5-9cm9)
 
 _______________________________________________________________________________
  

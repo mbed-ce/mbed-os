@@ -78,6 +78,8 @@ protected:
     {
         delete iface;
 
+        // Clear out any remaining mock expectations (this doesn't happen automatically because the stack is declared globally)
+        testing::Mock::VerifyAndClearExpectations(&stackMock());
     }
 
     void executeEventQueueCallbacks(void)
@@ -117,7 +119,7 @@ protected:
 
 std::list<std::future<void>> Test_IfaceDnsSocket::eventQueue;
 nsapi_error_t Test_IfaceDnsSocket::hostname_cb_result = NSAPI_ERROR_DEVICE_ERROR;
-SocketAddress *Test_IfaceDnsSocket::hostname_cb_address = NULL;
+SocketAddress * Test_IfaceDnsSocket::hostname_cb_address = NULL;
 int Test_IfaceDnsSocket::query_id = 1; // Default after nsapi_dns_reset()
 
 // An actual google.com DNS resolution packet captured using a greentea test.
@@ -606,6 +608,47 @@ TEST_F(Test_IfaceDnsSocket, retries_attempts)
             }
         }
     }
+
+    EXPECT_CALL(stackMock(), socket_close(_)).Times(1).WillOnce(Return(NSAPI_ERROR_OK));
+
+    EXPECT_EQ(NSAPI_ERROR_DNS_FAILURE, nsapi_dns_query(iface, "www.google.com", &addr));
+}
+
+constexpr unsigned char invalid_pkt_too_many_questions[30] = {
+    0x00, 0x01, // ID
+    0x80, 0x00, // flags = QR=1, opcode=0, rcode=0
+    0xFF, 0xFF, // qdcount (too long)
+    0x00, 0x00, // ancount
+    0x00, 0x00, // nscount
+    0x00, 0x00, // arcount
+
+    // labels, NO zero terminator
+    0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1,
+    0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1
+};
+
+/*
+ * Invalid packet: Too many questions, longer than actual packet length
+ */
+TEST_F(Test_IfaceDnsSocket, invalid_pkt_too_many_questions)
+{
+    SocketAddress addr;
+    // Make sure socket opens successfully
+    EXPECT_CALL(stackMock(), socket_open(_, NSAPI_UDP))
+    .Times(1)
+    .WillOnce(DoAll(SetArgPointee<0>((void **)&stackMock()), Return(NSAPI_ERROR_OK)));
+
+    // Returning UNSUPPORTED will cause the nsapi_dns addresses to be used.
+    EXPECT_CALL(stackMock(), get_dns_server(_, _, _))
+    .Times(MBED_CONF_NSAPI_DNS_TOTAL_ATTEMPTS)
+    .WillRepeatedly(DoAll(SetArgPointee<1>(SocketAddress("1.2.3.4", 53)), Return(NSAPI_ERROR_OK)));
+
+    EXPECT_CALL(stackMock(), socket_sendto(_, _, _, _)).Times(MBED_CONF_NSAPI_DNS_TOTAL_ATTEMPTS).WillRepeatedly(Return(NSAPI_ERROR_OK));
+
+    // Return the invalid packet
+    EXPECT_CALL(stackMock(), socket_recvfrom(_, _, _, _))
+    .Times(MBED_CONF_NSAPI_DNS_TOTAL_ATTEMPTS)
+    .WillRepeatedly(DoAll(SetArg2ToCharPtr(invalid_pkt_too_many_questions, sizeof(invalid_pkt_too_many_questions)), Return(sizeof(invalid_pkt_too_many_questions))));
 
     EXPECT_CALL(stackMock(), socket_close(_)).Times(1).WillOnce(Return(NSAPI_ERROR_OK));
 
