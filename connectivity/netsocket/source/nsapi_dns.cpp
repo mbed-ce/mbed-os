@@ -176,28 +176,6 @@ static void dns_append_name(uint8_t **p, const char *name, uint8_t len)
     *p += len;
 }
 
-static uint8_t dns_scan_byte(const uint8_t **p)
-{
-    return *(*p)++;
-}
-
-static uint16_t dns_scan_word(const uint8_t **p)
-{
-    uint16_t a = dns_scan_byte(p);
-    uint16_t b = dns_scan_byte(p);
-    return (a << 8) | b;
-}
-
-static uint32_t dns_scan_word32(const uint8_t **p)
-{
-    uint32_t value = dns_scan_byte(p) << 24;
-    value |= dns_scan_byte(p) << 16;
-    value |= dns_scan_byte(p) << 8;
-    value |= dns_scan_byte(p);
-
-    return value;
-}
-
 static int dns_append_question(uint8_t *ptr, uint16_t id, const char *host, nsapi_version_t version)
 {
     uint8_t *s_ptr = ptr;
@@ -231,21 +209,45 @@ static int dns_append_question(uint8_t *ptr, uint16_t id, const char *host, nsap
     return *p - s_ptr;
 }
 
-static int dns_scan_response(const uint8_t *ptr, uint16_t exp_id, duration<uint32_t> *ttl, nsapi_addr_t *addr, unsigned addr_count)
+/**
+ * @brief Scan a response returned by a DNS server.
+ *
+ * @param response_ptr Pointer to the response (UDP payload)
+ * @param response_len Length of the response
+ * @param exp_id Expected transaction ID
+ * @param[out] ttl Time-To-Live is returned here, in seconds
+ * @param[out] addr Location where address responses will be written
+ * @param addr_count Number of available entries in \c addr
+ *
+ * @return Number of responses scanned into \c addr
+ * @retval -1 on error
+ */
+static int dns_scan_response(const uint8_t *response_ptr, size_t const response_len, uint16_t exp_id, duration<uint32_t> &ttl, nsapi_addr_t *addr, unsigned addr_count)
 {
-    const uint8_t **p = &ptr;
+    if (response_len < DNS_RESPONSE_MIN_SIZE) {
+        return -1;
+    }
+
+    const uint8_t *p = response_ptr;
+
+    // Convenience macros for scanning data from DNS responses.
+    // -1 is returned if we ever try to scan past the end.
+    // These use GNU statement expressions:
+#define dns_scan_u8() ({ if(p - response_ptr >= response_len) {return -1;} const uint8_t val = *p; ++p; val; })
+#define dns_scan_u16() ({ uint16_t a = dns_scan_u8(); uint16_t b = dns_scan_u8(); const uint16_t val = (a << 8) | b; val; })
+#define dns_scan_u32() ({ uint32_t value = dns_scan_u8() << 24; value |= dns_scan_u8() << 16; value |= dns_scan_u8() << 8; value |= dns_scan_u8(); value; })
 
     // scan header
-    uint16_t id    = dns_scan_word(p);
-    uint16_t flags = dns_scan_word(p);
+    uint16_t id    = dns_scan_u16();
+    uint16_t flags = dns_scan_u16();
     bool    qr     = 0x1 & (flags >> 15);
     uint8_t opcode = 0xf & (flags >> 11);
     uint8_t rcode  = 0xf & (flags >>  0);
 
-    uint16_t qdcount = dns_scan_word(p); // qdcount
-    uint16_t ancount = dns_scan_word(p); // ancount
-    dns_scan_word(p);                    // nscount
-    dns_scan_word(p);                    // arcount
+    uint16_t qdcount = dns_scan_u16(); // qdcount
+    uint16_t ancount = dns_scan_u16(); // ancount
+    dns_scan_u16();                    // nscount
+    dns_scan_u16();                    // arcount
 
     // verify header is response to query
     if (!(id == exp_id && qr && opcode == 0)) {
@@ -259,16 +261,16 @@ static int dns_scan_response(const uint8_t *ptr, uint16_t exp_id, duration<uint3
     // skip questions
     for (int i = 0; i < qdcount; i++) {
         while (true) {
-            uint8_t len = dns_scan_byte(p);
+            uint8_t len = dns_scan_u8();
             if (len == 0) {
                 break;
             }
 
-            *p += len;
+            p += len;
         }
 
-        dns_scan_word(p); // qtype
-        dns_scan_word(p); // qclass
+        dns_scan_u16(); // qtype
+        dns_scan_u16(); // qclass
     }
 
     // scan each response
@@ -276,35 +278,35 @@ static int dns_scan_response(const uint8_t *ptr, uint16_t exp_id, duration<uint3
 
     for (int i = 0; i < ancount && count < addr_count; i++) {
         while (true) {
-            uint8_t len = dns_scan_byte(p);
+            uint8_t len = dns_scan_u8();
             if (len == 0) {
                 break;
             } else if (len & 0xc0) { // this is link
-                dns_scan_byte(p);
+                dns_scan_u8();
                 break;
             }
 
-            *p += len;
+            p += len;
         }
 
-        uint16_t rtype    = dns_scan_word(p);    // rtype
-        uint16_t rclass   = dns_scan_word(p);    // rclass
-        uint32_t ttl_val  = dns_scan_word32(p);  // ttl
-        uint16_t rdlength = dns_scan_word(p);    // rdlength
+        uint16_t rtype    = dns_scan_u16();    // rtype
+        uint16_t rclass   = dns_scan_u16();    // rclass
+        uint32_t ttl_val  = dns_scan_u32();  // ttl
+        uint16_t rdlength = dns_scan_u16();    // rdlength
 
         if (i == 0) {
             // Is interested only on first address that is stored to cache
             if (ttl_val > INT32_MAX) {
                 ttl_val = INT32_MAX;
             }
-            *ttl = duration<uint32_t>(ttl_val);
+            ttl = duration<uint32_t>(ttl_val);
         }
 
         if (rtype == RR_A && rclass == CLASS_IN && rdlength == NSAPI_IPv4_BYTES) {
             // accept A record
             addr->version = NSAPI_IPv4;
             for (int i = 0; i < NSAPI_IPv4_BYTES; i++) {
-                addr->bytes[i] = dns_scan_byte(p);
+                addr->bytes[i] = dns_scan_u8();
             }
 
             addr += 1;
@@ -313,14 +315,14 @@ static int dns_scan_response(const uint8_t *ptr, uint16_t exp_id, duration<uint3
             // accept AAAA record
             addr->version = NSAPI_IPv6;
             for (int i = 0; i < NSAPI_IPv6_BYTES; i++) {
-                addr->bytes[i] = dns_scan_byte(p);
+                addr->bytes[i] = dns_scan_u8();
             }
 
             addr += 1;
             count += 1;
         } else {
             // skip unrecognized records
-            *p += rdlength;
+            p += rdlength;
         }
     }
 
@@ -555,8 +557,8 @@ static nsapi_size_or_error_t nsapi_dns_query_multiple(NetworkStack *stack, const
         }
 
         // recv the response
-        err = socket.recvfrom(NULL, packet, DNS_BUFFER_SIZE);
-        if (err == NSAPI_ERROR_WOULD_BLOCK) {
+        const auto size_or_err = socket.recvfrom(NULL, packet, DNS_BUFFER_SIZE);
+        if (size_or_err == NSAPI_ERROR_WOULD_BLOCK) {
             if (retries) {
                 // retries
                 retries--;
@@ -566,18 +568,26 @@ static nsapi_size_or_error_t nsapi_dns_query_multiple(NetworkStack *stack, const
                 index++;
             }
             continue;
-        } else if (err < 0) {
-            result = err;
+        } else if (size_or_err < 0) {
+            result = size_or_err;
             break;
         }
 
         const uint8_t *response = packet;
         duration<uint32_t> ttl;
-        int resp = dns_scan_response(response, 1, &ttl, addr, addr_count);
+        int resp = dns_scan_response(response, size_or_err, 1, ttl, addr, addr_count);
         if (resp > 0) {
             nsapi_dns_cache_add(host, addr, ttl, resp);
             result = resp;
         } else if (resp < 0) {
+            if (retries) {
+                // retries
+                retries--;
+            } else {
+                // goes to next dns server
+                retries = MBED_CONF_NSAPI_DNS_RETRIES;
+                index++;
+            }
             continue;
         }
 
@@ -1180,7 +1190,7 @@ static void nsapi_dns_query_async_socket_callback_handle(NetworkStack *stack)
             // recv the response
             nsapi_size_or_error_t size = socket->recvfrom(NULL, packet, DNS_BUFFER_SIZE);
 
-            if (size < DNS_RESPONSE_MIN_SIZE) {
+            if (size <= 0) {
                 break;
             }
 
@@ -1207,7 +1217,7 @@ static void nsapi_dns_query_async_socket_callback_handle(NetworkStack *stack)
 
             query->addrs = new (std::nothrow) nsapi_addr_t[requested_count];
 
-            int resp = dns_scan_response(packet, id, &(query->ttl), query->addrs, requested_count);
+            int resp = dns_scan_response(packet, size, id, query->ttl, query->addrs, requested_count);
 
             // Ignore invalid responses
             if (resp < 0) {
