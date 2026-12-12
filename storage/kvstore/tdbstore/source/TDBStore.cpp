@@ -120,7 +120,7 @@ static inline uint32_t align_down(uint64_t val, uint64_t size)
 static uint32_t calc_crc(uint32_t init_crc, uint32_t data_size, const void *data_buf)
 {
     uint32_t crc;
-    MbedCRC<POLY_32BIT_ANSI, 32> ct(init_crc, 0x0, true, false);
+    MbedCRC < POLY_32BIT_ANSI, 32 > ct(init_crc, 0x0, true, false);
     ct.compute(data_buf, data_size, &crc);
     return crc;
 }
@@ -200,7 +200,7 @@ int TDBStore::erase_area(uint8_t area, uint32_t offset, uint32_t size)
         MBED_ASSERT(_work_buf_size != 0);
         memset(_work_buf, 0xFF, _work_buf_size);
         while (size) {
-            uint32_t chunk = std::min<uint32_t>(_work_buf_size, size);
+            uint32_t chunk = std::min < uint32_t > (_work_buf_size, size);
             ret = _buff_bd->program(_work_buf, bd_offset, chunk);
             if (ret) {
                 return ret;
@@ -312,7 +312,7 @@ int TDBStore::read_record(uint8_t area, uint32_t offset, char *key,
         return MBED_ERROR_INVALID_SIZE;
     }
 
-    actual_data_size = std::min<size_t>(data_buf_size, data_size - data_offset);
+    actual_data_size = std::min < size_t > (data_buf_size, data_size - data_offset);
 
     if (copy_data && actual_data_size && !data_buf) {
         return MBED_ERROR_INVALID_ARGUMENT;
@@ -341,12 +341,12 @@ int TDBStore::read_record(uint8_t area, uint32_t offset, char *key,
         if (key_size) {
             // This means that we're on the key part
             if (copy_key) {
-                dest_buf = reinterpret_cast<uint8_t *>(user_key_ptr);
+                dest_buf = reinterpret_cast < uint8_t * > (user_key_ptr);
                 chunk_size = key_size;
                 user_key_ptr[key_size] = '\0';
             } else {
                 dest_buf = _work_buf;
-                chunk_size = std::min<size_t>(key_size, _work_buf_size);
+                chunk_size = std::min < size_t > (key_size, _work_buf_size);
             }
         } else {
             // This means that we're on the data part
@@ -356,13 +356,13 @@ int TDBStore::read_record(uint8_t area, uint32_t offset, char *key,
             // 3. After actual part is finished - read to work buffer
             // 4. Copy data flag not set - read to work buffer
             if (curr_data_offset < data_offset) {
-                chunk_size = std::min<size_t>(_work_buf_size, (data_offset - curr_data_offset));
+                chunk_size = std::min < size_t > (_work_buf_size, (data_offset - curr_data_offset));
                 dest_buf = _work_buf;
             } else if (copy_data && (curr_data_offset < data_offset + actual_data_size)) {
                 chunk_size = actual_data_size;
-                dest_buf = static_cast<uint8_t *>(data_buf);
+                dest_buf = static_cast < uint8_t * > (data_buf);
             } else {
-                chunk_size = std::min<size_t>(_work_buf_size, total_size);
+                chunk_size = std::min < size_t > (_work_buf_size, total_size);
                 dest_buf = _work_buf;
             }
         }
@@ -437,7 +437,7 @@ int TDBStore::find_record(uint8_t area, const char *key, uint32_t &offset,
         if (hash > entry->hash)  {
             return MBED_ERROR_ITEM_NOT_FOUND;
         }
-        ret = read_record(_active_area, offset, const_cast<char *>(key), 0, 0, actual_data_size, 0,
+        ret = read_record(_active_area, offset, const_cast < char * > (key), 0, 0, actual_data_size, 0,
                           false, false, true, false, dummy_hash, flags, next_offset);
         // not found return code here means that hash doesn't belong to name. Continue searching.
         if (ret != MBED_ERROR_ITEM_NOT_FOUND) {
@@ -472,8 +472,8 @@ int TDBStore::set_start(set_handle_t *handle, const char *key, size_t final_data
         return MBED_ERROR_INVALID_ARGUMENT;
     }
 
-    *handle = reinterpret_cast<set_handle_t>(_inc_set_handle);
-    ih = reinterpret_cast<inc_set_handle_t *>(*handle);
+    *handle = reinterpret_cast < set_handle_t > (_inc_set_handle);
+    ih = reinterpret_cast < inc_set_handle_t * > (*handle);
 
     if (!strcmp(key, master_rec_key)) {
         // Master record - special case (no need to protect by the mutex, as it is already covered
@@ -595,7 +595,7 @@ int TDBStore::set_add_data(set_handle_t handle, const void *value_data, size_t d
 
     _inc_set_mutex.lock();
 
-    ih = reinterpret_cast<inc_set_handle_t *>(handle);
+    ih = reinterpret_cast < inc_set_handle_t * > (handle);
 
     if (!ih->header.magic) {
         ret = MBED_ERROR_INVALID_ARGUMENT;
@@ -781,7 +781,7 @@ int TDBStore::get(const char *key, void *buffer, size_t buffer_size, size_t *act
         goto end;
     }
 
-    ret = read_record(_active_area, bd_offset, const_cast<char *>(key), buffer, buffer_size,
+    ret = read_record(_active_area, bd_offset, const_cast < char * > (key), buffer, buffer_size,
                       actual_data_size, offset, false, true, false, false, hash, flags, next_bd_offset);
 
     if (actual_size) {
@@ -814,7 +814,7 @@ int TDBStore::get_info(const char *key, info_t *info)
 
     // Give a large dummy buffer size in order to achieve actual data size
     // (as copy_data flag is not set, data won't be copied anywhere)
-    ret = read_record(_active_area, bd_offset, const_cast<char *>(key), 0, (uint32_t) -1,
+    ret = read_record(_active_area, bd_offset, const_cast < char * > (key), 0, (uint32_t) -1,
                       actual_data_size, 0, false, false, false, false, hash, flags,
                       next_bd_offset);
 
@@ -883,7 +883,7 @@ int TDBStore::copy_record(uint8_t from_area, uint32_t from_offset, uint32_t to_o
     total_size -= chunk_size;
 
     while (total_size) {
-        chunk_size = std::min<size_t>(total_size, _work_buf_size);
+        chunk_size = std::min < size_t > (total_size, _work_buf_size);
         ret = read_area(from_area, from_offset, chunk_size, _work_buf);
         if (ret) {
             return ret;
@@ -990,7 +990,7 @@ int TDBStore::build_ram_table()
             if (_num_keys >= _max_keys) {
                 // In order to avoid numerous reallocations of ram table,
                 // Add a chunk of entries now
-                increment_max_keys(reinterpret_cast<void **>(&ram_table));
+                increment_max_keys(reinterpret_cast < void ** > (&ram_table));
             }
             memmove(&ram_table[ram_table_ind + 1], &ram_table[ram_table_ind],
                     sizeof(ram_table_entry_t) * (_num_keys - ram_table_ind));
@@ -1092,7 +1092,7 @@ int TDBStore::init()
 
         // Check validity of master record
         master_record_data_t master_rec;
-        ret = read_record(area, _master_record_offset, const_cast<char *>(master_rec_key),
+        ret = read_record(area, _master_record_offset, const_cast < char * > (master_rec_key),
                           &master_rec, sizeof(master_rec), actual_data_size, 0, false, true, true, false,
                           hash, flags, next_offset);
         if ((ret != MBED_SUCCESS) && (ret != MBED_ERROR_INVALID_DATA_DETECTED)) {
@@ -1160,7 +1160,7 @@ fail:
     delete _buff_bd;
     delete[] _work_buf;
     delete[] _key_buf;
-    delete reinterpret_cast<inc_set_handle_t *>(_inc_set_handle);
+    delete reinterpret_cast < inc_set_handle_t * > (_inc_set_handle);
     _ram_table = nullptr;
     _buff_bd = nullptr;
     _work_buf = nullptr;
@@ -1181,7 +1181,7 @@ int TDBStore::deinit()
         delete[] ram_table;
         delete[] _work_buf;
         delete[] _key_buf;
-        delete reinterpret_cast<inc_set_handle_t *>(_inc_set_handle);
+        delete reinterpret_cast < inc_set_handle_t * > (_inc_set_handle);
     }
 
     _is_initialized = false;
@@ -1267,7 +1267,7 @@ int TDBStore::iterator_open(iterator_t *it, const char *prefix)
     }
 
     handle = new key_iterator_handle_t;
-    *it = reinterpret_cast<iterator_t>(handle);
+    *it = reinterpret_cast < iterator_t > (handle);
 
     if (prefix && strcmp(prefix, "")) {
         handle->prefix = new char[strlen(prefix) + 1];
@@ -1297,7 +1297,7 @@ int TDBStore::iterator_next(iterator_t it, char *key, size_t key_size)
 
     _mutex.lock();
 
-    handle = reinterpret_cast<key_iterator_handle_t *>(it);
+    handle = reinterpret_cast < key_iterator_handle_t * > (it);
 
     ret = MBED_ERROR_ITEM_NOT_FOUND;
 
@@ -1334,7 +1334,7 @@ int TDBStore::iterator_close(iterator_t it)
 
     _mutex.lock();
 
-    handle = reinterpret_cast<key_iterator_handle_t *>(it);
+    handle = reinterpret_cast < key_iterator_handle_t * > (it);
     delete[] handle->prefix;
     _iterator_table[handle->iterator_num] = 0;
     delete handle;
@@ -1347,7 +1347,7 @@ int TDBStore::iterator_close(iterator_t it)
 void TDBStore::update_all_iterators(bool added, uint32_t ram_table_ind)
 {
     for (int it_num = 0; it_num < _max_open_iterators; it_num++) {
-        key_iterator_handle_t *handle = static_cast <key_iterator_handle_t *>(_iterator_table[it_num]);
+        key_iterator_handle_t *handle = static_cast < key_iterator_handle_t * > (_iterator_table[it_num]);
         if (!handle) {
             continue;
         }
