@@ -21,15 +21,6 @@
 #include "PeripheralNames.h"
 
 #if DEVICE_USTICKER
-
-#if defined (__ARM_FEATURE_CMSE) && (__ARM_FEATURE_CMSE == 3U)
-#define CTIMER       CTIMER0
-#define CTIMER_IRQn  CTIMER0_IRQn
-#else
-#define CTIMER       CTIMER1
-#define CTIMER_IRQn  CTIMER1_IRQn
-#endif
-
 const ticker_info_t* us_ticker_get_info()
 {
     static const ticker_info_t info = {
