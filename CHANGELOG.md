@@ -29,6 +29,7 @@ A message that notes the main changes in the update.
   - `KW41Z` -&gt; `FRDM_KW41Z`
   - `LPC546XX` -&gt; `LPCXPRESSO_54628`
 - Mbed now requires a Python version from 3.10 through 3.14 to compile. Python 3.8 and 3.9 are no longer supported.
+- STM32 I2C preparation for restoring I2C after DeepStop2.
   
 ### Deprecated
 
@@ -40,6 +41,17 @@ A message that notes the main changes in the update.
 - Fixed spurious "Error setting semaphore" message when powering down CYW43xxx Wi-Fi driver
 - All Kinetis board definitions now use the modern `ARDUINO_UNO` form factor instead of the deprecated `ARDUINO` form factor
 - KL43: Fix speed of us ticker (3MHz) not matching value of `US_TICKER_PERIOD_DEN` constant. This caused inconsistencies such as `wait_us()` not waiting the correct amount of time.
+- I2C driver: 
+  - Fixed asynchronous I2C error handling so events always reach the driver for cleanup; application callbacks still follow the requested event mask.
+  - Improved deep sleep lock and unlock handling.
+  - Several smaller state and error handling issues.
+- STM32 I2C implementaion:
+  - Repeated START framing, including transfers that keep the bus held.
+  - Improved IP V1 NACK detection and cleanup.
+  - IP V2 single-byte addressing and transfer size handling.
+  - Handled START followed by STOP without an address on IP V2, and added timeout reporting during restart preparation.
+  - Prevented slave reads from writing beyond the application buffer.
+  
 
 ### Removed
 - `LPC54114` target removed (due to low/no current usage and the high effort that would be required to update it)
