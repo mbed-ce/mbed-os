@@ -147,7 +147,7 @@ TDBStore::~TDBStore()
 
 int TDBStore::read_area(uint8_t area, uint32_t offset, uint32_t size, void *buf)
 {
-    if(_buff_bd == nullptr) {
+    if (_buff_bd == nullptr) {
         return MBED_ERROR_NOT_READY;
     }
 
@@ -166,7 +166,7 @@ int TDBStore::read_area(uint8_t area, uint32_t offset, uint32_t size, void *buf)
 
 int TDBStore::write_area(uint8_t area, uint32_t offset, uint32_t size, const void *buf)
 {
-    if(_buff_bd == nullptr) {
+    if (_buff_bd == nullptr) {
         return MBED_ERROR_NOT_READY;
     }
 
@@ -180,7 +180,7 @@ int TDBStore::write_area(uint8_t area, uint32_t offset, uint32_t size, const voi
 
 int TDBStore::erase_area(uint8_t area, uint32_t offset, uint32_t size)
 {
-    if(_buff_bd == nullptr) {
+    if (_buff_bd == nullptr) {
         return MBED_ERROR_NOT_READY;
     }
 

@@ -1055,22 +1055,21 @@ int kv_get_default_flash_addresses(bd_addr_t *start_address, bd_size_t *size)
         needed_size = end_of_flash - curr_addr;
     }
 
-    if(*size == 0) {
+    if (*size == 0) {
         *size = needed_size;
-    }
-    else {
-        if(*size < needed_size) {
+    } else {
+        if (*size < needed_size) {
             // User-configured size is too small!
             return MBED_ERROR_INVALID_SIZE;
         }
 
-        if(*size % flash.get_page_size() != 0) {
+        if (*size % flash.get_page_size() != 0) {
             // User-configured size is not a multiple of flash page size!
             return MBED_ERROR_INVALID_SIZE;
         }
 
         curr_addr = end_of_flash - *size;
-        if(*size % (2 * flash.get_sector_size(curr_addr)) != 0) {
+        if (*size % (2 * flash.get_sector_size(curr_addr)) != 0) {
             // User-configured size is not a multiple of two flash sectors!
             return MBED_ERROR_INVALID_SIZE;
         }
