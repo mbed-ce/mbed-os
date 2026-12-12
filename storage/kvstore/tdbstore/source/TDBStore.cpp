@@ -215,7 +215,7 @@ int TDBStore::erase_area(uint8_t area, uint32_t offset, uint32_t size)
 void TDBStore::calc_area_params()
 {
     // TDBStore can't exceed 32 bits
-    bd_size_t bd_size = std::min<bd_size_t>(_bd->size(), 0x80000000L);
+    bd_size_t bd_size = std::min < bd_size_t > (_bd->size(), 0x80000000L);
 
     memset(_area_params, 0, sizeof(_area_params));
     size_t area_0_size = 0;
@@ -641,7 +641,7 @@ int TDBStore::set_finalize(set_handle_t handle)
         return MBED_ERROR_INVALID_ARGUMENT;
     }
 
-    ih = reinterpret_cast<inc_set_handle_t *>(handle);
+    ih = reinterpret_cast < inc_set_handle_t * > (handle);
 
     if (!ih->header.magic) {
         return MBED_ERROR_INVALID_ARGUMENT;
@@ -1067,7 +1067,7 @@ int TDBStore::init()
     }
 
     _prog_size = _bd->get_program_size();
-    _work_buf_size = std::max<size_t>(_prog_size, min_work_buf_size);
+    _work_buf_size = std::max < size_t > (_prog_size, min_work_buf_size);
     _work_buf = new uint8_t[_work_buf_size];
     _key_buf = new char[MAX_KEY_SIZE];
     _inc_set_handle = new inc_set_handle_t;
