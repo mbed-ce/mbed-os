@@ -26,6 +26,8 @@
 #include "DeviceKey.h"
 #include <cstring>
 
+#include "mbed_trace.h"
+
 using namespace utest::v1;
 using namespace mbed;
 
@@ -312,6 +314,9 @@ static void set_several_key_value_sizes()
         c = i + 'a';
         name[5] = c;
         res = kv_set(name, name, sizeof(name), 0);
+        if(res != MBED_SUCCESS) {
+            printf("kv_set(%s, %s, sizeof(name), 0) failed with %d\n", name, name, res);
+        }
         TEST_ASSERT_EQUAL_ERROR_CODE(MBED_SUCCESS, res);
     }
 
@@ -1003,6 +1008,7 @@ Case cases[] = {
 
 utest::v1::status_t greentea_test_setup(const size_t number_of_cases)
 {
+    mbed_trace_init();
     GREENTEA_SETUP(300, "default_auto");
     return greentea_test_setup_handler(number_of_cases);
 }

@@ -36,5 +36,7 @@
 
 
 #include "objects.h"
+#include "us_ticker_defines.h"
+#include "lp_ticker_defines.h"
 
 #endif

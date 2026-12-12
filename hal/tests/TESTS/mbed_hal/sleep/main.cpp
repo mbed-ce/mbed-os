@@ -95,7 +95,10 @@ void sleep_usticker_test()
     set_us_ticker_irq_handler(us_ticker_irq_handler_org);
 
     sleep_manager_unlock_deep_sleep();
+
+#if MBED_CONF_PLATFORM_ENABLE_DEEP_SLEEP
     TEST_ASSERT_TRUE(sleep_manager_can_deep_sleep());
+#endif
 }
 
 #if DEVICE_LPTICKER && MBED_CONF_PLATFORM_ENABLE_DEEP_SLEEP

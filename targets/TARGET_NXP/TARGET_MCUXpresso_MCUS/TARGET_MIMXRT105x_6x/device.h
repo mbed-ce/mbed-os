@@ -33,5 +33,7 @@ extern uint8_t __USED_FLASH_END[0];
 #define FLASHIAP_APP_ROM_END_ADDR ((uint32_t)__USED_FLASH_END)
 
 #include "objects.h"
+#include "us_ticker_defines.h"
+#include "lp_ticker_defines.h"
 
 #endif

@@ -20,6 +20,7 @@
 #include "lp_ticker_api.h"
 #include "fsl_gpt.h"
 #include "cmsis.h"
+#include "mbed_interface.h"
 
 const ticker_info_t* lp_ticker_get_info()
 {
@@ -73,7 +74,25 @@ void lp_ticker_init(void)
  */
 uint32_t lp_ticker_read(void)
 {
-    return GPT_GetCurrentTimerCount(GPT2);
+    // Note: We have seen some issues during testing where the GPT value appears to jump backward.
+    // I don't have a ton of insight into what causes this, it seems to happen extremely sporadically
+    // (e.g. 1/5th of the time a given test is run) and often goes away if the code is modified.
+    // Usually the jumps seem to take the form of either the LSByte or the 2nd-LSByte jumping backwards by 1.
+    // I don't seem to see this in most test cases, but it seems to occur during flash-heavy test cases (e.g. KVStore)
+    // and maybe during network tests as well.
+    // When this does happen it causes total havoc as it makes the LP ticker think that 36 hours have elapsed,
+    // so it freezes the CPU for a long time as it tries to execute 36 hours' worth of RTOS ticks in one go.
+    // Unfortunately I cannot find any documented errata or other instance of this happening to anyone
+    // on MIMXRT106x. So, for now I will try and mitigate the issue by reading the GPT twice and
+    // only returning when both values match, under the assumption that this is some type of counter reading glitch.
+    // If we see this issue recur again, we might need more aggressive mitigations.
+    while(true) {
+        const uint32_t value1 = GPT_GetCurrentTimerCount(GPT2);
+        const uint32_t value2 = GPT_GetCurrentTimerCount(GPT2);
+        if(value1 == value2) {
+            return value1;
+        }
+    }
 }
 
 /** Set interrupt for specified timestamp
