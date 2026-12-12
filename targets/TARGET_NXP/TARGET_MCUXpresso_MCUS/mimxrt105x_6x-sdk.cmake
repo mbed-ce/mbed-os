@@ -89,6 +89,7 @@ target_include_directories(mbed-mcu-mimxrt105x_6x
         mbed-hal-drivers/usb-low-level-via-imxrt-USB
         mbed-hal-drivers/us-ticker-via-PIT
         mbed-hal-drivers/flash-via-FLEXSPI
+        mbed-hal-drivers/lpticker-via-GPT
 )
 target_sources(mbed-mcu-mimxrt105x_6x
     INTERFACE

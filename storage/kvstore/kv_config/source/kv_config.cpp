@@ -627,15 +627,16 @@ int _create_internal_tdb(BlockDevice **internal_bd, KVStore **internal_tdb, bd_s
     int ret;
 
     //Get the default address and size for the TDBStore
-    if (size == 0 && start_address == 0) {
+    if (start_address == 0) {
         //Calculate the block device size and start address in case default values are used.
         ret = kv_get_default_flash_addresses(&start_address, &size);
         if (ret != MBED_SUCCESS) {
-            return MBED_ERROR_FAILED_OPERATION;
+            return ret;
         }
     }
 
     //Create internal FLASHIAP block device
+    tr_info("Initializing internal TDB store in block device " STR(INTERNAL_BLOCKDEVICE_NAME) " at address 0x%" PRIx64 " size 0x%" PRIx64, start_address, size);
     *internal_bd = GET_BLOCKDEVICE(INTERNAL_BLOCKDEVICE_NAME, start_address, size);
     if (*internal_bd == NULL) {
         tr_error("KV Config: Fail to get internal BlockDevice.");
@@ -1043,15 +1044,38 @@ int kv_get_default_flash_addresses(bd_addr_t *start_address, bd_size_t *size)
     }
 
     bd_size_t page_space = flash.get_page_size() * STORE_PAGES;
+    bd_size_t needed_size;
     if (sector_space > page_space) {
         curr_addr -= sector_space;
-        *size = sector_space;
+        needed_size = sector_space;
     } else {
         curr_addr -= page_space;
         // Align to 2 sector boundary so that garbage collection works properly
         curr_addr = align_down(curr_addr, 2 * flash.get_sector_size(curr_addr));
-        *size = end_of_flash - curr_addr;
+        needed_size = end_of_flash - curr_addr;
     }
+
+    if(*size == 0) {
+        *size = needed_size;
+    }
+    else {
+        if(*size < needed_size) {
+            // User-configured size is too small!
+            return MBED_ERROR_INVALID_SIZE;
+        }
+
+        if(*size % flash.get_page_size() != 0) {
+            // User-configured size is not a multiple of flash page size!
+            return MBED_ERROR_INVALID_SIZE;
+        }
+
+        curr_addr = end_of_flash - *size;
+        if(*size % (2 * flash.get_sector_size(curr_addr)) != 0) {
+            // User-configured size is not a multiple of two flash sectors!
+            return MBED_ERROR_INVALID_SIZE;
+        }
+    }
+
 
     // Store- and application-sectors mustn't overlap
     uint32_t first_wrtbl_sector_addr =

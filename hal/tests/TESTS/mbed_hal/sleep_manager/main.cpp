@@ -365,7 +365,7 @@ Case cases[] = {
     (utest::v1::case_setup_handler_t) testcase_setup,
     test_lock_eq_ushrt_max,
     (utest::v1::case_teardown_handler_t) testcase_teardown),
-#if DEVICE_LPTICKER && MBED_CONF_PLATFORM_ENABLE_DEEP_SLEEP
+#if DEVICE_LPTICKER
 #if DEVICE_USTICKER
     Case("sleep_auto calls sleep/deep sleep based on lock",
     (utest::v1::case_setup_handler_t) testcase_setup,

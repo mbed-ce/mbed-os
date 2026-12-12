@@ -147,6 +147,10 @@ TDBStore::~TDBStore()
 
 int TDBStore::read_area(uint8_t area, uint32_t offset, uint32_t size, void *buf)
 {
+    if(_buff_bd == nullptr) {
+        return MBED_ERROR_NOT_READY;
+    }
+
     //Check that we are not crossing area boundary
     if (offset + size > _size) {
         return MBED_ERROR_READ_FAILED;
@@ -162,6 +166,10 @@ int TDBStore::read_area(uint8_t area, uint32_t offset, uint32_t size, void *buf)
 
 int TDBStore::write_area(uint8_t area, uint32_t offset, uint32_t size, const void *buf)
 {
+    if(_buff_bd == nullptr) {
+        return MBED_ERROR_NOT_READY;
+    }
+
     int os_ret = _buff_bd->program(buf, _area_params[area].address + offset, size);
     if (os_ret) {
         return MBED_ERROR_WRITE_FAILED;
@@ -172,6 +180,10 @@ int TDBStore::write_area(uint8_t area, uint32_t offset, uint32_t size, const voi
 
 int TDBStore::erase_area(uint8_t area, uint32_t offset, uint32_t size)
 {
+    if(_buff_bd == nullptr) {
+        return MBED_ERROR_NOT_READY;
+    }
+
     uint32_t bd_offset = _area_params[area].address + offset;
 
     int ret = _buff_bd->erase(bd_offset, size);
