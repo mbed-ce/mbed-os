@@ -1,0 +1,41 @@
+Linker script and memory map
+.text           0x60021d00    0x45110
+
+# Section containing multiple symbols
+# (code compiled without -ffunction-sections)
+ .text          0x10000000        0x4 foo/bar/testObj1.obj
+                0x10000000                sym1
+                0x10000002                sym2
+
+# Section containing just one symbol, but with the input section name long enough that the line is split
+ .text.longInputSectionName
+                0x10000004        0x3 foo/bar/testObj2.o
+                0x10000004                sym3
+
+# Fill section
+ *fill*         0x10000007        0x1
+
+# Same as above but with a .a file
+ .text.longInputSectionName2
+                0x10000008        0x4 foo/bar/libbaz.a(testObj3.o)
+                0x10000008                sym4
+
+# Same as above but on one line
+ .text.shortSec 0x1000000c        0x4 foo/bar/libbaz.a(testObj4.o)
+                0x1000000c                sym5
+
+# Symbol with .part in its name (regression test for parse issue)
+ .text.optimizedFunc.part.0
+                0x10000010        0x4 foo/bar/testObj2.o
+                0x10000010                sym6
+
+# Symbol with no dot in its name (regression test for parse issue)
+ CodeQuickAccess.ramFunc
+                0x10000014        0x4 foo/bar/testObj2.o
+                0x10000014                sym7
+
+# Section with no symbols
+ .text.short2   0x10000018        0x4 foo/bar/libbaz.a(testObj4.o)
+
+
+OUTPUT(foo bar)
