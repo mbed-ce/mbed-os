@@ -147,11 +147,14 @@ PERIPHERAL_RULES = [
         "speed": "RA_PIN_SPEED_MID",
     },
     # --- I2C ---
-    # Compatible with "IIC0: SCL" (old format) and "I3C/IIC: I3C_SCL" /
-    # "I3C/IIC: SCL0" (new format; defaults to channel 0 when unnumbered)
+    # Compatible with "IIC0: SCL" (old format), "I3C/IIC: I3C_SCL" /
+    # "I3C/IIC: SCL0" (new format; defaults to channel 0 when unnumbered) and
+    # "I3C0: I3C_SCL0" (newest format; IIC channels with I3C support are
+    # listed under the I3C peripheral)
     {
         "array_name": "PinMap_I2C_SCL",
-        "pattern": r"(?:I3C/)?IIC(\d+)?: (?:I3C_)?SCL\d*",
+        "pattern": r"(?:(?:I3C/)?IIC(\d+)?|I3C(\d+)?): (?:I3C_)?SCL\d*",
+        "periph_num_group": (1, 2),
         "periph_num_default": 0,
         "pin_mode": "RA_PIN_MODE_PERIPHERAL_OD",
         "pull": "RA_PIN_PULL_NONE",
@@ -161,7 +164,8 @@ PERIPHERAL_RULES = [
     },
     {
         "array_name": "PinMap_I2C_SDA",
-        "pattern": r"(?:I3C/)?IIC(\d+)?: (?:I3C_)?SDA\d*",
+        "pattern": r"(?:(?:I3C/)?IIC(\d+)?|I3C(\d+)?): (?:I3C_)?SDA\d*",
+        "periph_num_group": (1, 2),
         "periph_num_default": 0,
         "pin_mode": "RA_PIN_MODE_PERIPHERAL_OD",
         "pull": "RA_PIN_PULL_NONE",
@@ -245,6 +249,30 @@ PERIPHERAL_RULES = [
     },
 ]
 
+# --- OSPI (OSPI_B n: OM_SIO0..7 / OM_SCLK / OM_CSn / OM_DQS) ---
+# Every chip select pin of a unit is listed in the SSEL map; which one is
+# wired to the flash is board configuration (see the target's ospi_api.c).
+def make_ospi_rules():
+    rules = []
+    def rule(array, signal, speed="RA_PIN_SPEED_HS_HIGH"):
+        return {
+            "array_name": array,
+            # "OSPI0: OM_SIO0" (older databases) or "OSPI: OM_SIO0"
+            "pattern": rf"OSPI(?:_B)?(\d+)?: {signal}$",
+            "periph_num_default": 0,
+            "pin_mode": "RA_PIN_MODE_PERIPHERAL_PP",
+            "pull": "RA_PIN_PULL_NONE",
+            "periph_sel_macro": "IOPORT_PERIPHERAL_OSPI",
+            "has_channel": False,
+            "speed": speed,
+        }
+    for i in range(8):
+        rules.append(rule(f"PinMap_OSPI_DATA{i}", f"OM_SIO{i}"))
+    rules.append(rule("PinMap_OSPI_SCLK", "OM_SCLK"))
+    rules.append(rule("PinMap_OSPI_SSEL", r"OM_CS\d+", "RA_PIN_SPEED_HIGH"))
+    rules.append(rule("PinMap_OSPI_DQS", "OM_DQS"))
+    return rules
+
 SCI_GROUP_EVEN = {0, 2, 4, 6, 8}
 SCI_GROUP_ODD = {1, 3, 5, 7, 9}
 
@@ -254,14 +282,18 @@ def make_sci_spi_rules(channels):
 
     An SCI channel driven as SPI is no longer available as a UART, so the
     matching UART_n entries must be excluded from the UART pin maps (the
-    caller adds them to the exclusion set)."""
+    caller adds them to the exclusion set). The pin capability names differ
+    between database versions: newer ones list the plain UART signal names
+    (TXD/RXD/SCK) for the SPI function of the same pin, older ones append
+    _MOSI/_MISO. The SCI has no master chip select output in SPI mode, so
+    no SSEL entries are generated (the CS pin is driven by software)."""
     rules = []
     for ch in sorted(channels):
         periph = f"SPI_SCI{ch}"
         psel = get_sci_periph_macro(ch)
         rules.append({
             "array_name": "PinMap_SPI_MOSI",
-            "pattern": rf"SCI({ch}): TXD_MOSI$",
+            "pattern": rf"SCI({ch}): TXD(?:_MOSI)?\d*$",
             "periph_name_override": periph,
             "pin_mode": "RA_PIN_MODE_PERIPHERAL_PP",
             "pull": "RA_PIN_PULL_NONE",
@@ -271,7 +303,7 @@ def make_sci_spi_rules(channels):
         })
         rules.append({
             "array_name": "PinMap_SPI_MISO",
-            "pattern": rf"SCI({ch}): RXD_MISO$",
+            "pattern": rf"SCI({ch}): RXD(?:_MISO)?\d*$",
             "periph_name_override": periph,
             "pin_mode": "RA_PIN_MODE_PERIPHERAL_PP",
             "pull": "RA_PIN_PULL_NONE",
@@ -281,7 +313,7 @@ def make_sci_spi_rules(channels):
         })
         rules.append({
             "array_name": "PinMap_SPI_SCLK",
-            "pattern": rf"SCI({ch}): SCK$",
+            "pattern": rf"SCI({ch}): SCK\d*$",
             "periph_name_override": periph,
             "pin_mode": "RA_PIN_MODE_PERIPHERAL_PP",
             "pull": "RA_PIN_PULL_NONE",
@@ -420,9 +452,15 @@ def process_peripheral(pin_caps: dict, rule: dict, alt_psel: dict = None, exclud
                     continue
 
                 # Extract and convert the peripheral number (the number group
-                # is optional, e.g. unnumbered I3C/IIC falls back to a default)
+                # is optional, e.g. unnumbered I3C/IIC falls back to a default).
+                # A tuple lists several alternative number groups; the first one
+                # that matched is used.
                 periph_num_group = rule.get("periph_num_group", 1)
-                group_value = match.group(periph_num_group)
+                if isinstance(periph_num_group, (tuple, list)):
+                    group_value = next((match.group(gidx) for gidx in periph_num_group
+                                        if match.group(gidx) is not None), None)
+                else:
+                    group_value = match.group(periph_num_group)
                 if group_value is None:
                     periph_num = rule.get("periph_num_default", 0)
                 else:
@@ -445,6 +483,8 @@ def process_peripheral(pin_caps: dict, rule: dict, alt_psel: dict = None, exclud
                     periph_name = f"CAN_{periph_num}"
                 elif rule["array_name"].startswith("PinMap_QSPI"):
                     periph_name = f"QSPI_{periph_num}"
+                elif rule["array_name"].startswith("PinMap_OSPI"):
+                    periph_name = f"OSPI_{periph_num}"
                 elif rule["array_name"].startswith("PinMap_ADC"):
                     periph_name = f"ADC_{periph_num}"
                 elif rule["array_name"].startswith("PinMap_DAC"):
@@ -563,11 +603,28 @@ def generate_peripheral_pins(xml_content: str, output_path: str, debug: bool = F
         ("", "PinMap_QSPI_DATA3"),
         ("", "PinMap_QSPI_SCLK"),
         ("", "PinMap_QSPI_SSEL"),
+        ("OSPI", "PinMap_OSPI_DATA0"),
+        ("", "PinMap_OSPI_DATA1"),
+        ("", "PinMap_OSPI_DATA2"),
+        ("", "PinMap_OSPI_DATA3"),
+        ("", "PinMap_OSPI_DATA4"),
+        ("", "PinMap_OSPI_DATA5"),
+        ("", "PinMap_OSPI_DATA6"),
+        ("", "PinMap_OSPI_DATA7"),
+        ("", "PinMap_OSPI_DQS"),
+        ("", "PinMap_OSPI_SCLK"),
+        ("", "PinMap_OSPI_SSEL"),
     ]
 
     periph_entries = {}
-    for rule in PERIPHERAL_RULES:
+    for rule in PERIPHERAL_RULES + make_ospi_rules():
         periph_entries[rule["array_name"]] = process_peripheral(pin_caps, rule, alt_psel, excluded_periphs)
+
+    # The OSPI maps are only emitted when the device actually has OSPI pins
+    # (the section is left out entirely otherwise, like for devices whose
+    # database predates the OSPI capability names).
+    if not periph_entries.get("PinMap_OSPI_DATA0"):
+        output_order = output_order[:output_order.index(("OSPI", "PinMap_OSPI_DATA0"))]
 
     # Merge SCI simple-SPI entries into the SPI pin maps and keep every
     # array sorted by port/pin number.

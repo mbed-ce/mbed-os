@@ -84,10 +84,15 @@ if(MBED_ATFE)
     # MBED_ATFE_CONFIG can be set to the name of any other driver config file
     # (e.g. llvmlibc.cfg) to override this.
     set(MBED_ATFE_CONFIG "" CACHE STRING "ATfE/clang driver --config file used to select the C library runtime")
+    set(MBED_ATFE_USING_NEWLIB_NANO FALSE)
     if(MBED_ATFE_CONFIG)
         list(APPEND common_options "--config=${MBED_ATFE_CONFIG}")
+        if(MBED_ATFE_CONFIG MATCHES "newlib-nano")
+            set(MBED_ATFE_USING_NEWLIB_NANO TRUE)
+        endif()
     elseif(EXISTS "${ARM_NONE_EABI_TOOLCHAIN_HINTS}/newlib-nano.cfg")
         list(APPEND common_options "--config=newlib-nano.cfg")
+        set(MBED_ATFE_USING_NEWLIB_NANO TRUE)
     elseif(EXISTS "${ARM_NONE_EABI_TOOLCHAIN_HINTS}/newlib.cfg")
         list(APPEND common_options "--config=newlib.cfg")
     endif()
@@ -206,6 +211,11 @@ function(mbed_set_printf_lib target lib_type)
         target_link_options(${target}
             INTERFACE
                 ${printf_link_options}
+        )
+    elseif(MBED_ATFE AND MBED_ATFE_USING_NEWLIB_NANO AND NOT "${MBED_C_LIB}" STREQUAL "small")
+        target_link_options(${target}
+            INTERFACE
+                "-Wl,-u,_printf_float"
         )
     endif()
 endfunction()

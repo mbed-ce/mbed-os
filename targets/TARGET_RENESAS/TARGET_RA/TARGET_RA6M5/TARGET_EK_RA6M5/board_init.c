@@ -17,6 +17,10 @@
 
 #if defined(BOARD_RA6M5_EK)
 
+#if DEVICE_OSPI && MBED_CONF_TARGET_OSPI_FLASH_BOOT_MAP
+#include "ospi_xip.h"
+#endif
+
 /***********************************************************************************************************************
  * Macro definitions
  **********************************************************************************************************************/
@@ -41,6 +45,12 @@
 void bsp_init (void * p_args)
 {
     FSP_PARAMETER_NOT_USED(p_args);
+
+#if DEVICE_OSPI && MBED_CONF_TARGET_OSPI_FLASH_BOOT_MAP
+    (void) ospi_xip_boot_map(OSPI_FLASH_IO0, OSPI_FLASH_IO1, OSPI_FLASH_IO2, OSPI_FLASH_IO3,
+                             OSPI_FLASH_IO4, OSPI_FLASH_IO5, OSPI_FLASH_IO6, OSPI_FLASH_IO7,
+                             OSPI_FLASH_SCLK, OSPI_FLASH_SSEL, OSPI_FLASH_DQS);
+#endif
 }
 
 #endif

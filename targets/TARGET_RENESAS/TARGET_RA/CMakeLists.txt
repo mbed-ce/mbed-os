@@ -1,10 +1,18 @@
 # Copyright (c) 2020-2021 ARM Limited. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
+# The OSPI HAL depends on the OSPI peripheral generation of the MCU: ospi_api.c
+# drives the legacy xSPI (OSPI) peripheral, ospi_api_b.c the OSPI_B one (shared
+# by every target with that controller). Targets override this in their
+# subdirectory with the file (path relative to this directory) that matches
+# their MCU.
+set(MBED_RA_OSPI_HAL_SOURCE ospi_api.c)
+
 add_subdirectory(TARGET_RA4E1 EXCLUDE_FROM_ALL)
 add_subdirectory(TARGET_RA4M1 EXCLUDE_FROM_ALL)
 add_subdirectory(TARGET_RA6E2 EXCLUDE_FROM_ALL)
 add_subdirectory(TARGET_RA8E1 EXCLUDE_FROM_ALL)
+add_subdirectory(TARGET_RA8M1 EXCLUDE_FROM_ALL)
 add_subdirectory(TARGET_RA6M3 EXCLUDE_FROM_ALL)
 add_subdirectory(TARGET_RA4T1 EXCLUDE_FROM_ALL)
 add_subdirectory(TARGET_RA6M5 EXCLUDE_FROM_ALL)
@@ -56,7 +64,7 @@ target_sources(mbed-renesas-ra
         i2c_api.c
         can_api.c
         qspi_api.c
-        ospi_api.c
+        ${MBED_RA_OSPI_HAL_SOURCE}
         reset_reason.c
         pinmap.c
         mbed_overrides.cpp

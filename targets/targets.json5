@@ -8834,6 +8834,51 @@ mode is recommended for target MCUs with small amounts of flash and RAM.",
             "console-rtt": false
         },
     },
+    "MCU_RA8M1": {
+        "inherits": [
+            "MCU_RA"
+        ],
+        "public": false,
+        "core": "Cortex-M85",
+        "device_has_add": [
+            "CAN",
+            "CAN_FD",
+            "OSPI"
+        ],
+        "extra_labels_add": [
+            "RA8M1"
+        ]
+    },
+    "EK_RA8M1": {
+        "inherits": [
+            "MCU_RA8M1"
+        ],
+        "public": true,
+        "device_name": "R7FA8M1AH",
+        "supported_form_factors": [
+            "ARDUINO_UNO"
+        ],
+        "image_url": "https://www.renesas.com/en/products/microcontrollers-microprocessors/ra-cortex-m-mcus/ek-ra8m1-evaluation-kit-ra8m1-mcu-group",
+        "device_has_add": [
+            "EMAC",
+            "USBDEVICE"
+        ],
+        "extra_labels_add": [
+            "RENESAS_EMAC"
+        ],
+        "config": {
+            "ospi-flash-boot-map": {
+                "help": "While the BSP initializes, switch the on-board OSPI flash to its octal DTR mode and map it into the address space as read-only data (1), or leave the flash alone until the application initializes the OSPI HAL (0)",
+                "value": 1
+            }
+        },
+        "overrides": {
+            // The on-board J-Link OB virtual COM port is wired to SCI9
+            // (TXD9/RXD9), so the UART is the default console.
+            "console-uart": true,
+            "console-rtt": false
+        }
+    },
     "MCU_RA6M3": {
         "inherits": [
             "MCU_RA"
@@ -8958,6 +9003,12 @@ mode is recommended for target MCUs with small amounts of flash and RAM.",
             "QSPIF",
             "OSPIF"
         ],
+        "config": {
+            "ospi-flash-boot-map": {
+                "help": "While the BSP initializes, switch the on-board OSPI flash to its octal DTR mode and map it into the address space as read-only data (1), or leave the flash alone until the application initializes the OSPI HAL (0)",
+                "value": 1
+            }
+        },
         "overrides": {
             // The on-board J-Link OB virtual COM port is not wired to the RA6M5,
             // so SEGGER RTT over the debug probe is the default console.

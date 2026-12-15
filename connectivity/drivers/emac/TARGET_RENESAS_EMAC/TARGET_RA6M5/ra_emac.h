@@ -7,6 +7,13 @@
 #include "r_ether.h"
 #include "r_ether_phy.h"
 
+/* Size of the rings. The buffers and descriptors of the EDMAC share the 16 KB of non-secure SRAM that
+ * is the only SRAM the EDMAC can access (see RA6M5.ld), which limits the number of buffers. */
+#define RA6M5_ETH_RX_DESCRIPTORS 6
+#define RA6M5_ETH_TX_DESCRIPTORS 4
+#define RA6M5_ETH_BUFFER_SIZE    1536
+#define RA6M5_ETH_BUFFERS        (RA6M5_ETH_RX_DESCRIPTORS + RA6M5_ETH_TX_DESCRIPTORS)
+
 class RA_EMAC : public EMAC
 {
 public:
@@ -38,13 +45,13 @@ public:
     {
         _emac_input_data_cb = input_cb;
     }
+    /* Only stored here: reporting the current state right away would call
+     * into lwIP before its interface is brought up. power_down() clears
+     * _link_state, so that a later power_up() reports an established link
+     * again. */
     void set_link_state_cb(emac_link_state_change_cb_t state_cb) override
     {
         _emac_link_state_cb = state_cb;
-        if(_link_state && _emac_link_state_cb)
-        {
-            _emac_link_state_cb(true);
-        }
     }
     void add_multicast_group(const uint8_t *address) override { (void)address; }
     void remove_multicast_group(const uint8_t *address) override { (void)address; }
@@ -64,10 +71,10 @@ public:
     /* FSP Ethernet instances (public: referenced by static cfg structs in .cpp) */
     static ether_instance_ctrl_t s_ether_ctrl;
     static ether_phy_instance_ctrl_t s_phy_ctrl;
-    static ether_instance_descriptor_t s_rx_descriptors[4];
-    static ether_instance_descriptor_t s_tx_descriptors[4];
-    static uint8_t s_ether_buffers[8][1536];
-    static uint8_t *s_pp_ether_buffers[8];
+    static ether_instance_descriptor_t s_rx_descriptors[RA6M5_ETH_RX_DESCRIPTORS];
+    static ether_instance_descriptor_t s_tx_descriptors[RA6M5_ETH_TX_DESCRIPTORS];
+    static uint8_t s_ether_buffers[RA6M5_ETH_BUFFERS][RA6M5_ETH_BUFFER_SIZE];
+    static uint8_t *s_pp_ether_buffers[RA6M5_ETH_BUFFERS];
     static void ether_isr_cb(ether_callback_args_t *p_args) { ether_callback(p_args); }
 
 private:

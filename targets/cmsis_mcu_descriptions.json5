@@ -15173,6 +15173,202 @@
         "sub_family": "RA8E1_1M",
         "vendor": "Renesas:117"
     },
+    "R7FA8M1AH": {
+        "algorithms": [
+            {
+                "default": true,
+                "file_name": "Flash/RA8M1_2M.FLM",
+                "ram_size": 30720,
+                "ram_start": 570818560,
+                "size": 2064384,
+                "start": 33554432,
+                "style": "Keil"
+            },
+            {
+                "default": true,
+                "file_name": "Flash/RA8M1_DATA_C2M.FLM",
+                "ram_size": 30720,
+                "ram_start": 570818560,
+                "size": 12288,
+                "start": 654311424,
+                "style": "Keil"
+            },
+            {
+                "default": true,
+                "file_name": "Flash/RA8M1_CCONF.FLM",
+                "ram_size": 30720,
+                "ram_start": 570818560,
+                "size": 512,
+                "start": 50372864,
+                "style": "Keil"
+            },
+            {
+                "default": true,
+                "file_name": "Flash/RA8M1_DCONF.FLM",
+                "ram_size": 30720,
+                "ram_start": 570818560,
+                "size": 712,
+                "start": 654508184,
+                "style": "Keil"
+            }
+        ],
+        "family": "RA8M1 Series",
+        "from_pack": {
+            "pack": "RA_DFP",
+            "url": "https://www2.renesas.eu/Keil_MDK_Packs/",
+            "vendor": "Renesas",
+            "version": "6.3.0"
+        },
+        "memories": {
+            "ConfigROM": {
+                "access": {
+                    "execute": false,
+                    "non_secure": false,
+                    "non_secure_callable": false,
+                    "peripheral": false,
+                    "read": true,
+                    "secure": false,
+                    "write": false
+                },
+                "default": false,
+                "p_name": null,
+                "size": 256,
+                "start": 50372864,
+                "startup": false
+            },
+            "ConfigROM_S": {
+                "access": {
+                    "execute": false,
+                    "non_secure": false,
+                    "non_secure_callable": false,
+                    "peripheral": false,
+                    "read": true,
+                    "secure": false,
+                    "write": false
+                },
+                "default": false,
+                "p_name": null,
+                "size": 256,
+                "start": 50373120,
+                "startup": false
+            },
+            "DTCM": {
+                "access": {
+                    "execute": false,
+                    "non_secure": false,
+                    "non_secure_callable": false,
+                    "peripheral": false,
+                    "read": true,
+                    "secure": false,
+                    "write": true
+                },
+                "default": false,
+                "p_name": null,
+                "size": 65536,
+                "start": 536870912,
+                "startup": false
+            },
+            "DataFlash": {
+                "access": {
+                    "execute": false,
+                    "non_secure": false,
+                    "non_secure_callable": false,
+                    "peripheral": false,
+                    "read": true,
+                    "secure": false,
+                    "write": false
+                },
+                "default": false,
+                "p_name": null,
+                "size": 12288,
+                "start": 654311424,
+                "startup": false
+            },
+            "DataFlash_Config": {
+                "access": {
+                    "execute": false,
+                    "non_secure": false,
+                    "non_secure_callable": false,
+                    "peripheral": false,
+                    "read": true,
+                    "secure": false,
+                    "write": false
+                },
+                "default": false,
+                "p_name": null,
+                "size": 736,
+                "start": 654508160,
+                "startup": false
+            },
+            "Flash": {
+                "access": {
+                    "execute": true,
+                    "non_secure": false,
+                    "non_secure_callable": false,
+                    "peripheral": false,
+                    "read": true,
+                    "secure": false,
+                    "write": false
+                },
+                "default": true,
+                "p_name": null,
+                "size": 2064384,
+                "start": 33554432,
+                "startup": true
+            },
+            "ITCM": {
+                "access": {
+                    "execute": true,
+                    "non_secure": false,
+                    "non_secure_callable": false,
+                    "peripheral": false,
+                    "read": true,
+                    "secure": false,
+                    "write": true
+                },
+                "default": false,
+                "p_name": null,
+                "size": 65536,
+                "start": 0,
+                "startup": false
+            },
+            "SRAM": {
+                "access": {
+                    "execute": true,
+                    "non_secure": false,
+                    "non_secure_callable": false,
+                    "peripheral": false,
+                    "read": true,
+                    "secure": false,
+                    "write": true
+                },
+                "default": true,
+                "p_name": null,
+                "size": 917504,
+                "start": 570425344,
+                "startup": false
+            }
+        },
+        "name": "R7FA8M1AH",
+        "processors": [
+            {
+                "address": null,
+                "ap": {
+                    "Index": 0
+                },
+                "core": "CortexM85",
+                "default_reset_sequence": null,
+                "dp": 0,
+                "fpu": "DoublePrecision",
+                "mpu": "Present",
+                "name": null,
+                "svd": "SVD/R7FA8M1AH.svd",
+                "unit": 0
+            }
+        ],
+        "sub_family": "RA8M1_2M",
+        "vendor": "Renesas:117"
+    },
     "R7FA6E2BB": {
         "algorithms": [
             {

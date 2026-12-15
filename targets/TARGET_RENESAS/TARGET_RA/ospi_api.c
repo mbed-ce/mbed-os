@@ -47,11 +47,13 @@
 #if DEVICE_OSPI
 
 #include "ospi_api.h"
+#include "ospi_xip.h"
 #include "mbed_error.h"
 #include "pinmap.h"
 #include "PeripheralPins.h"
 #include "objects.h"
 #include "bsp_api.h"
+#include "r_ioport.h"
 #include "r_ospi.h"
 
 #include <string.h>
@@ -123,7 +125,7 @@ static ospi_extended_cfg_t ospi_extended_cfg =
     .opi_mem_write_dummy_cycles              = 0,
     .opi_status_read_dummy_cycles            = 4,
     .p_autocalibration_preamble_pattern_addr = (uint8_t *)0,
-    .dopi_byte_order                         = OSPI_DOPI_BYTE_ORDER_0123,
+    .dopi_byte_order                         = OSPI_DOPI_BYTE_ORDER_1032,
     .ram_chip_select_max_period_setting      = 0,
 };
 
@@ -151,6 +153,9 @@ static spi_flash_cfg_t ospi_flash_cfg =
 static ospi_instance_ctrl_t ospi_ctrl;
 static bool ospi_open;
 static uint32_t ospi_users;   /* active ospi_t objects sharing the controller */
+static ospi_xip_mode_t ospi_prv_xip_mode = OSPI_XIP_UNMAPPED;
+static bool ospi_prv_xip_requested;
+static ospi_pinmap_t ospi_prv_xip_pinmap;
 
 /* ---------------------------------------------------------------- helpers */
 
@@ -343,14 +348,209 @@ static uint8_t ospi_prv_read_jedec(spi_flash_protocol_t protocol)
 static void ospi_prv_soft_reset(spi_flash_protocol_t protocol)
 {
     uint8_t cmd_len = (protocol == SPI_FLASH_PROTOCOL_EXTENDED_SPI) ? 1U : 2U;
+    uint32_t rsten = (protocol == SPI_FLASH_PROTOCOL_EXTENDED_SPI) ? 0x66U : ospi_prv_expand(0x66U);
+    uint32_t rst = (protocol == SPI_FLASH_PROTOCOL_EXTENDED_SPI) ? 0x99U : ospi_prv_expand(0x99U);
 
-    (void)ospi_prv_direct(protocol, ospi_prv_expand(0x66), cmd_len, 0, 0, NULL, 0, 0,
+    (void)ospi_prv_direct(protocol, rsten, cmd_len, 0, 0, NULL, 0, 0,
                           SPI_FLASH_DIRECT_TRANSFER_DIR_WRITE);
     R_BSP_SoftwareDelay(10, BSP_DELAY_UNITS_MICROSECONDS);
-    (void)ospi_prv_direct(protocol, ospi_prv_expand(0x99), cmd_len, 0, 0, NULL, 0, 0,
+    (void)ospi_prv_direct(protocol, rst, cmd_len, 0, 0, NULL, 0, 0,
                           SPI_FLASH_DIRECT_TRANSFER_DIR_WRITE);
     /* tRU (reset time) is 10-30 us; round up generously. */
     R_BSP_SoftwareDelay(100, BSP_DELAY_UNITS_MICROSECONDS);
+}
+
+static void ospi_prv_hw_reset(void)
+{
+#ifdef OSPI_FLASH_RESET
+    R_BSP_PinAccessEnable();
+    R_BSP_PinCfg((bsp_io_port_pin_t)OSPI_FLASH_RESET,
+                 IOPORT_CFG_PORT_DIRECTION_OUTPUT | IOPORT_CFG_PORT_OUTPUT_LOW);
+    R_BSP_SoftwareDelay(20, BSP_DELAY_UNITS_MICROSECONDS);
+    R_BSP_PinCfg((bsp_io_port_pin_t)OSPI_FLASH_RESET,
+                 IOPORT_CFG_PORT_DIRECTION_OUTPUT | IOPORT_CFG_PORT_OUTPUT_HIGH);
+    R_BSP_PinAccessDisable();
+    R_BSP_SoftwareDelay(100, BSP_DELAY_UNITS_MICROSECONDS);
+#endif
+}
+
+static void ospi_prv_configure_pins(const ospi_pinmap_t *pinmap)
+{
+    pin_function(pinmap->data0_pin, pinmap->data0_function);
+    pin_function(pinmap->data1_pin, pinmap->data1_function);
+    pin_function(pinmap->data2_pin, pinmap->data2_function);
+    pin_function(pinmap->data3_pin, pinmap->data3_function);
+    pin_function(pinmap->data4_pin, pinmap->data4_function);
+    pin_function(pinmap->data5_pin, pinmap->data5_function);
+    pin_function(pinmap->data6_pin, pinmap->data6_function);
+    pin_function(pinmap->data7_pin, pinmap->data7_function);
+    pin_function(pinmap->sclk_pin, pinmap->sclk_function);
+    pin_function(pinmap->ssel_pin, pinmap->ssel_function);
+    pin_function(pinmap->dqs_pin, pinmap->dqs_function);
+}
+
+static ospi_status_t ospi_prv_xip_map(void)
+{
+    if (ospi_open) {
+        (void)R_OSPI_XipExit(&ospi_ctrl);
+        if (ospi_ctrl.spi_protocol != SPI_FLASH_PROTOCOL_EXTENDED_SPI) {
+            ospi_prv_soft_reset(ospi_ctrl.spi_protocol);
+            (void)ospi_prv_set_protocol(SPI_FLASH_PROTOCOL_EXTENDED_SPI);
+        }
+        R_OSPI_Close(&ospi_ctrl);
+        ospi_open = false;
+    }
+    ospi_prv_xip_mode = OSPI_XIP_UNMAPPED;
+
+    ospi_prv_configure_pins(&ospi_prv_xip_pinmap);
+    ospi_prv_hw_reset();
+
+    ospi_opi_commands.read_command         = 0xEC13;
+    ospi_opi_commands.dual_read_command    = 0xEE11;
+    ospi_opi_commands.page_program_command = 0x12ED;
+    ospi_extended_cfg.opi_mem_read_dummy_cycles = 10;
+
+    ospi_prv_update_octaclk(SPI_FLASH_PROTOCOL_EXTENDED_SPI);
+    ospi_flash_cfg.spi_protocol = SPI_FLASH_PROTOCOL_EXTENDED_SPI;
+    fsp_err_t err = R_OSPI_Open(&ospi_ctrl, &ospi_flash_cfg);
+    if (FSP_SUCCESS != err && FSP_ERR_ALREADY_OPEN != err) {
+        return OSPI_STATUS_ERROR;
+    }
+    ospi_open = true;
+
+    ospi_prv_soft_reset(SPI_FLASH_PROTOCOL_EXTENDED_SPI);
+    uint8_t jedec = ospi_prv_read_jedec(SPI_FLASH_PROTOCOL_EXTENDED_SPI);
+    if (jedec != 0xC2U) {
+        ospi_prv_soft_reset(SPI_FLASH_PROTOCOL_DOPI);
+        (void)ospi_prv_set_protocol(SPI_FLASH_PROTOCOL_EXTENDED_SPI);
+        jedec = ospi_prv_read_jedec(SPI_FLASH_PROTOCOL_EXTENDED_SPI);
+        if (jedec != 0xC2U) {
+            R_OSPI_Close(&ospi_ctrl);
+            ospi_open = false;
+            return OSPI_STATUS_ERROR;
+        }
+    }
+
+    uint8_t spi_sample[32];
+    const volatile uint8_t *xip = (const volatile uint8_t *)OSPI_PRV_XIP_BASE;
+    for (size_t i = 0; i < sizeof(spi_sample); i++) {
+        spi_sample[i] = xip[i];
+    }
+    ospi_prv_xip_mode = OSPI_XIP_SPI;
+
+    uint64_t val = 0x00U;
+    ospi_status_t st = ospi_prv_direct(SPI_FLASH_PROTOCOL_EXTENDED_SPI, 0x06U, 1U, 0, 0, NULL, 0, 0,
+                                       SPI_FLASH_DIRECT_TRANSFER_DIR_WRITE);
+    if (st == OSPI_STATUS_OK) {
+        st = ospi_prv_direct(SPI_FLASH_PROTOCOL_EXTENDED_SPI, 0x72U, 1U, 0x00000200U, 4U, &val, 1U, 0,
+                             SPI_FLASH_DIRECT_TRANSFER_DIR_WRITE);
+    }
+    if (st == OSPI_STATUS_OK) {
+        st = ospi_prv_direct(SPI_FLASH_PROTOCOL_EXTENDED_SPI, 0x06U, 1U, 0, 0, NULL, 0, 0,
+                             SPI_FLASH_DIRECT_TRANSFER_DIR_WRITE);
+    }
+    if (st == OSPI_STATUS_OK) {
+        val = 0x00U;
+        st = ospi_prv_direct(SPI_FLASH_PROTOCOL_EXTENDED_SPI, 0x72U, 1U, 0x00000300U, 4U, &val, 1U, 0,
+                             SPI_FLASH_DIRECT_TRANSFER_DIR_WRITE);
+    }
+    if (st == OSPI_STATUS_OK) {
+        st = ospi_prv_direct(SPI_FLASH_PROTOCOL_EXTENDED_SPI, 0x06U, 1U, 0, 0, NULL, 0, 0,
+                             SPI_FLASH_DIRECT_TRANSFER_DIR_WRITE);
+    }
+    if (st == OSPI_STATUS_OK) {
+        val = 0x02U;
+        st = ospi_prv_direct(SPI_FLASH_PROTOCOL_EXTENDED_SPI, 0x72U, 1U, 0x00000000U, 4U, &val, 1U, 0,
+                             SPI_FLASH_DIRECT_TRANSFER_DIR_WRITE);
+    }
+    if (st == OSPI_STATUS_OK) {
+        st = ospi_prv_set_protocol(SPI_FLASH_PROTOCOL_DOPI);
+    }
+    if (st == OSPI_STATUS_OK) {
+        uint64_t cr2 = 0;
+        st = ospi_prv_direct(SPI_FLASH_PROTOCOL_DOPI, ospi_prv_expand(0x71U), 2U, 0x00000000U, 4U,
+                             &cr2, 1U, OSPI_PRV_OPI_REG_DUMMY, SPI_FLASH_DIRECT_TRANSFER_DIR_READ);
+        if ((st == OSPI_STATUS_OK) && ((cr2 & 0xFFU) != 0x02U)) {
+            st = OSPI_STATUS_ERROR;
+        }
+    }
+    if (st == OSPI_STATUS_OK) {
+        if (FSP_SUCCESS != R_OSPI_XipEnter(&ospi_ctrl)) {
+            st = OSPI_STATUS_ERROR;
+        } else {
+            while ((R_OSPI->DRCSTR & R_OSPI_DRCSTR_CTR1_Msk) == 0U) {
+            }
+            __DSB();
+            __ISB();
+        }
+    }
+    if (st == OSPI_STATUS_OK) {
+        uint8_t dopi_sample[32];
+        for (size_t i = 0; i < sizeof(dopi_sample); i++) {
+            dopi_sample[i] = xip[i];
+        }
+        if (0 == memcmp(spi_sample, dopi_sample, sizeof(spi_sample))) {
+            ospi_prv_xip_mode = OSPI_XIP_OCTA_DTR;
+            return OSPI_STATUS_OK;
+        }
+        (void)R_OSPI_XipExit(&ospi_ctrl);
+    }
+
+    ospi_prv_hw_reset();
+    ospi_prv_soft_reset(SPI_FLASH_PROTOCOL_DOPI);
+    (void)ospi_prv_set_protocol(SPI_FLASH_PROTOCOL_EXTENDED_SPI);
+    ospi_prv_soft_reset(SPI_FLASH_PROTOCOL_EXTENDED_SPI);
+    ospi_prv_xip_mode = OSPI_XIP_SPI;
+    return OSPI_STATUS_OK;
+}
+
+ospi_xip_mode_t ospi_xip_mode(void)
+{
+    return ospi_prv_xip_mode;
+}
+
+ospi_status_t ospi_xip_boot_map(PinName io0, PinName io1, PinName io2, PinName io3,
+                                PinName io4, PinName io5, PinName io6, PinName io7,
+                                PinName sclk, PinName ssel, PinName dqs)
+{
+    OSPIName ospi_data_first  = (OSPIName)pinmap_peripheral(io0, PinMap_OSPI_DATA0);
+    OSPIName ospi_data_second = (OSPIName)pinmap_peripheral(io4, PinMap_OSPI_DATA4);
+    OSPIName ospi_data_third  = (OSPIName)pinmap_peripheral(sclk, PinMap_OSPI_SCLK);
+    OSPIName ospi_data_fourth = (OSPIName)pinmap_peripheral(ssel, PinMap_OSPI_SSEL);
+    OSPIName ospi_data_fifth  = (OSPIName)pinmap_peripheral(dqs, PinMap_OSPI_DQS);
+
+    if (ospi_data_first != ospi_data_second || ospi_data_second != ospi_data_third ||
+            ospi_data_third != ospi_data_fourth || ospi_data_fourth != ospi_data_fifth) {
+        return OSPI_STATUS_INVALID_PARAMETER;
+    }
+
+    ospi_prv_xip_pinmap.peripheral     = (int)ospi_data_first;
+    ospi_prv_xip_pinmap.data0_pin      = io0;
+    ospi_prv_xip_pinmap.data0_function = (int)pinmap_find_function(io0, PinMap_OSPI_DATA0);
+    ospi_prv_xip_pinmap.data1_pin      = io1;
+    ospi_prv_xip_pinmap.data1_function = (int)pinmap_find_function(io1, PinMap_OSPI_DATA1);
+    ospi_prv_xip_pinmap.data2_pin      = io2;
+    ospi_prv_xip_pinmap.data2_function = (int)pinmap_find_function(io2, PinMap_OSPI_DATA2);
+    ospi_prv_xip_pinmap.data3_pin      = io3;
+    ospi_prv_xip_pinmap.data3_function = (int)pinmap_find_function(io3, PinMap_OSPI_DATA3);
+    ospi_prv_xip_pinmap.data4_pin      = io4;
+    ospi_prv_xip_pinmap.data4_function = (int)pinmap_find_function(io4, PinMap_OSPI_DATA4);
+    ospi_prv_xip_pinmap.data5_pin      = io5;
+    ospi_prv_xip_pinmap.data5_function = (int)pinmap_find_function(io5, PinMap_OSPI_DATA5);
+    ospi_prv_xip_pinmap.data6_pin      = io6;
+    ospi_prv_xip_pinmap.data6_function = (int)pinmap_find_function(io6, PinMap_OSPI_DATA6);
+    ospi_prv_xip_pinmap.data7_pin      = io7;
+    ospi_prv_xip_pinmap.data7_function = (int)pinmap_find_function(io7, PinMap_OSPI_DATA7);
+    ospi_prv_xip_pinmap.sclk_pin       = sclk;
+    ospi_prv_xip_pinmap.sclk_function  = (int)pinmap_find_function(sclk, PinMap_OSPI_SCLK);
+    ospi_prv_xip_pinmap.ssel_pin       = ssel;
+    ospi_prv_xip_pinmap.ssel_function  = (int)pinmap_find_function(ssel, PinMap_OSPI_SSEL);
+    ospi_prv_xip_pinmap.dqs_pin        = dqs;
+    ospi_prv_xip_pinmap.dqs_function   = (int)pinmap_find_function(dqs, PinMap_OSPI_DQS);
+
+    ospi_status_t status = ospi_prv_xip_map();
+    ospi_prv_xip_requested = (status == OSPI_STATUS_OK);
+    return status;
 }
 
 /* ------------------------------------------------------------------- init */
@@ -397,6 +597,16 @@ static ospi_status_t _ospi_init_direct(ospi_t *obj, const ospi_pinmap_t *pinmap,
 
     /* The controller is shared by every ospi_t object (single flash device):
      * open it with the first user only. */
+    if (ospi_prv_xip_mode != OSPI_XIP_UNMAPPED) {
+        (void)R_OSPI_XipExit(&ospi_ctrl);
+        if (ospi_ctrl.spi_protocol != SPI_FLASH_PROTOCOL_EXTENDED_SPI) {
+            ospi_prv_soft_reset(ospi_ctrl.spi_protocol);
+            (void)ospi_prv_set_protocol(SPI_FLASH_PROTOCOL_EXTENDED_SPI);
+        }
+        R_OSPI_Close(&ospi_ctrl);
+        ospi_open = false;
+        ospi_prv_xip_mode = OSPI_XIP_UNMAPPED;
+    }
     ospi_users++;
     if (ospi_open) {
         return OSPI_STATUS_OK;
@@ -453,6 +663,11 @@ ospi_status_t ospi_free(ospi_t *obj)
 
         R_OSPI_Close(&ospi_ctrl);
         ospi_open = false;
+
+        if (ospi_prv_xip_requested) {
+            (void)ospi_prv_xip_map();
+            return OSPI_STATUS_OK;
+        }
 
         /* Release the pins (function 0 = analog/reset state). */
         pin_function(obj->io0, 0);
@@ -637,10 +852,17 @@ ospi_status_t ospi_read(ospi_t *obj, const ospi_command_t *command, void *data, 
         if (FSP_SUCCESS != R_OSPI_XipEnter(&ospi_ctrl)) {
             return OSPI_STATUS_ERROR;
         }
+        while ((R_OSPI->DRCSTR & R_OSPI_DRCSTR_CTR1_Msk) == 0U) {
+        }
+        __DSB();
+        __ISB();
 
         memcpy(data, (const void *)(OSPI_PRV_XIP_BASE + addr), *length);
 
         R_OSPI_XipExit(&ospi_ctrl);
+        while ((R_OSPI->DRCSTR & R_OSPI_DRCSTR_CTR1_Msk) != 0U) {
+        }
+        __DSB();
         return OSPI_STATUS_OK;
     }
 

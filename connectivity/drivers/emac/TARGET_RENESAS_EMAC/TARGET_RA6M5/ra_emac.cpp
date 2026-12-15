@@ -1,20 +1,32 @@
 #include "ra_emac.h"
 #include "r_ioport.h"
 #include "rtos/ThisThread.h"
+#include <chrono>
+
+using namespace std::chrono_literals;
 
 /* The EK-RA6M5 carries a KSZ8091RNB PHY at MDIO address 0, driven through
- * the FSP r_ether_phy built-in target support (no custom PHY hooks needed). */
+ * the FSP r_ether_phy built-in target support (no custom PHY hooks needed).
+ *
+ * The DMA controller of the Ethernet (EDMAC) accesses the SRAM as a non-secure
+ * bus master, and with the factory security attribution of the memory the
+ * SRAM of the RA6M5 is secure except for its top 16 KB. In the rest of the
+ * SRAM the EDMAC reads zeros: the SRAM refuses the access with a TrustZone
+ * filter error, which left the receive DMA without a valid descriptor. The
+ * descriptors and buffers of the EDMAC therefore live in the NS_BUFFER region
+ * of RA6M5.ld. The FSP examples do the same (ETHER_BUFFER_PLACE_IN_SECTION in
+ * their generated common_data.h). */
+
+#define ETHER_MEMORY __attribute__((section(".ns_buffer")))
 
 ether_instance_ctrl_t RA_EMAC::s_ether_ctrl;
 ether_phy_instance_ctrl_t RA_EMAC::s_phy_ctrl;
-ether_instance_descriptor_t RA_EMAC::s_rx_descriptors[4] __attribute__((aligned(16)));
-ether_instance_descriptor_t RA_EMAC::s_tx_descriptors[4] __attribute__((aligned(16)));
-uint8_t RA_EMAC::s_ether_buffers[8][1536] __attribute__((aligned(32)));
-uint8_t *RA_EMAC::s_pp_ether_buffers[8] =
-{
-    s_ether_buffers[0], s_ether_buffers[1], s_ether_buffers[2], s_ether_buffers[3],
-    s_ether_buffers[4], s_ether_buffers[5], s_ether_buffers[6], s_ether_buffers[7],
-};
+ether_instance_descriptor_t RA_EMAC::s_rx_descriptors[RA6M5_ETH_RX_DESCRIPTORS] __attribute__((aligned(16))) ETHER_MEMORY;
+ether_instance_descriptor_t RA_EMAC::s_tx_descriptors[RA6M5_ETH_TX_DESCRIPTORS] __attribute__((aligned(16))) ETHER_MEMORY;
+uint8_t RA_EMAC::s_ether_buffers[RA6M5_ETH_BUFFERS][RA6M5_ETH_BUFFER_SIZE] __attribute__((aligned(32))) ETHER_MEMORY;
+
+/* The FSP driver indexes this array by descriptor number: receive buffers first, then the transmit buffers. */
+uint8_t *RA_EMAC::s_pp_ether_buffers[RA6M5_ETH_BUFFERS];
 
 static const ether_phy_lsi_cfg_t s_phy_lsi_cfg =
 {
@@ -74,10 +86,10 @@ static const ether_cfg_t s_ether_cfg =
     .padding_offset = 0,
     .broadcast_filter = 0,
     .p_mac_address = s_mac_address,
-    .num_tx_descriptors = 4,
-    .num_rx_descriptors = 4,
+    .num_tx_descriptors = RA6M5_ETH_TX_DESCRIPTORS,
+    .num_rx_descriptors = RA6M5_ETH_RX_DESCRIPTORS,
     .pp_ether_buffers = RA_EMAC::s_pp_ether_buffers,
-    .ether_buffer_size = 1536,
+    .ether_buffer_size = RA6M5_ETH_BUFFER_SIZE,
     .irq = VECTOR_NUMBER_EDMAC0_EINT,
     .interrupt_priority = 12,
     .p_callback = RA_EMAC::ether_isr_cb,
@@ -94,7 +106,8 @@ static const ether_instance_t s_ether_instance =
 };
 
 RA_EMAC::RA_EMAC()
-    : _memory_manager(nullptr), _rx_sem(0, 0xFFFFFFFF), _rx_thread(nullptr), _phy_thread(nullptr)
+    : _memory_manager(nullptr), _emac_input_data_cb(nullptr), _emac_link_state_cb(nullptr),
+      _rx_thread(nullptr), _phy_thread(nullptr), _rx_sem(0, 0xFFFFFFFF)
 {
     _link_state = false;
     _powered_up = false;
@@ -114,13 +127,14 @@ void RA_EMAC::set_hwaddr(const uint8_t *addr)
 
 void RA_EMAC::configure_pins()
 {
-    /* PHY nRST on P4_3: hold high. Do NOT pulse it low - strap options
-     * latch on the rising edge and pulsing reset while RMII pins float
-     * may corrupt them (official EK example just drives it high). */
+    /* PHY RESET# on P4_3 is pulled up on the board. Hold it high, with the
+     * output level and the output direction written together (one PFS
+     * write): as an output alone the pin would drive the level it had at
+     * reset, low, until the next call - a reset pulse for the PHY, whose
+     * strap options latch on the rising edge. The reset is not pulsed on
+     * purpose, as in the official EK example. */
     R_IOPORT_PinCfg(NULL, BSP_IO_PORT_04_PIN_03,
-                     IOPORT_CFG_PORT_DIRECTION_OUTPUT | IOPORT_CFG_DRIVE_HIGH);
-    R_IOPORT_PinWrite(NULL, BSP_IO_PORT_04_PIN_03, BSP_IO_LEVEL_HIGH);
-    rtos::ThisThread::sleep_for(std::chrono::milliseconds(10));
+                    IOPORT_CFG_PORT_DIRECTION_OUTPUT | IOPORT_CFG_PORT_OUTPUT_HIGH | IOPORT_CFG_DRIVE_HIGH);
 
     /* RMII signal pins: MDC/MDIO on P4, TX_EN/TXD1 on P4, TXD0/REF50CK/
      * RXD0/RXD1/RX_ER/CRS_DV on P7 (EK-RA6M5 routing) */
@@ -149,6 +163,11 @@ void RA_EMAC::configure_pins()
 bool RA_EMAC::power_up()
 {
     if(_powered_up) return true;
+
+    for(size_t i = 0; i < sizeof(s_pp_ether_buffers) / sizeof(s_pp_ether_buffers[0]); i++)
+    {
+        s_pp_ether_buffers[i] = s_ether_buffers[i];
+    }
 
     configure_pins();
 
@@ -187,19 +206,24 @@ bool RA_EMAC::power_up()
 void RA_EMAC::power_down()
 {
     if(!_powered_up) return;
-    R_ETHER_Close(&s_ether_ctrl);
-    if(_rx_thread)
-    {
-        _rx_thread->terminate();
-        delete _rx_thread;
-        _rx_thread = nullptr;
-    }
+
+    /* The threads stop first: they must not touch the driver after the close. */
     if(_phy_thread)
     {
         _phy_thread->terminate();
         delete _phy_thread;
         _phy_thread = nullptr;
     }
+    if(_rx_thread)
+    {
+        _rx_thread->terminate();
+        delete _rx_thread;
+        _rx_thread = nullptr;
+    }
+    R_ETHER_Close(&s_ether_ctrl);
+
+    /* The next power_up() reports the link state afresh. */
+    _link_state = false;
     _powered_up = false;
 }
 
@@ -216,29 +240,35 @@ void RA_EMAC::rx_thread()
 {
     /* R_ETHER_Read (zerocopy disabled) memcpy's into p_buffer, which must be
      * 32-byte aligned and at least ether_buffer_size bytes. */
-    static uint8_t read_buf[1536] __attribute__((aligned(32)));
+    static uint8_t read_buf[RA6M5_ETH_BUFFER_SIZE] __attribute__((aligned(32)));
 
     while(true)
     {
-        _rx_sem.acquire();
+        /* Woken by the interrupt of a received frame, or after 50 ms: a frame whose
+         * interrupt went astray is picked up anyway. A frame that is not read and
+         * released leaves the RX ring filling up until the EDMAC receive DMA (EDRRR)
+         * stops for good. */
+        (void) _rx_sem.try_acquire_for(50ms);
 
         /* Always drain and release received frames, regardless of the
-         * link state reported to lwip: dropping the semaphore without
-         * releasing the descriptor leaves the RX ring full and the
-         * EDMAC receive DMA (EDRRR) stopped for good. */
+         * link state reported to lwip. */
         if(s_ether_ctrl.p_rx_descriptor == nullptr ||
            s_rx_descriptors[0].p_buffer == nullptr)
         {
             continue;
         }
 
+        /* In copy mode (zerocopy disabled) R_ETHER_Read() releases the descriptor
+         * of the frame it returned by itself. A separate R_ETHER_BufferRelease()
+         * would throw away the frame waiting in the next descriptor: with frames
+         * arriving back to back every other frame was lost. */
         uint32_t rx_len = 0;
         fsp_err_t read_err = R_ETHER_Read(&s_ether_ctrl, read_buf, &rx_len);
         while(read_err == FSP_SUCCESS && rx_len > 0)
         {
-            if(rx_len > 1536)
+            if(rx_len > RA6M5_ETH_BUFFER_SIZE)
             {
-                rx_len = 1536;
+                rx_len = RA6M5_ETH_BUFFER_SIZE;
             }
             if(_memory_manager != nullptr && _emac_input_data_cb)
             {
@@ -249,7 +279,6 @@ void RA_EMAC::rx_thread()
                     _emac_input_data_cb(p);
                 }
             }
-            R_ETHER_BufferRelease(&s_ether_ctrl);
             rx_len = 0;
             read_err = R_ETHER_Read(&s_ether_ctrl, read_buf, &rx_len);
         }
@@ -280,7 +309,7 @@ bool RA_EMAC::link_out(emac_mem_buf_t *buf)
         return false;
     }
 
-    static uint8_t frame[1536];
+    static uint8_t frame[RA6M5_ETH_BUFFER_SIZE];
     uint32_t offset = 0;
     emac_mem_buf_t *chain = buf;
 

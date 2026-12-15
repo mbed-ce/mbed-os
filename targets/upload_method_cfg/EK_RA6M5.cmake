@@ -26,7 +26,7 @@ set(PYOCD_CLOCK_SPEED 4000k)
 # -------------------------------------------------------------
 # Exact device fitted on the EK-RA6M5 (R7FA6M5BH3CFC, LQFP176, 2MB flash).
 set(JLINK_UPLOAD_ENABLED TRUE)
-set(JLINK_CPU_NAME R7FA6M5BH)
+set(JLINK_CPU_NAME R7FA6M5BH_OSPI)
 set(JLINK_CLOCK_SPEED 4000)
 set(JLINK_UPLOAD_INTERFACE SWD)
 

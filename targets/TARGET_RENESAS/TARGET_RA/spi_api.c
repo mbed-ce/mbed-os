@@ -97,16 +97,23 @@ static void ra_spi_configure_pins(PinName mosi, PinName miso, PinName sclk, PinN
     }
 }
 
-static uint32_t spi_actual_frequency(rspck_div_setting_t *div)
+static uint32_t spi_actual_frequency(const struct spi_s *s, rspck_div_setting_t *div)
 {
+#if BSP_PERIPHERAL_SPI_B_PRESENT
+    uint32_t spi_source_clock;
+    if (SPI_B_CLOCK_SOURCE_PCLK == s->ext.spi.clock_source) {
+        spi_source_clock = R_FSP_SystemClockHzGet(BSP_FEATURE_SPI_CLOCK);
+    } else {
 #if BSP_FEATURE_SCI_HAS_SCISPI_CLOCK
-    // SPI clock source must be selected as SCISPICLK
-    uint32_t spi_source_clock = R_FSP_SciSpiClockHzGet();
+        spi_source_clock = R_FSP_SciSpiClockHzGet();
 #elif BSP_FEATURE_SPI_HAS_CLOCK
-    // SPI clock source must be selected as SPICLK
-    uint32_t spi_source_clock = R_FSP_SpiClockHzGet();
+        spi_source_clock = R_FSP_SpiClockHzGet();
 #else
-    // SPI clock source is PCLKA on RA4 and RA6
+        spi_source_clock = R_FSP_SystemClockHzGet(BSP_FEATURE_SPI_CLOCK);
+#endif
+    }
+#else
+    (void) s;
     uint32_t spi_source_clock = R_FSP_SystemClockHzGet(FSP_PRIV_CLOCK_PCLKA);
 #endif
     uint32_t spbr = div->spbr;
@@ -208,6 +215,7 @@ void spi_init(spi_t *obj, PinName mosi, PinName miso, PinName sclk, PinName ssel
     s->p_api = inst->p_api;
     s->is_sci = (inst->p_api == &g_spi_on_sci);
 
+
     const spi_cfg_t *cfg_src = inst->p_cfg;
 
     /* Shallow copy cfg and ext into local storage so we can tweak bitrate/mode later.
@@ -231,7 +239,7 @@ void spi_init(spi_t *obj, PinName mosi, PinName miso, PinName sclk, PinName ssel
             s->cfg.p_extend = NULL;
         }
         const spi_extended_cfg_t *ext = (const spi_extended_cfg_t *) s->cfg.p_extend;
-        s->hz = (ext != NULL) ? spi_actual_frequency((rspck_div_setting_t *) &ext->spck_div) : 0;
+        s->hz = (ext != NULL) ? spi_actual_frequency(s, (rspck_div_setting_t *) &ext->spck_div) : 0;
     }
 
     s->cfg.p_context = obj;
@@ -255,10 +263,18 @@ void spi_init(spi_t *obj, PinName mosi, PinName miso, PinName sclk, PinName ssel
 #else
     s->xfer_done = true;
 #endif
-    /* Open SPI */
-    fsp_err_t err = s->p_api->open(s->p_ctrl, &s->cfg);
-    if (FSP_SUCCESS != err && FSP_ERR_ALREADY_OPEN != err) {
-        MBED_ERROR(MBED_MAKE_ERROR(MBED_MODULE_DRIVER_SPI, MBED_ERROR_CODE_INITIALIZATION_FAILED), "spi_init");
+    /* Open SPI. The FSP channel is shared by every Mbed SPI object on the
+     * same bus (LCD and SD card here): on a hand-off spi_init() runs again on
+     * the already-open channel, and the close()/open() cycle that follows in
+     * spi_frequency() applies this object's configuration copy. Re-opening
+     * here would only duplicate that cycle, and fails for the DTC, which
+     * rejects an activation source already in use regardless of parameter
+     * checking (R_DTC_Open). */
+    if (s->p_ctrl->open == 0U) {
+        fsp_err_t err = s->p_api->open(s->p_ctrl, &s->cfg);
+        if (FSP_SUCCESS != err && FSP_ERR_ALREADY_OPEN != err) {
+            MBED_ERROR(MBED_MAKE_ERROR(MBED_MODULE_DRIVER_SPI, MBED_ERROR_CODE_INITIALIZATION_FAILED), "spi_init");
+        }
     }
 }
 
@@ -321,11 +337,12 @@ void spi_format(spi_t *obj, int bits, int mode, int slave)
     s->p_api->open(s->p_ctrl, &s->cfg);
 }
 
-static fsp_err_t spi_calculate_bitrate(int hz, rspck_div_setting_t *div)
+static fsp_err_t spi_calculate_bitrate(const struct spi_s *s, int hz, rspck_div_setting_t *div)
 {
 #if BSP_PERIPHERAL_SPI_B_PRESENT
-    fsp_err_t err = R_SPI_B_CalculateBitrate(hz, SPI_B_CLOCK_SOURCE_SCISPICLK, div);
+    fsp_err_t err = R_SPI_B_CalculateBitrate(hz, s->ext.spi.clock_source, div);
 #else
+    (void) s;
     fsp_err_t err = R_SPI_CalculateBitrate(hz, div);
 #endif
     return err;
@@ -345,11 +362,11 @@ static uint32_t spi_update_bitrate(struct spi_s *s, int hz)
     }
 
     rspck_div_setting_t div;
-    if (FSP_SUCCESS != spi_calculate_bitrate(hz, &div)) {
+    if (FSP_SUCCESS != spi_calculate_bitrate(s, hz, &div)) {
         return s->hz;
     }
     s->ext.spi.spck_div = div;
-    return spi_actual_frequency(&div);
+    return spi_actual_frequency(s, &div);
 }
 
 void spi_frequency(spi_t *obj, int hz)

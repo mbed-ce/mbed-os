@@ -31,7 +31,7 @@ target_sources(mbed-storage-filesystem
 
 target_link_libraries(mbed-storage-filesystem PUBLIC mbed-storage-blockdevice)
 
-target_compile_definitions(mbed-storage
-    INTERFACE
+target_compile_definitions(mbed-storage-filesystem
+    PUBLIC
         MBED_CONF_FILESYSTEM_PRESENT=1
 )

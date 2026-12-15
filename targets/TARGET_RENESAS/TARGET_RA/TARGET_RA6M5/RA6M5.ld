@@ -26,10 +26,22 @@ __vector_table_size__ = 112 * 4;
 
 M_CRASH_DATA_RAM_SIZE = 0x100;
 
+/* Size of the non-secure part at the top of the SRAM (see NS_BUFFER in MEMORY) */
+NS_BUFFER_SIZE = 16K;
+
 MEMORY
 {
     FLASH (rx)  : ORIGIN = MBED_CONFIGURED_ROM_BANK_Flash_START, LENGTH = MBED_CONFIGURED_ROM_BANK_Flash_SIZE
-    RAM   (rwx) : ORIGIN = MBED_CONFIGURED_RAM_BANK_SRAM1_START, LENGTH = MBED_CONFIGURED_RAM_BANK_SRAM1_SIZE
+    RAM   (rwx) : ORIGIN = MBED_CONFIGURED_RAM_BANK_SRAM1_START, LENGTH = MBED_CONFIGURED_RAM_BANK_SRAM1_SIZE - NS_BUFFER_SIZE
+
+    /* Memory for the bus masters that access the SRAM as non-secure masters, which the DMA controller of
+     * the Ethernet (EDMAC) does. With the factory security attribution of the memory the SRAM is secure
+     * except for its top 16 KB: the SRAM answers a non-secure access to the secure part with a TrustZone
+     * filter error and reads as zeros (RA6M5 User's Manual, sections 2.5, 48.3.6 and 52.2). The FSP examples
+     * reserve the same window under the same name. */
+    NS_BUFFER (rwx) : ORIGIN = MBED_CONFIGURED_RAM_BANK_SRAM1_START + MBED_CONFIGURED_RAM_BANK_SRAM1_SIZE - NS_BUFFER_SIZE, LENGTH = NS_BUFFER_SIZE
+
+    OSPI_FLASH (rx) : ORIGIN = 0x70000000, LENGTH = 0x04000000
 
     /* Option setting bytes (see bsp_linker.c / bsp_mcu_ofs_cfg.h) */
     OPTION_SETTING_OFS0     (r) : ORIGIN = 0x0100A100, LENGTH = 0x4
@@ -250,6 +262,16 @@ SECTIONS
 
     ASSERT(__HeapBase <= ORIGIN(RAM) + LENGTH(RAM), "region RAM overflowed with stack, data and bss")
 
+    /* Memory of the non-secure bus masters, see NS_BUFFER in MEMORY. The startup code leaves it alone: the
+     * drivers that keep their descriptors and buffers here set them up themselves. */
+    .ns_buffer (NOLOAD) :
+    {
+        __ns_buffer$$Base = .;
+        *(.ns_buffer)
+        *(.ns_buffer*)
+        __ns_buffer$$Limit = .;
+    } > NS_BUFFER
+
     /* ===================== EMPTY FSP INIT TABLE RANGES ===================== */
 
     /* Zero-length ranges referenced by g_init_info (bsp_linker.c). No Mbed
@@ -283,6 +305,12 @@ SECTIONS
     __ospi0_cs0_zero_nocache$$Limit   = ORIGIN(RAM);
     __ospi0_cs0_zero$$Base            = ORIGIN(RAM);
     __ospi0_cs0_zero$$Limit           = ORIGIN(RAM);
+
+    .ospi_flash :
+    {
+        KEEP(*(.ospi_flash))
+        KEEP(*(.ospi_flash*))
+    } > OSPI_FLASH
 
     /* ============================ OPTION SETTINGS =========================== */
 

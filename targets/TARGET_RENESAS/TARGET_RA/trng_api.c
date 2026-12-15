@@ -175,9 +175,9 @@ void trng_free(trng_t *obj)
     R_MSTP->MSTPCRC_b.MSTPC28 = 1;
 }
 
-#elif defined(TARGET_RA8E1) || defined(TARGET_RA8P1)
+#elif defined(TARGET_RA8E1) || defined(TARGET_RA8P1) || defined(TARGET_RA8M1)
 
-// In RA8E1 and RA8P1, TRNG is part of RSIP
+// In RA8E1, RA8M1 and RA8P1, TRNG is part of RSIP
 
 #include "r_rsip.h"
 
