@@ -16,6 +16,7 @@
 #ifndef MBED_OBJECTS_H
 #define MBED_OBJECTS_H
 
+#include <stdbool.h>
 #include "cmsis.h"
 #include "PortNames.h"
 #include "PeripheralNames.h"
@@ -79,12 +80,12 @@ struct i2c_s {
     PinName scl;
     IRQn_Type event_i2cIRQ;
     IRQn_Type error_i2cIRQ;
-    uint32_t XferOperation;
+    volatile bool bus_held;
     volatile uint8_t event;
 #if DEVICE_I2CSLAVE
     uint8_t slave;
     volatile uint8_t pending_slave_tx_master_rx;
-    volatile uint8_t pending_slave_rx_maxter_tx;
+    volatile uint8_t pending_slave_rx_master_tx;
     volatile uint8_t slave_tx_transfer_in_progress;
     volatile uint8_t slave_rx_transfer_in_progress;
     uint8_t *slave_rx_buffer;
@@ -95,6 +96,7 @@ struct i2c_s {
     uint32_t address;
     uint8_t stop;
     uint8_t available_events;
+    volatile bool async_tx_pending;
 #endif
 };
 
