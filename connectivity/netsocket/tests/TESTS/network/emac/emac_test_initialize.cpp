@@ -78,7 +78,7 @@ void test_emac_cycle_power()
 void test_emac_cycle_link_state()
 {
     // Try to make the EMAC pretend the link is down
-    TEST_SKIP_UNLESS_MESSAGE(!EmacTestNetworkStack::get_instance().get_emac()->test_mode_set_inhibit_link(true), "Not supported in EMAC");
+    TEST_SKIP_UNLESS_MESSAGE(EmacTestNetworkStack::get_instance().get_emac()->test_mode_set_inhibit_link(true), "Not supported in EMAC");
 
     // Wait for the link state to update
     Timer timer;
@@ -96,11 +96,12 @@ void test_emac_cycle_link_state()
 
     timer.reset();
     timer.start();
-    while (emac_if_is_link_up()) {
+    while (!emac_if_is_link_up()) {
         if (timer.elapsed_time() > 2s) {
             TEST_FAIL_MESSAGE("Link did not up when simulated!");
         }
     }
+    printf("Link went up after %" PRIi64 "ms.\n", std::chrono::round<std::chrono::milliseconds>(timer.elapsed_time()).count());
 }
 
 

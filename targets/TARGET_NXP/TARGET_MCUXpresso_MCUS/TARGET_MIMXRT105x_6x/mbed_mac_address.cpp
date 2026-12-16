@@ -59,8 +59,7 @@ extern "C" void mbed_mac_address(char *mac) {
         mac[3] = OCOTP->MAC0 >> 16;
         mac[4] = OCOTP->MAC0 >> 8;
         mac[5] = OCOTP->MAC0 >> 0;
-
-        return 1;
+        return;
     }
 #endif
 
