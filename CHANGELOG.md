@@ -53,8 +53,8 @@ A message that notes the main changes in the update.
   - Fixed I2C slave implementation being completely nonfunctional since day 1 of this device existing in Mbed
   - Fixed SPI slave not working properly if MISO is unmapped and you don't manually send dummy bytes
 - Kinetis K series:
-  - Fixed I2C single-byte API transferring incorrect data
-  - Fixed I2C slave API being completely nonfunctional
+  - Fixed incorrect flag checking leading to I2C single-byte API transferring incorrect data
+  - Fixed I2C slave being completely nonfunctional
 - I2C driver: 
   - Fixed asynchronous I2C error handling so events always reach the driver for cleanup; application callbacks still follow the requested event mask.
   - Improved deep sleep lock and unlock handling.
