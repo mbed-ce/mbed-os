@@ -31,9 +31,9 @@
         // Disable this behavior as greentea always needs to run over the UART (for now anyways).
         // This assumes that such boards (e.g. RASPBERRY_PI_PICO) have an external USB-serial
         // adapter connected.
-//        "target.console-usb": false,
-//        "target.console-uart": true,
-//        "target.console-rtt": false
+        "target.console-usb": false,
+        "target.console-uart": true,
+        "target.console-rtt": false
     },
     "target_overrides": {
         "FRDM_KW41Z": {
