@@ -32,11 +32,13 @@ static int no_response_cnt;
 static int retries;
 static int test_step = 0;
 
+static int ctp_options;
+
 void test_emac_unicast_cb(int opt)
 {
     // Timeout
     if (opt == TIMEOUT && send_request) {
-        CTP_MSG_SEND(100, emac_if_get_echo_server_addr(0), emac_if_get_own_addr(), emac_if_get_own_addr(), 0);
+        CTP_MSG_SEND(100, emac_if_get_echo_server_addr(0), emac_if_get_own_addr(), emac_if_get_own_addr(), ctp_options);
         send_request = false;
         no_response_cnt = 0;
     } else if (opt == TIMEOUT) {
@@ -63,13 +65,14 @@ void test_emac_unicast_cb(int opt)
     }
 }
 
-void test_emac_unicast()
+void test_emac_unicast(int ctp_options)
 {
     // Reset flags
     send_request = true;
     no_response_cnt = 0;
     retries = 0;
     test_step = 0;
+    ::ctp_options = ctp_options;
 
     RESET_ALL_ERROR_FLAGS;
     SET_TRACE_LEVEL(TRACE_SEND | TRACE_ETH_FRAMES | TRACE_SUCCESS | TRACE_FAILURE);
