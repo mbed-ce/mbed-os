@@ -5,6 +5,10 @@
 # This method needs the following parameters:
 # STM32CUBE_CONNECT_COMMAND - "Connect" (-c) command to pass to the programmer
 # STM32CUBE_GDBSERVER_ARGS - Arguments to pass to the ST-Link gdbserver.
+# Optional parameters:
+# STM32CUBE_EXTERNAL_LOADER - External memory loader (.stldr) passed to the programmer with -el
+# STM32CUBE_EXTERNAL_LOADER_TARGET - CMake target providing STM32CUBE_EXTERNAL_LOADER, built before flashing
+# STM32CUBE_EXTRA_DOWNLOADS - Extra download arguments (e.g. -w <file> <address>) appended after the main image
 
 ### Check if upload method can be enabled on this machine
 find_package(STLINKTools COMPONENTS STM32CubeProg OPTIONAL_COMPONENTS STLINK_gdbserver)
@@ -28,15 +32,26 @@ endif()
 
 function(gen_upload_target TARGET_NAME BINARY_FILE)
 
+	set(STM32CUBE_EXTERNAL_LOADER_ARGS)
+	if(DEFINED STM32CUBE_EXTERNAL_LOADER)
+		list(APPEND STM32CUBE_EXTERNAL_LOADER_ARGS -el ${STM32CUBE_EXTERNAL_LOADER})
+	endif()
+
 	add_custom_target(flash-${TARGET_NAME}
 		COMMENT "Flashing ${TARGET_NAME} with STM32CubeProg..."
 		COMMAND ${STM32CubeProg_COMMAND}
 		${STM32CUBE_CONNECT_COMMAND}
 		${STM32CUBE_UPLOAD_PROBE_ARGS} # probe arg must be immediately after -c command as it gets appended to -c
+		${STM32CUBE_EXTERNAL_LOADER_ARGS}
 		-w ${BINARY_FILE} ${MBED_UPLOAD_BASE_ADDR}
+		${STM32CUBE_EXTRA_DOWNLOADS}
 		-rst
 		VERBATIM
 		USES_TERMINAL)
+
+	if(DEFINED STM32CUBE_EXTERNAL_LOADER_TARGET)
+		add_dependencies(flash-${TARGET_NAME} ${STM32CUBE_EXTERNAL_LOADER_TARGET})
+	endif()
 
 endfunction(gen_upload_target)
 

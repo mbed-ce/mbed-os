@@ -9069,6 +9069,12 @@ mode is recommended for target MCUs with small amounts of flash and RAM.",
                 "start": 0x22000000,
                 "size": 0x174000
             }
+        },
+        "config": {
+            "secondary-core-start": {
+                "help": "Release the Cortex-M33 (CPU1) from reset at boot when a valid CPU1 image is flashed at the CPU1 flash partition start (1), or leave CPU1 in reset so that only the Cortex-M85 runs and the peripherals belong to it alone (0). With 0, the application can still release CPU1 itself with R_BSP_SecondaryCoreStart() (bsp_common.h).",
+                "value": 0
+            }
         }
     },
     // CPU1 (Cortex-M33) image. Links against the CPU1 flash partition at

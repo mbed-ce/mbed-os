@@ -10,22 +10,34 @@
 
 int mbed_sdk_inited = 0;
 
-#if defined(BSP_MCU_GROUP_RA8P1) && (BSP_CFG_CPU_CORE == 0) && !defined(RA8P1_DISABLE_SECONDARY_CORE_BOOT)
+#if defined(BSP_MCU_GROUP_RA8P1) && (BSP_CFG_CPU_CORE == 0) && defined(MBED_CONF_TARGET_SECONDARY_CORE_START) && MBED_CONF_TARGET_SECONDARY_CORE_START
+#define RA8P1_START_SECONDARY_CORE 1
+#else
+#define RA8P1_START_SECONDARY_CORE 0
+#endif
 
-/* The RA8P1 boots from the Cortex-M85 (CPU0) only. When a Cortex-M33 (CPU1)
- * image is present in its flash partition (see bsp_dualcore_partition.h),
- * release it from reset so both cores run. The vector table of the CPU1
- * image starts at BSP_PARTITION_FLASH_CPU1_S_START (0x020C0000), which is
- * also the value written into CPSCU.CPU1INITVTOR.
+#if RA8P1_START_SECONDARY_CORE
+
+/* The RA8P1 boots from the Cortex-M85 (CPU0) only. Whether the Cortex-M33
+ * (CPU1) is released from reset is selected by the target.secondary-core-start
+ * configuration (default: off, so that a CPU1 image left in the flash
+ * partition by a previous project never runs and never takes peripheral
+ * interrupts away from CPU0).
+ *
+ * When enabled and a Cortex-M33 (CPU1) image is present in its flash
+ * partition (see bsp_dualcore_partition.h), release it from reset so both
+ * cores run. The vector table of the CPU1 image starts at
+ * BSP_PARTITION_FLASH_CPU1_S_START (0x020C0000), which is also the value
+ * written into CPSCU.CPU1INITVTOR.
  *
  * Before activating CPU1, perform a cheap sanity check of its vector table
  * (initial SP must point into SRAM, Reset_Handler must point into the CPU1
  * flash window) so that an erased or single-core device does not launch the
  * M33 into garbage (which would end in lockup).
  *
- * Applications that need full control over CPU1 start-up can define
- * RA8P1_DISABLE_SECONDARY_CORE_BOOT and call R_BSP_SecondaryCoreStart()
- * (bsp_common.h) themselves at a time of their choosing. */
+ * Applications that keep the configuration disabled can call
+ * R_BSP_SecondaryCoreStart() (bsp_common.h) themselves at a time of their
+ * choosing. */
 static void ra8p1_boot_secondary_core_if_present()
 {
     const volatile uint32_t *cpu1_vectors = (const volatile uint32_t *) BSP_PARTITION_FLASH_CPU1_S_START;
@@ -43,7 +55,7 @@ static void ra8p1_boot_secondary_core_if_present()
     /* No valid CPU1 image: stay single-core. */
 }
 
-#endif /* BSP_MCU_GROUP_RA8P1 && CPU0 && !RA8P1_DISABLE_SECONDARY_CORE_BOOT */
+#endif /* RA8P1_START_SECONDARY_CORE */
 
 // This function is called after RAM initialization and before main.
 extern "C" void mbed_sdk_init()
@@ -51,7 +63,7 @@ extern "C" void mbed_sdk_init()
     /* Enable Pin access globally */
     R_BSP_PinAccessEnable();
 
-#if defined(BSP_MCU_GROUP_RA8P1) && (BSP_CFG_CPU_CORE == 0) && !defined(RA8P1_DISABLE_SECONDARY_CORE_BOOT)
+#if RA8P1_START_SECONDARY_CORE
     /* Release the Cortex-M33 (CPU1) from reset if a CPU1 image is flashed
      * (RA8P1 only, primary core only). */
     ra8p1_boot_secondary_core_if_present();

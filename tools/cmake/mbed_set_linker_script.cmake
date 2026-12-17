@@ -49,6 +49,11 @@ function(mbed_setup_linker_script mbed_os_target target_defines_header)
 
     set(LINKER_SCRIPT_PATH ${CMAKE_BINARY_DIR}/${MBED_TARGET_CMAKE_NAME}.link_script.ld)
 
+    set(linker_script_preprocess_flags)
+    if(MBED_ATFE)
+        set(linker_script_preprocess_flags "-DCOPY=NOLOAD")
+    endif()
+
     # To avoid path limits on Windows, we create a "response file" and set the path to it as a
     # global property. We need this solely to pass the compile definitions and include paths
     # to GCC's preprocessor, so it can expand any macro definitions in the linker script.
@@ -62,7 +67,7 @@ function(mbed_setup_linker_script mbed_os_target target_defines_header)
         COMMAND
             ${CMAKE_COMMAND} -E echo "Preprocess linker script: ${RAW_LINKER_SCRIPT_NAME} -> ${LINKER_SCRIPT_NAME}"
         COMMAND
-            ${CMAKE_C_COMPILER} @${linker_defs_response_file}
+            ${CMAKE_C_COMPILER} @${linker_defs_response_file} ${linker_script_preprocess_flags}
             -E -x assembler-with-cpp
             -include ${target_defines_header}
             -P ${RAW_LINKER_SCRIPT_PATHS}
@@ -121,6 +126,11 @@ function(mbed_set_custom_linker_script target new_linker_script_path)
     get_filename_component(RAW_LINKER_SCRIPT_NAME ${RAW_LINKER_SCRIPT_PATHS} NAME)
     get_filename_component(LINKER_SCRIPT_NAME ${CUSTOM_LINKER_SCRIPT_PATH} NAME)
 
+    set(linker_script_preprocess_flags)
+    if(MBED_ATFE)
+        set(linker_script_preprocess_flags "-DCOPY=NOLOAD")
+    endif()
+
     add_custom_command(
         TARGET
             ${target}
@@ -128,7 +138,7 @@ function(mbed_set_custom_linker_script target new_linker_script_path)
         COMMAND 
             ${CMAKE_COMMAND} -E echo "Preprocess custom linker script ${RAW_LINKER_SCRIPT_NAME} to ${LINKER_SCRIPT_NAME}"
         COMMAND
-            ${CMAKE_C_COMPILER} @${linker_defs_response_file}
+            ${CMAKE_C_COMPILER} @${linker_defs_response_file} ${linker_script_preprocess_flags}
             -E -x assembler-with-cpp
             -include ${CMAKE_BINARY_DIR}/mbed-os/generated-headers/mbed-target-config.h
             -P ${RAW_LINKER_SCRIPT_PATHS}

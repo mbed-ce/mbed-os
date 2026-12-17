@@ -5,6 +5,7 @@
         extern void ssi_int_isr(void);
         /* r_ipc.c (FSP IPC driver, used by rpmsg-lite for the CPU0<->CPU1 doorbell) */
         extern void ipc_isr(void);
+        extern void glcdc_line_detect_isr(void);
         /* The ICU supports 32 external IRQ channels but only 12 vector table
          * entries are reserved for them. The entries below form the external
          * IRQ slot pool: each slot is linked to an ICU IRQ channel at runtime
@@ -99,6 +100,7 @@
             [82] = sci_b_uart_txi_isr, /* SCI8 TXI (Transmit data empty) */
             [83] = sci_b_uart_tei_isr, /* SCI8 TEI (Transmit end) */
             [84] = sci_b_uart_eri_isr, /* SCI8 ERI (Receive error) */
+            [85] = glcdc_line_detect_isr, /* GLCDC LINE DETECT (Specified line) */
             [86] = iic_master_rxi_isr, /* IIC2 RXI (Receive data full) */
             [87] = iic_master_txi_isr, /* IIC2 TXI (Transmit data empty) */
             [88] = iic_master_tei_isr, /* IIC2 TEI (Transmit end) */
@@ -187,6 +189,7 @@
             [82] = BSP_PRV_VECT_ENUM(EVENT_SCI8_TXI,FIXED), /* SCI8 TXI (Transmit data empty) */
             [83] = BSP_PRV_VECT_ENUM(EVENT_SCI8_TEI,FIXED), /* SCI8 TEI (Transmit end) */
             [84] = BSP_PRV_VECT_ENUM(EVENT_SCI8_ERI,FIXED), /* SCI8 ERI (Receive error) */
+            [85] = BSP_PRV_VECT_ENUM(EVENT_GLCDC_LINE_DETECT,FIXED), /* GLCDC LINE DETECT (Specified line) */
             [86] = BSP_PRV_VECT_ENUM(EVENT_IIC2_RXI,GROUP3), /* IIC2 RXI (Receive data full) */
             [87] = BSP_PRV_VECT_ENUM(EVENT_IIC2_TXI,GROUP4), /* IIC2 TXI (Transmit data empty) */
             [88] = BSP_PRV_VECT_ENUM(EVENT_IIC2_TEI,GROUP5), /* IIC2 TEI (Transmit end) */

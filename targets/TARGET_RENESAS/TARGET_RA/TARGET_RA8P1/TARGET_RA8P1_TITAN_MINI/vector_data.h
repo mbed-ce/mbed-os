@@ -35,6 +35,7 @@ void sdhimmc_accs_isr(void);
 void sdhimmc_card_isr(void);
 void layer3_switch_gwdi_isr(void);
 void layer3_switch_eaei_isr(void);
+void glcdc_line_detect_isr(void);
 
         /* Vector table allocations */
         #define VECTOR_NUMBER_RTC_CARRY ((IRQn_Type) 0) /* RTC CARRY (Carry interrupt) */
@@ -185,6 +186,8 @@ void layer3_switch_eaei_isr(void);
         #define SCI8_TEI_IRQn          ((IRQn_Type) 83) /* SCI8 TEI (Transmit end) */
         #define VECTOR_NUMBER_SCI8_ERI ((IRQn_Type) 84) /* SCI8 ERI (Receive error) */
         #define SCI8_ERI_IRQn          ((IRQn_Type) 84) /* SCI8 ERI (Receive error) */
+        #define VECTOR_NUMBER_GLCDC_LINE_DETECT ((IRQn_Type) 85) /* GLCDC LINE DETECT (Specified line) */
+        #define GLCDC_LINE_DETECT_IRQn          ((IRQn_Type) 85) /* GLCDC LINE DETECT (Specified line) */
         #define VECTOR_NUMBER_IIC2_RXI ((IRQn_Type) 86) /* IIC2 RXI (Receive data full) */
         #define IIC2_RXI_IRQn          ((IRQn_Type) 86) /* IIC2 RXI (Receive data full) */
         #define VECTOR_NUMBER_IIC2_TXI ((IRQn_Type) 87) /* IIC2 TXI (Transmit data empty) */
