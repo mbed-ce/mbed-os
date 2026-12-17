@@ -21,6 +21,7 @@
 #include "PortNames.h"
 #include "PeripheralNames.h"
 #include "PinNames.h"
+#include <stdbool.h>
 #if DEVICE_SPI_ASYNCH
 #include "fsl_dspi_edma.h"
 #endif
@@ -68,7 +69,7 @@ struct analogin_s {
 
 struct i2c_s {
     uint32_t instance;
-    uint8_t next_repeated_start;
+    bool slave_in_transaction;
 };
 
 struct spi_s {
