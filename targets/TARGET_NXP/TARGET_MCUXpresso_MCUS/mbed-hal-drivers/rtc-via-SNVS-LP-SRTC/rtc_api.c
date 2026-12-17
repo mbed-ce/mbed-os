@@ -20,8 +20,6 @@
 
 #include "fsl_snvs_lp.h"
 
-static bool rtc_time_set = false;
-
 void rtc_init(void)
 {
 
@@ -60,7 +58,7 @@ int rtc_isenabled(void)
 
     const bool rtc_init_done = ((SNVS->LPCR & SNVS_LPCR_SRTC_ENV_MASK) >> SNVS_LPCR_SRTC_ENV_SHIFT);
 
-    return (rtc_init_done & rtc_time_set);
+    return rtc_init_done;
 }
 
 time_t rtc_read(void)
@@ -89,8 +87,6 @@ void rtc_write(time_t t)
     SNVS->LPSRTCLR = (uint32_t)(t << 15U);
 
     SNVS_LP_SRTC_StartTimer(SNVS);
-
-    rtc_time_set = true;
 }
 
 #endif

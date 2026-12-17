@@ -24,6 +24,14 @@
 
 #define US_TICKER_MASK          0xFFFFFFFF
 
+#if defined (__ARM_FEATURE_CMSE) && (__ARM_FEATURE_CMSE == 3U)
+#define CTIMER       CTIMER0
+#define CTIMER_IRQn  CTIMER0_IRQn
+#else
+#define CTIMER       CTIMER1
+#define CTIMER_IRQn  CTIMER1_IRQn
+#endif
+
 /* Macro-optimised form of us_ticker_read */
 #define us_ticker_read() (CTIMER->TC)
 

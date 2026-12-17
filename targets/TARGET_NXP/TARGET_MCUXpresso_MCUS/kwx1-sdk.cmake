@@ -83,6 +83,7 @@ target_include_directories(mbed-mcu-kwx1
         mbed-hal-drivers/fsl-os-abstraction
         mbed-hal-drivers/serial-via-LPUART
         mbed-hal-drivers/us-ticker-via-TPM-PIT
+        mbed-hal-drivers/lpticker-via-LPTMR
 )
 target_sources(mbed-mcu-kwx1
     INTERFACE
