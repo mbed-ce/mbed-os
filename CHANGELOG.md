@@ -44,6 +44,9 @@ A message that notes the main changes in the update.
 - Fixed pinmap error that occured when you powered down and then re-powered-up the CYW43xxx Wi-Fi driver (WhdSTAInterface)
 - Fixed spurious "Error setting semaphore" message when powering down CYW43xxx Wi-Fi driver
 - All Kinetis board definitions now use the modern `ARDUINO_UNO` form factor instead of the deprecated `ARDUINO` form factor
+- All Kinetis MCUs:
+  - Fixed incorrect flag checking leading to race condition that caused I2C single-byte API to sometimes transfer incorrect data or hang the bus
+  - Fixed I2C slave being completely nonfunctional
 - KL43: Fix speed of us ticker (3MHz) not matching value of `US_TICKER_PERIOD_DEN` constant. This caused inconsistencies such as `wait_us()` not waiting the correct amount of time.
 - LPC546xx:
   - Sending 16-bit words with the transactional SPI API now works correctly
@@ -52,9 +55,6 @@ A message that notes the main changes in the update.
   - Fixed I2C not detecting address NACKs and always reporting transactions as successful
   - Fixed I2C slave implementation being completely nonfunctional since day 1 of this device existing in Mbed
   - Fixed SPI slave not working properly if MISO is unmapped and you don't manually send dummy bytes
-- Kinetis K series:
-  - Fixed incorrect flag checking leading to I2C single-byte API transferring incorrect data
-  - Fixed I2C slave being completely nonfunctional
 - I2C driver: 
   - Fixed asynchronous I2C error handling so events always reach the driver for cleanup; application callbacks still follow the requested event mask.
   - Improved deep sleep lock and unlock handling.

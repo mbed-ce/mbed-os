@@ -52,7 +52,7 @@ static void _i2c_init_direct(i2c_t *obj, const i2c_pinmap_t *pinmap)
     I2C_MasterInit(i2c_addrs[obj->i2c.instance], &master_config, CLOCK_GetFreq(i2c_clocks[obj->i2c.instance]));
     I2C_EnableInterrupts(i2c_addrs[obj->i2c.instance], kI2C_GlobalInterruptEnable);
 
-#ifdef FSL_FEATURE_PORT_HAS_OPEN_DRAIN
+#if FSL_FEATURE_PORT_HAS_OPEN_DRAIN
 #define I2C_PIN_MODE OpenDrainPullUp
 #else
 #define I2C_PIN_MODE PullUp
