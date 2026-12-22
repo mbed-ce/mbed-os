@@ -35,7 +35,7 @@ extern "C" {
 **************************************************************************************************/
 
 void hciCoreResetSequence(uint8_t *pMsg);
-void hciCoreNumCmplPkts(uint8_t *pMsg);
+void hciCoreNumCmplPkts(uint8_t *pMsg, uint8_t len);
 void hciCoreRecv(uint8_t msgType, uint8_t *pCoreRecvMsg);
 uint8_t hciCoreVsCmdCmplRcvd(uint16_t opcode, uint8_t *pMsg, uint8_t len);
 
