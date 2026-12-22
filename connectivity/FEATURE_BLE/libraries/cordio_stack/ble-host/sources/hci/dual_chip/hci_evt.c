@@ -22,6 +22,8 @@
  *
  *  This module implements parsing and translation of HCI event data structures. This module
  *  contains separate implementations for dual chip and single chip.
+ *
+ *  SPDX-License-Identifier: Apache-2.0
  */
 /*************************************************************************************************/
 

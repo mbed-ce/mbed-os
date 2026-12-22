@@ -23,6 +23,8 @@
  *  This module implements core platform-dependent HCI features for transmit data path, receive
  *  data path, the “optimization” API, and the main event handler. This module contains separate
  *  implementations for dual chip and single chip.
+ *
+ *  SPDX-License-Identifier: Apache-2.0
  */
 /*************************************************************************************************/
 
