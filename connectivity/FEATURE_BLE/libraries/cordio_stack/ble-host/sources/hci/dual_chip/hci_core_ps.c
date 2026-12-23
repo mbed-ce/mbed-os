@@ -23,6 +23,8 @@
  *  This module implements core platform-dependent HCI features for transmit data path, receive
  *  data path, the “optimization” API, and the main event handler. This module contains separate
  *  implementations for dual chip and single chip.
+ *
+ *  SPDX-License-Identifier: Apache-2.0
  */
 /*************************************************************************************************/
 
@@ -56,27 +58,41 @@ void hciCoreInit(void)
  *  \brief  Handle an HCI Number of Completed Packets event.
  *
  *  \param  pMsg    Message containing the HCI Number of Completed Packets event.
+ *  \param  len     Length of the message. This is the length parsed from the header and gives
+ *       the number of bytes remaining in the payload starting at \c pMsg
  *
  *  \return None.
  */
 /*************************************************************************************************/
-void hciCoreNumCmplPkts(uint8_t *pMsg)
+void hciCoreNumCmplPkts(uint8_t *pMsg, uint8_t len)
 {
   uint8_t         numHandles;
   uint16_t        bufs;
   uint16_t        handle;
   uint8_t         availBufs = 0;
   hciCoreConn_t   *pConn;
+  uint8_t lenRemaining = len;
+
+  if (len < 1) {
+    // Invalid packet structure
+    return;
+  }
 
   /* parse number of handles */
   BSTREAM_TO_UINT8(numHandles, pMsg);
+  --lenRemaining;
 
   /* for each handle in event */
   while (numHandles-- > 0)
   {
     /* parse handle and number of buffers */
+    if (lenRemaining < 4) {
+      // Out of data in payload
+      break;
+    }
     BSTREAM_TO_UINT16(handle, pMsg);
     BSTREAM_TO_UINT16(bufs, pMsg);
+    lenRemaining -= 4;
 
     if ((pConn = hciCoreConnByHandle(handle)) != NULL)
     {

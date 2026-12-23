@@ -22,6 +22,8 @@
  *
  *  This module implements parsing and translation of HCI event data structures. This module
  *  contains separate implementations for dual chip and single chip.
+ *
+ *  SPDX-License-Identifier: Apache-2.0
  */
 /*************************************************************************************************/
 
@@ -2794,7 +2796,7 @@ void hciEvtProcessMsg(uint8_t *pEvt)
 
     case HCI_NUM_CMPL_PKTS_EVT:
       /* handled internally by hci */
-      hciCoreNumCmplPkts(pEvt);
+      hciCoreNumCmplPkts(pEvt, len);
       hciEvtStats.numCmplPktsEvt++;
       break;
 

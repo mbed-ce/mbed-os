@@ -19,6 +19,8 @@
  *  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
+ *
+ *  SPDX-License-Identifier: Apache-2.0
  */
 /*************************************************************************************************/
 #ifndef HCI_CORE_PS_H
@@ -35,7 +37,7 @@ extern "C" {
 **************************************************************************************************/
 
 void hciCoreResetSequence(uint8_t *pMsg);
-void hciCoreNumCmplPkts(uint8_t *pMsg);
+void hciCoreNumCmplPkts(uint8_t *pMsg, uint8_t len);
 void hciCoreRecv(uint8_t msgType, uint8_t *pCoreRecvMsg);
 uint8_t hciCoreVsCmdCmplRcvd(uint16_t opcode, uint8_t *pMsg, uint8_t len);
 

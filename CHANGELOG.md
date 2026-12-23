@@ -74,6 +74,9 @@ A message that notes the main changes in the update.
 - Fix issue allowing a malicious DNS server to perform an out-of-bounds write via a crafted DNS response
   - The write address is semi-controllable, allowing 10 bytes of arbitrary data to be written at a positive offset of up to ~16 bits from a heap-allocated buffer
   - This issue was reported by @Pratikshresth as [GHSA-m9wp-f9r5-9cm9](https://github.com/mbed-ce/mbed-os/security/advisories/GHSA-m9wp-f9r5-9cm9)
+- Fix issue allowing a malicious Bluetooth device to cause out-of-bounds read of memory in Mbed.
+  - It is not believed that this could cause a crash or memory corruption, but fixing it anyway as a precaution.
+  - This issue was reported by @Alireza-87 as [GHSA-2qj9-m59q-m5m5](https://github.com/mbed-ce/mbed-os/security/advisories/GHSA-2qj9-m59q-m5m5)
 
 _______________________________________________________________________________
  
