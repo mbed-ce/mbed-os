@@ -124,6 +124,7 @@ target_include_directories(mbed-mcu-kinetis-k-series
     INTERFACE
         mbed-hal-drivers/kinetis-common-headers
         mbed-hal-drivers/us-ticker-via-PIT
+        mbed-hal-drivers/lpticker-via-LPTMR
 )
 target_sources(mbed-mcu-kinetis-k-series
     INTERFACE

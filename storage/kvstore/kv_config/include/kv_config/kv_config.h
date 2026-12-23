@@ -48,7 +48,10 @@ const char *get_filesystemstore_folder_path();
  * @brief Get the default TDBStore flash start address and size.
  *
  * @param[out] start_address    Default TDBStore start address in flash.
- * @param[out] size             Default TDBStore size.
+ * @param[inout] size             Default TDBStore size.
+ *
+ * If \c size is nonzero, the start address will be computed using this size, and the size will be checked
+ *    for validity.
  *
  * @returns MBED_SUCCESS                        Success.
  *          MBED_ERROR_INITIALIZATION_FAILED    Failed to initialize flash driver.

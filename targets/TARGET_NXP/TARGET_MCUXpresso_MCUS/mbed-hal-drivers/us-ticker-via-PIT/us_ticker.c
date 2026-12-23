@@ -106,12 +106,12 @@ void us_ticker_clear_interrupt(void)
     PIT_ClearStatusFlags(US_TICKER_PIT_INSTANCE, kPIT_Chnl_3, PIT_TFLG_TIF_MASK);
 }
 
-/** Set interrupt for specified timestamp
- *
- * @param timestamp The time in ticks when interrupt should be generated
- */
+
 void us_ticker_set_interrupt(timestamp_t timestamp)
 {
+    // Clear interrupt if pending
+    us_ticker_clear_interrupt();
+
     /* We get here absolute interrupt time which takes into account counter overflow.
      * Since we use additional count-down timer to generate interrupt we need to calculate
      * load value based on time-stamp.

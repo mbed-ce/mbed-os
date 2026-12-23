@@ -117,7 +117,7 @@ void rtc_init_test()
     RealTimeClock::free();
 }
 
-#if DEVICE_LPTICKER
+#if DEVICE_LPTICKER && MBED_CONF_PLATFORM_ENABLE_DEEP_SLEEP
 /** Test that the RTC keeps counting in the various sleep modes. */
 
 void rtc_sleep_test()
@@ -253,7 +253,7 @@ void rtc_enabled_test()
 
 Case cases[] = {
     Case("RTC - init", rtc_init_test),
-#if DEVICE_LPTICKER
+#if DEVICE_LPTICKER && MBED_CONF_PLATFORM_ENABLE_DEEP_SLEEP
     Case("RTC - sleep", rtc_sleep_test),
 #endif
     Case("RTC - persist", rtc_persist_test),

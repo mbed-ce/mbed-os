@@ -33,7 +33,13 @@
         // adapter connected.
         "target.console-usb": false,
         "target.console-uart": true,
-        "target.console-rtt": false
+        "target.console-rtt": false,
+
+        // Allocate more space to the default internal TDBStore. The unit test seems to require
+        // around 16kB to pass on most devices.
+        // This might require some per-target configuration as this is required to be a multiple of 2x the
+        // flash erase sector size.
+        "storage-tdb-internal.internal-size": 16384
     },
     "target_overrides": {
         "FRDM_KW41Z": {
