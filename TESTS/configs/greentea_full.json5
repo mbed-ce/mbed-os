@@ -52,6 +52,9 @@
         },
         "MCU_PSOC6": {
             "nanostack.configuration": "ethernet_host"
+        },
+        "ARDUINO_GIGA": {
+            "nanostack.configuration": "ethernet_host"
         }
     }
 }

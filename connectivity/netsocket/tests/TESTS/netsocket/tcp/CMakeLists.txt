@@ -31,6 +31,17 @@ if(APPLICATION_PROFILE_CONFIG_BAREMETAL)
     set(TEST_SKIPPED "This test requires an RTOS!")
 endif()
 
+set(TEST_SKIPPED_LWIP ${TEST_SKIPPED})
+set(TEST_SKIPPED_NANOSTACK ${TEST_SKIPPED})
+
+if("MBED_CONF_TARGET_NETWORK_DEFAULT_INTERFACE_TYPE=MESH" IN_LIST MBED_CONFIG_DEFINITIONS)
+    set(TEST_SKIPPED_LWIP "LwIP does not support mesh networking.")
+endif()
+
+if(NOT NETWORK_SUPPORTS_IPV6)
+    set(TEST_SKIPPED_NANOSTACK "This test requires an IPv6 internet connection!")
+endif()
+
 mbed_greentea_add_test(
     TEST_NAME
         mbed-connectivity-netsocket-nanostack-tcp
@@ -39,12 +50,8 @@ mbed_greentea_add_test(
     TEST_REQUIRED_LIBS
         ${MBED_NETSOCKET_TEST_COMMON_LIBS_NANOSTACK}
     TEST_SKIPPED
-        ${TEST_SKIPPED}
+        ${TEST_SKIPPED_NANOSTACK}
 )
-
-if("MBED_CONF_TARGET_NETWORK_DEFAULT_INTERFACE_TYPE=MESH" IN_LIST MBED_CONFIG_DEFINITIONS)
-    set(TEST_SKIPPED "LwIP does not support mesh networking.")
-endif()
 
 mbed_greentea_add_test(
     TEST_NAME
@@ -54,5 +61,5 @@ mbed_greentea_add_test(
     TEST_REQUIRED_LIBS
         ${MBED_NETSOCKET_TEST_COMMON_LIBS_LWIPSTACK}
     TEST_SKIPPED
-        ${TEST_SKIPPED}
+        ${TEST_SKIPPED_LWIP}
 )
