@@ -19,7 +19,7 @@
 
 #include "MbedCRC.h"
 
-void mbed_mac_address(char *mac) {
+extern "C" void mbed_mac_address(char *mac) {
     // Generate a random MAC address using the chip's 4 word unique ID.
     // This is not suitable for production use, but will ensure there are
     // no MAC conflicts.

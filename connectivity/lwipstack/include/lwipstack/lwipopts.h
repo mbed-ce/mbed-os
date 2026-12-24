@@ -115,7 +115,7 @@
 #endif
 
 // 32-bit alignment
-#define MEM_ALIGNMENT               4
+#define MEM_ALIGNMENT               MBED_CONF_LWIP_MEM_ALIGNMENT
 
 #define LWIP_RAM_HEAP_POINTER       lwip_ram_heap
 

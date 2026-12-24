@@ -19,9 +19,10 @@
 #define EMAC_TESTS_H
 
 void test_emac_initialize();
-void test_emac_power_down_and_power_up();
+void test_emac_cycle_power();
+void test_emac_cycle_link_state();
 void test_emac_broadcast();
-void test_emac_unicast();
+void test_emac_unicast(int ctp_options = 0);
 void test_emac_unicast_frame_len();
 void test_emac_unicast_burst();
 void test_emac_unicast_long();
