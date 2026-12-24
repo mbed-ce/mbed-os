@@ -20,6 +20,14 @@ limitations under the License.
 
 from __future__ import annotations
 
+import copy
+import enum
+import pathlib
+import warnings
+import linkoscope
+import pydantic
+from typing_extensions import Literal
+
 """
  memap term glossary, for code reviewers and for developers working on this script
  --------------------------------------------------------------------------------------------
@@ -51,9 +59,9 @@ from __future__ import annotations
 import dataclasses
 from typing import Optional, TextIO
 from abc import abstractmethod, ABC
-from sys import stdout, exit, argv, path
+from sys import stdout, exit, argv
 import sys
-from os import sep
+from os import sep, path
 from os.path import basename, dirname, join, relpath, abspath, commonprefix, splitext
 import re
 import csv
@@ -64,13 +72,7 @@ from collections import defaultdict
 from prettytable import PrettyTable
 
 # prettytable moved this constant into an enum in the Python 3.9 release.
-if sys.version_info >= (3, 9):
-    from prettytable import HRuleStyle
-
-    HEADER = HRuleStyle.HEADER
-else:
-    from prettytable import HEADER
-
+from prettytable import HRuleStyle
 from jinja2 import FileSystemLoader, StrictUndefined
 from jinja2.environment import Environment
 
@@ -102,357 +104,105 @@ class MemoryBankInfo:
         """
         return addr >= self.start_addr and addr < self.start_addr + self.total_size
 
+class OutputSectionType(enum.Enum):
+    """
+    Type of an output section. Determined based on memory bank info.
+    """
+    RAM_NO_INIT = "RAM_NO_INIT" # Lives in RAM, no initializer
+    RAM_INIT = "RAM_INIT" # Lives in RAM, initializer in flash
+    FLASH = "FLASH" # Flash only
+    UNKNOWN = "UNKNOWN" # Unknown
 
-class _Parser(ABC):
-    """Internal interface for parsing"""
+class MemapResult(pydantic.BaseModel):
+    class Summary(pydantic.BaseModel):
+        static_ram: int
+        """ Static RAM used in bytes. """
 
-    SECTIONS = (".text", ".data", ".bss", ".heap", ".heap_0", ".stack")
-    MISC_FLASH_SECTIONS = (".interrupts", ".flash_config")
-    OTHER_SECTIONS = (
-        ".interrupts_ram",
-        ".init",
-        ".ARM.extab",
-        ".ARM.exidx",
-        ".ARM.attributes",
-        ".eh_frame",
-        ".init_array",
-        ".fini_array",
-        ".jcr",
-        ".stab",
-        ".stabstr",
-        ".ARM.exidx",
-        ".ARM",
-    )
+        static_ram_delta: int | None
+        """ Static RAM delta since last build (negative or positive), if available """
 
-    def __init__(self):
-        self.modules: dict[str, dict[str, int]] = {}
-        """Dict of object name to {section name, size}"""
+        total_flash: int
+        """ Total flash space used, in bytes. """
 
-        self.memory_banks: dict[str, list[MemoryBankInfo]] = {"RAM": [], "ROM": []}
-        """Memory bank info, by type (RAM/ROM)"""
+        total_flash_delta: int | None
+        """ Total flash delta last build (negative or positive), if available """
 
-    def _add_symbol_to_memory_banks(self, symbol_name: str, symbol_start_addr: int, size: int) -> None:
-        """
-        Update the memory banks structure to add the space used by a symbol.
-        """
+    class BreakdownElement(pydantic.BaseModel):
+        source: str
+        """ String identifying the source of this usage. This is a path within the build environment,
+            reduced to the configured depth value. """
 
-        if len(self.memory_banks["RAM"]) == 0 and len(self.memory_banks["ROM"]) == 0:
-            # No memory banks loaded, skip
-            return
+        usage: dict[str, int]
+        """ Usage by output section name """
 
-        end_addr = symbol_start_addr + size
-        for banks in self.memory_banks.values():
-            for bank_info in banks:
-                if bank_info.contains_addr(symbol_start_addr):
-                    if bank_info.contains_addr(
-                        end_addr - 1
-                    ):  # end_addr is the first address past the end of the symbol so we subtract 1 here
-                        # Symbol fully inside this memory bank
-                        bank_info.used_size += size
+        delta_usage: dict[str, int] | None = None
+        """ Change in usage, if old map file provided. """
 
-                        # Uncomment to show debug info about each symbol
-                        # print(f"Symbol {symbol_name} uses {size} bytes in {bank_info.name}")
+    class BankUsage(pydantic.BaseModel):
+        bank_type: Literal["ROM", "RAM"]
+        """ Type of the memory bank. """
 
-                        return
-                    print(f"Warning: Symbol {symbol_name} is only partially contained by memory bank {bank_info.name}")
-                    first_addr_after_bank = bank_info.start_addr + bank_info.total_size
-                    bank_info.used_size += first_addr_after_bank - symbol_start_addr
+        bank_name: str
+        """ Name of the memory bank. """
 
-        print(
-            f"Warning: Symbol {symbol_name} (at address 0x{symbol_start_addr:x}, size {size}) is not inside a "
-            f"defined memory bank for this target."
-        )
+        bank_size: int
+        """ Total size of the memory bank. """
 
-    def add_symbol(
-        self, symbol_name: str, object_name: str, start_addr: int, size: int, section: str, vma_lma_offset: int
-    ) -> None:
-        """Adds information about a symbol (e.g. a function or global variable) to the data structures.
+        bytes_used: int
+        """ Bytes used within this bank. """
 
-        Positional arguments:
-        symbol_name - Descriptive name of the symbol, e.g. ".text.some_function" or "*fill*"
-        object_name - name of the object file containing the symbol
-        start addr - start address of symbol
-        size - the size of the symbol being added
-        section - Name of the output section, e.g. ".text".  Can also be "unknown".
-        vma_lma_offset - Offset from where the output section exists in memory to where it's loaded from.  If nonzero,
-           the initializer for this section will be considered too
-        """
-        if not object_name or not size:
-            return
+        delta_bytes_used: int | None
+        """ Change in bytes used, if old map file provided. """
 
-        # Don't count the heap output section for memory bank size tracking, because the linker scripts (almost always?)
-        # configure that section to expand to fill the remaining amount of space
-        if section not in {".heap", ".heap_0"}:
-            self._add_symbol_to_memory_banks(symbol_name, start_addr, size)
-            if vma_lma_offset != 0:
-                self._add_symbol_to_memory_banks(f"<initializer for {symbol_name}>", start_addr + vma_lma_offset, size)
+        percent_used: float
+        """ Percent space used in the bank, from 0 to 1 """
 
-        if object_name in self.modules:
-            self.modules[object_name].setdefault(section, 0)
-            self.modules[object_name][section] += size
-            return
+        delta_percent_used: float
+        """ Delta percent space used in the bank, from 0 to 1, if old map file provided """
 
-        obj_split = sep + basename(object_name)
-        for module_path, contents in self.modules.items():
-            if module_path.endswith(obj_split) or module_path == object_name:
-                contents.setdefault(section, 0)
-                contents[section] += size
-                return
-
-        new_symbol = defaultdict(int)
-        new_symbol[section] = size
-        self.modules[object_name] = new_symbol
-
-    def load_memory_banks_info(self, memory_banks_json_file: TextIO) -> None:
-        """
-        Load the memory bank information from a memory_banks.json file
-        """
-        memory_banks_json = json.load(memory_banks_json_file)
-        for bank_type, banks in memory_banks_json["configured_memory_banks"].items():
-            for bank_name, bank_data in banks.items():
-                self.memory_banks[bank_type].append(
-                    MemoryBankInfo(name=bank_name, start_addr=bank_data["start"], total_size=bank_data["size"])
-                )
-
-    @abstractmethod
-    def parse_mapfile(self, file_desc: TextIO) -> dict[str, dict[str, int]]:
-        """Parse a given file object pointing to a map file
-
-        Positional arguments:
-        mapfile - an open file object that reads a map file
-
-        return value - a dict mapping from object names to section dicts,
-                       where a section dict maps from sections to sizes
-        """
-        raise NotImplemented
-
-
-class _GccParser(_Parser):
-    RE_OBJECT_FILE = re.compile(r"^(.+\/.+\.o(bj)?)$")
-    RE_LIBRARY_OBJECT = re.compile(r"^.*" + r"".format(sep) + r"lib((.+\.a)\((.+\.o(bj)?)\))$")
-    RE_STD_SECTION = re.compile(r"^\s+.*0x(\w{8,16})\s+0x(\w+)\s(.+)$")
-    RE_FILL_SECTION = re.compile(r"^\s*\*fill\*\s+0x(\w{8,16})\s+0x(\w+).*$")
-    RE_TRANS_FILE = re.compile(r"^(.+\/|.+\.ltrans.o(bj)?)$")
-    OBJECT_EXTENSIONS = (".o", ".obj")
-
-    # Parses a line beginning a new output section in the map file that has a load address
-    # Groups:
-    # 1 = section name, including dot
-    # 2 = in-memory address, hex, no 0x
-    # 3 = section size
-    # 4 = load address, i.e. where is the data for this section stored in flash
-    RE_OUTPUT_SECTION_WITH_LOAD_ADDRESS = re.compile(
-        r"^(.\w+) +0x([0-9a-f]+) +0x([0-9a-f]+) +load address +0x([0-9a-f]+)"
-    )
-
-    # Parses a line beginning a new output section in the map file does not have a load address
-    # Groups:
-    # 1 = section name, including dot
-    # 2 = in-memory address, hex, no 0x
-    # 3 = section size
-    # 4 = load address, i.e. where is the data for this section stored in flash
-    RE_OUTPUT_SECTION_NO_LOAD_ADDRESS = re.compile(r"^(.\w+) +0x([0-9a-f]+) +0x([0-9a-f]+)")
-
-    # Gets the input section name from the line, if it exists.
-    # Input section names are always indented 1 space.
-    # Note: This allows up to 3 dots... hopefully that's enough...
-    # It can also capture "*fill*" instead of something that looks like a section name.
-    RE_INPUT_SECTION_NAME = re.compile(r"^ ((?:\.\w+\.?\w*\.?\w*)|(?:\*fill\*))")
-
-    ALL_SECTIONS = _Parser.SECTIONS + _Parser.OTHER_SECTIONS + _Parser.MISC_FLASH_SECTIONS + ("unknown",)
-
-    def check_new_output_section(self, line: str) -> tuple[str, int] | None:
-        """Check whether a new output section in a map file has been detected
-
-        Positional arguments:
-        line - the line to check for a new section
-
-        return value - Tuple of (name, vma to lma offset), if a new section was found, None
-                       otherwise
-        The vma to lma offset is the offset to be added to a memory address to get the
-        address where it's loaded from.  If this is zero, the section is not loaded from flash to RAM at startup.
-        """
-
-        match = re.match(self.RE_OUTPUT_SECTION_WITH_LOAD_ADDRESS, line)
-        if match:
-            section_name = match.group(1)
-            memory_address = int(match.group(2), 16)
-            load_address = int(match.group(4), 16)
-            load_addr_offset = load_address - memory_address
-        else:
-            match = re.match(self.RE_OUTPUT_SECTION_NO_LOAD_ADDRESS, line)
-            if not match:
-                return None
-            section_name = match.group(1)
-            load_addr_offset = 0
-
-        # Ensure that this is a known section name, remove if not
-        if section_name not in self.ALL_SECTIONS:
-            section_name = "unknown"
-
-        # Strangely, GCC still generates load address info for sections that are not loaded, such as .bss.
-        # For now, suppress this for all sections other than .data.
-        if section_name != ".data":
-            load_addr_offset = 0
-
-        return section_name, load_addr_offset
-
-    def check_input_section(self, line) -> str | None:
-        """Check whether a new input section in a map file has been detected.
-
-        Positional arguments:
-        line - the line to check for a new section
-
-        return value - Input section name if found, None otherwise
-        """
-        match = re.match(self.RE_INPUT_SECTION_NAME, line)
-        if not match:
-            return None
-
-        return match.group(1)
-
-    def parse_object_name(self, line: str) -> str:
-        """Parse a path to object file
-
-        Positional arguments:
-        line - the path to parse the object and module name from
-
-        return value - an object file name
-        """
-        if re.match(self.RE_TRANS_FILE, line):
-            return "[misc]"
-
-        test_re_mbed_os_name = re.match(self.RE_OBJECT_FILE, line)
-
-        if test_re_mbed_os_name:
-            object_name = test_re_mbed_os_name.group(1)
-
-            # corner case: certain objects are provided by the GCC toolchain
-            if "arm-none-eabi" in line:
-                return join("[lib]", "misc", basename(object_name))
-            return object_name
-
-        else:
-            test_re_obj_name = re.match(self.RE_LIBRARY_OBJECT, line)
-
-            if test_re_obj_name:
-                return join("[lib]", test_re_obj_name.group(2), test_re_obj_name.group(3))
-            else:
-                if not line.startswith("LONG") and not line.startswith("linker stubs"):
-                    print("Unknown object name found in GCC map file: %s" % line)
-                return "[misc]"
-
-    def parse_section(self, line: str) -> tuple[str, int, int]:
-        """Parse data from a section of gcc map file describing one symbol in the code.
-
-        examples:
-                        0x00004308       0x7c ./BUILD/K64F/GCC_ARM/spi_api.o
-         .text          0x00000608      0x198 ./BUILD/K64F/HAL_CM4.o
-
-        Positional arguments:
-        line - the line to parse a section from
-
-        Returns tuple of (name, start addr, size)
-        """
-        is_fill = re.match(self.RE_FILL_SECTION, line)
-        if is_fill:
-            o_name = "[fill]"
-            o_start_addr = int(is_fill.group(1), 16)
-            o_size = int(is_fill.group(2), 16)
-            return o_name, o_start_addr, o_size
-
-        is_section = re.match(self.RE_STD_SECTION, line)
-        if is_section:
-            o_start_addr = int(is_section.group(1), 16)
-            o_size = int(is_section.group(2), 16)
-            if o_size:
-                o_name = self.parse_object_name(is_section.group(3))
-                return o_name, o_start_addr, o_size
-
-        return "", 0, 0
-
-    def parse_mapfile(self, file_desc: TextIO) -> dict[str, dict[str, int]]:
-        """Main logic to decode gcc map files
-
-        Positional arguments:
-        file_desc - a stream object to parse as a gcc map file
-        """
-
-        # GCC can put the section/symbol info on its own line or on the same line as the size and address.
-        # So since this is a line oriented parser, we have to remember the most recently seen input & output
-        # section name for later.
-        current_output_section = "unknown"
-        current_output_section_addr_offset = 0
-        current_input_section = "unknown"
-
-        with file_desc as infile:
-            for line in infile:
-                if line.startswith("Linker script and memory map"):
-                    break
-
-            for line in infile:
-                if line.startswith("OUTPUT("):
-                    # Done with memory map part of the map file
-                    break
-
-                next_section = self.check_new_output_section(line)
-                if next_section is not None:
-                    current_output_section, current_output_section_addr_offset = next_section
-
-                next_input_section = self.check_input_section(line)
-                if next_input_section is not None:
-                    current_input_section = next_input_section
-
-                symbol_name, symbol_start_addr, symbol_size = self.parse_section(line)
-
-                # With GCC at least, the closest we can get to a descriptive symbol name is the input section
-                # name.  Thanks to the -ffunction-sections and -fdata-sections options, the section names should
-                # be unique for each symbol.
-                self.add_symbol(
-                    current_input_section,
-                    symbol_name,
-                    symbol_start_addr,
-                    symbol_size,
-                    current_output_section,
-                    current_output_section_addr_offset,
-                )
-
-        common_prefix = dirname(
-            commonprefix(
-                [o for o in self.modules.keys() if (o.endswith(self.OBJECT_EXTENSIONS) and not o.startswith("[lib]"))]
-            )
-        )
-        new_modules = {}
-        for name, stats in self.modules.items():
-            if name.startswith("[lib]"):
-                new_modules[name] = stats
-            elif name.endswith(self.OBJECT_EXTENSIONS):
-                new_modules[relpath(name, common_prefix)] = stats
-            else:
-                new_modules[name] = stats
-        return new_modules
-
+    summary: Summary
+    usage_breakdown: list[BreakdownElement]
+    bank_usage: list[BankUsage]
 
 class MemapParser(object):
     """An object that represents parsed results, parses the memory map files,
     and writes out different file types of memory results
     """
 
-    print_sections = (".text", ".data", ".bss")
-    delta_sections = (".text-delta", ".data-delta", ".bss-delta")
+    map_file: linkoscope.MapFilep
+    """ The parsed map file. """
 
-    # sections to print info (generic for all toolchains)
-    sections = _Parser.SECTIONS
-    misc_flash_sections = _Parser.MISC_FLASH_SECTIONS
-    other_sections = _Parser.OTHER_SECTIONS
+    old_map_file: linkoscope.MapFile | None
+    """ The parsed old map file, if present. """
 
-    def __init__(self):
-        # list of all modules and their sections
-        # full list - doesn't change with depth
-        self.modules = dict()
-        self.old_modules = None
-        # short version with specific depth
-        self.short_modules = dict()
+    memory_bank_usage: dict[Literal["RAM", "ROM"], list[MemoryBankInfo]] = defaultdict(list)
+    """Memory bank usage, by type (RAM/ROM)"""
+
+    old_memory_bank_usage: dict[Literal["RAM", "ROM"], list[MemoryBankInfo]] = defaultdict(list)
+    """Memory bank usage for the old map file, by type (RAM/ROM)"""
+
+    output_section_types: dict[str, OutputSectionType] = defaultdict(OutputSectionType.UNKNOWN)
+    """ Classification of each output section as RAM/ROM/unknown"""
+
+    obj_size_map: dict[pathlib.PurePosixPath, dict[str, int]] = {}
+    """ Map from object path to size of each output section declared in the object """
+
+    short_obj_size_map: dict[pathlib.PurePosixPath, dict[str, int]] = {}
+    """ Same as above but "reduced" in depth by merging files in the same "subdirectories". """
+
+    # Same as above but for the old map file, if present.
+    old_obj_size_map: dict[pathlib.PurePosixPath, dict[str, int]] | None = None
+    old_short_obj_size_map: dict[pathlib.PurePosixPath, dict[str, int]] | None = None
+
+    def __init__(self, mapfile: pathlib.Path, toolchain: str, memory_banks_json_path: pathlib.Path):
+        """
+        Parse and decode map file depending on the toolchain
+
+        Positional arguments:
+        mapfile - the file name of the memory map file
+        toolchain - the toolchain used to create the file
+        memory_banks_json_path - Path to the memory banks JSON file, if it exists
+        """
 
         # Memory report (sections + summary)
         self.mem_report = []
@@ -461,18 +211,190 @@ class MemapParser(object):
         self.mem_summary = dict()
 
         # Totals of ".text", ".data" and ".bss"
-        self.subtotal = dict()
+        self.subtotal: dict[str, int] = dict()
 
         # Flash no associated with a module
         self.misc_flash_mem = 0
 
         # Name of the toolchain, for better headings
-        self.tc_name = None
+        self.tc_name = toolchain.title()
 
-    def reduce_depth(self, depth):
+        # Load memory banks
+        with memory_banks_json_path.open("r", encoding="utf-8") as memory_banks_json_file:
+            memory_banks_json = json.load(memory_banks_json_file)
+            for bank_type, banks in memory_banks_json["configured_memory_banks"].items():
+                for bank_name, bank_data in banks.items():
+                    self.memory_bank_usage[bank_type].append(
+                        MemoryBankInfo(name=bank_name, start_addr=bank_data["start"], total_size=bank_data["size"])
+                    )
+        self.old_memory_bank_usage = copy.deepcopy(self.memory_bank_usage)
+
+        # Load current map file
+        self.map_file = linkoscope.parse_map(mapfile)
+        self.output_section_types = MemapParser._add_map_file_contents_to_memory_banks(self.memory_bank_usage, self.map_file)
+        self.obj_size_map = MemapParser._build_object_size_map(self.map_file)
+
+        # Load old map file, if possible
+        self.old_map_file = None
+        self.old_obj_size_map = None
+        old_mapfile = mapfile.parent / (mapfile.name + ".old")
+        if old_mapfile.exists():
+            try:
+                self.old_map_file = linkoscope.parse_map(old_mapfile)
+                MemapParser._add_map_file_contents_to_memory_banks(self.old_memory_bank_usage, self.old_map_file)
+                self.old_obj_size_map = MemapParser._build_object_size_map(self.old_map_file)
+            except Exception as ex:
+                warnings.warn("Failed to parse old map file: " + str(ex), stacklevel=1)
+
+
+    @staticmethod
+    def _add_input_section_to_memory_banks(memory_banks: dict[Literal["RAM", "ROM"], list[MemoryBankInfo]], name: str, addr: int, size: int) -> Literal["RAM", "ROM"] | None:
         """
-        populates the short_modules attribute with a truncated module list
+        Update the memory banks structure to add the space used by an input section.
 
+        :return: Whether the section appears in a RAM or ROM memory bank, or neither
+        """
+        next_addr_after_end = addr + size
+
+        for section_type, banks in memory_banks.values():
+            for bank_info in banks:
+                if bank_info.contains_addr(addr):
+                    if bank_info.contains_addr(
+                            next_addr_after_end - 1
+                    ):
+                        # Symbol fully inside this memory bank
+                        bank_info.used_size += size
+
+                        # Uncomment to show debug info about each symbol
+                        print(f"Input section {name} uses {size} bytes in {bank_info.name}")
+                    else:
+                        warnings.warn(f"Warning: Linker input section {name} is only partially contained by memory bank {bank_info.name}", stacklevel=1)
+                        first_addr_after_bank = bank_info.start_addr + bank_info.total_size
+                        bank_info.used_size += first_addr_after_bank - addr
+
+                    return section_type
+
+        warnings.warn(
+            f"Warning: Symbol {name} (at address 0x{addr:x}, size {size}) is not inside a "
+            f"defined memory bank for this target."
+        )
+        return None
+
+
+    @staticmethod
+    def _add_map_file_contents_to_memory_banks(memory_banks: dict[Literal["RAM", "ROM"], list[MemoryBankInfo]], map_file: linkoscope.MapFile) -> dict[str, OutputSectionType]:
+        """
+        Update a memory banks dict to add the contents of a map file.
+
+        :returns: Output section types map, indicating which output sections are associated with RAM and which with ROM
+        """
+
+        output_section_types = defaultdict(OutputSectionType.UNKNOWN)
+
+        for input_sec in map_file.input_sections:
+            if input_sec in {".heap", ".heap_0"}:
+                # Ignore Mbed OS heap sections, do not include in the totals as they often cover all remaining
+                # free space in a target (and do not indicate actual used memory.
+                continue
+
+            mem_bank_type = MemapParser._add_input_section_to_memory_banks(memory_banks, input_sec.name, input_sec.vma, input_sec.size)
+
+            output_sec = map_file.output_sections[input_sec.output_section]
+            initializer_mem_bank_type = None
+            if output_sec.vma_to_lma_offset != 0:
+                initializer_mem_bank_type = MemapParser._add_input_section_to_memory_banks(memory_banks, f"<initializer for {input_sec.name}>", input_sec.vma + output_sec.vma_to_lma_offset, input_sec.size)
+
+            # What type does this output section look like?
+            if mem_bank_type is None:
+                output_sec_type = OutputSectionType.UNKNOWN
+            elif mem_bank_type == "ROM":
+                output_sec_type = OutputSectionType.FLASH
+            elif mem_bank_type == "RAM" and initializer_mem_bank_type == "ROM":
+                output_sec_type = OutputSectionType.RAM_INIT
+            else:
+                output_sec_type = OutputSectionType.RAM_NO_INIT
+
+            # Update output_section_types to indicate what type of bank this output section is in
+            if output_sec in output_section_types:
+                if output_section_types[output_sec] != output_sec_type and output_section_types[output_sec] != OutputSectionType.UNKNOWN:
+                    warnings.warn(f"Linker output section {output_sec} used as {output_sec_type}, but it was previously classified as {output_section_types[output_sec]}", stacklevel=1)
+                    output_section_types[output_sec] = OutputSectionType.UNKNOWN
+            else:
+                output_section_types[output_sec] = output_sec_type
+
+        return output_section_types
+
+    @staticmethod
+    def _build_object_size_map(map_file: linkoscope.MapFile) -> dict[pathlib.PurePosixPath, dict[str, int]]:
+        """
+        Build a map of object sizes from map file data.
+
+        This function maps object file paths to a map of {output section: size used} within that object.
+        Object file paths as returned by this function are NOT actual disk paths. Instead they are
+        a logical representation of where the object file is from, either within the source tree
+        or from the toolchain.
+
+        Possible path formats are:
+
+        * ``[fill]``: Fill data
+        * ``[toolchain obj]/crt.o```: Toolchain object file
+        * ``[toolchain lib]/libc.a/printf.o``: Object file from toolchain archive file
+        * ``foo/bar.o``: Object file from project
+        * ``foo/bar.a/baz.o``: Object file from project archive file
+        * ``[lib]/foo.a/bar.o``: Object from archive file at unknown path
+        * ``[obj]/foo.o``: Object at unknown path
+        * ``[misc]``: Unknown, none of the above
+
+        :return: Object file to size map
+        """
+
+        object_sizes: dict[pathlib.PurePosixPath, dict[str, int]] = {}
+
+        for input_sec in map_file.input_sections:
+
+            # Build a single object path string based on the object file and archive path
+            if input_sec.name == "*fill*":
+                object_path = pathlib.PurePosixPath("[fill]")
+            elif input_sec.object_file_path is not None:
+                if input_sec.object_file_path.is_absolute():
+                    # Absolute path -> toolchain object
+                    object_path = pathlib.PurePosixPath("[toolchain obj]") / input_sec.object_file_path.name
+                else:
+                    # Relative path -> from this project
+                    object_path = pathlib.PurePosixPath(input_sec.object_file_path)
+            elif input_sec.archive_file_path is not None:
+                if input_sec.archive_file_path.is_absolute():
+                    # Absolute path -> toolchain archive
+                    object_path = pathlib.PurePosixPath("[toolchain lib]") / input_sec.archive_file_path.name / input_sec.object_file_name
+                else:
+                    # Relative path -> from this project
+                    object_path = pathlib.PurePosixPath(input_sec.archive_file_path) / input_sec.object_file_name
+            elif input_sec.archive_file_name is not None:
+                # Archive, absolute path not known
+                object_path = pathlib.PurePosixPath("[lib]") / input_sec.archive_file_name / input_sec.object_file_name
+            elif input_sec.object_file_name is not None:
+                # Object, absolute path not known
+                object_path = pathlib.PurePosixPath("[obj]") / input_sec.object_file_name
+            else:
+                object_path = pathlib.PurePosixPath("[misc]")
+
+            if object_path in object_sizes:
+                # Object known already
+                object_sizes[object_path][input_sec.output_section] = object_sizes[object_path].get(input_sec.output_section, 0) + input_sec.size
+            else:
+                # New object
+                new_symbol = {input_sec.output_section: input_sec.size}
+                object_sizes[object_path] = new_symbol
+
+        return object_sizes
+
+
+    @staticmethod
+    def reduce_depth(depth: int | None, obj_size_map: dict[pathlib.PurePosixPath, dict[str, int]]) -> dict[pathlib.PurePosixPath, dict[str, int]]:
+        """
+        Reduces the 'depth' of an object size map, making it contain less granular paths for lower depth levels
+
+        Examples:
         (1) depth = 1:
         main.o
         mbed-os
@@ -484,29 +406,20 @@ class MemapParser(object):
 
         """
         if depth == 0 or depth is None:
-            self.short_modules = deepcopy(self.modules)
-        else:
-            self.short_modules = dict()
-            for module_name, v in self.modules.items():
-                split_name = module_name.split(sep)
-                if split_name[0] == "":
-                    split_name = split_name[1:]
-                new_name = join(*split_name[:depth])
-                self.short_modules.setdefault(new_name, defaultdict(int))
-                for section_idx, value in v.items():
-                    self.short_modules[new_name][section_idx] += value
-                    delta_name = section_idx + "-delta"
-                    self.short_modules[new_name][delta_name] += value
-            if self.old_modules:
-                for module_name, v in self.old_modules.items():
-                    split_name = module_name.split(sep)
-                    if split_name[0] == "":
-                        split_name = split_name[1:]
-                    new_name = join(*split_name[:depth])
-                    self.short_modules.setdefault(new_name, defaultdict(int))
-                    for section_idx, value in v.items():
-                        delta_name = section_idx + "-delta"
-                        self.short_modules[new_name][delta_name] -= value
+            return deepcopy(obj_size_map)
+
+        short_obj_size_map: dict[pathlib.PurePosixPath, dict[str, int]] = dict()
+        for obj_path, v in obj_size_map.items():
+            path_parts = obj_path.parts
+            new_path = pathlib.PurePosixPath(*path_parts[:depth])
+            short_obj_size_map.setdefault(new_path, defaultdict(int))
+            for section_idx, value in v.items():
+                short_obj_size_map[new_path][section_idx] += value
+                delta_name = section_idx + "-delta"
+                short_obj_size_map[new_path][delta_name] += value
+
+
+        return short_obj_size_map
 
     export_formats = ["json", "csv-ci", "html", "table"]
 
@@ -523,8 +436,11 @@ class MemapParser(object):
         Returns: generated string for the 'table' format, otherwise None
         """
         if depth is None or depth > 0:
-            self.reduce_depth(depth)
-        self.compute_report()
+            self.short_obj_size_map = self.reduce_depth(depth, self.obj_size_map)
+            if self.old_obj_size_map is not None:
+                self.old_short_obj_size_map = self.reduce_depth(depth, self.old_obj_size_map)
+
+        result = self.compute_result()
         try:
             if file_output:
                 file_desc = open(file_output, "w")
@@ -540,7 +456,7 @@ class MemapParser(object):
             "csv-ci": self.generate_csv,
             "table": self.generate_table,
         }[export_format]
-        output = to_call(file_desc)
+        output = to_call(file_desc, result)
 
         if file_desc is not stdout:
             file_desc.close()
@@ -648,15 +564,12 @@ class MemapParser(object):
         file_desc.write(template.render(data))
         return None
 
-    def generate_json(self, file_desc):
-        """Generate a json file from a memory map
-
-        Positional arguments:
-        file_desc - the file to write out the final report to
+    def generate_json(self, file_desc, result: MemapResult) -> None:
         """
-        file_desc.write(json.dumps(self.mem_report, indent=4))
-        file_desc.write("\n")
-        return None
+        Generate a json file from a memory map
+        """
+
+        file_desc.write(result.model_dump_json(indent=4))
 
     RAM_FORMAT_STR = "Total Static RAM memory (data + bss): {}({:+}) bytes\n"
 
@@ -696,7 +609,7 @@ class MemapParser(object):
         columns = ["Module"]
         columns.extend(self.print_sections)
 
-        table = PrettyTable(columns, junction_char="|", hrules=HEADER)
+        table = PrettyTable(columns, junction_char="|", hrules=HRuleStyle.HEADER)
         table.align["Module"] = "l"
         for col in self.print_sections:
             table.align[col] = "r"
@@ -736,106 +649,74 @@ class MemapParser(object):
 
         return output
 
-    toolchains = ["ARM", "ARM_STD", "ARM_MICRO", "GCC_ARM", "IAR"]
-
-    def compute_report(self):
+    def compute_result(self) -> MemapResult:
         """
-        Generates summary of memory usage for main areas.  Result is put into the 'self.mem_report'
-        dict, which is processed by tests and also dumped as JSON for the JSON output format.
+        Generates summary of memory usage for main areas.
         """
         self.subtotal = defaultdict(int)
 
-        for mod in self.modules.values():
-            for k in self.sections:
+        sections_to_report = [section for section, type in self.output_section_types.items() if type != OutputSectionType.UNKNOWN]
+
+        for mod in self.obj_size_map.values():
+            for k in sections_to_report:
                 self.subtotal[k] += mod[k]
                 self.subtotal[k + "-delta"] += mod[k]
-        if self.old_modules:
-            for mod in self.old_modules.values():
-                for k in self.sections:
+        if self.old_obj_size_map:
+            for mod in self.old_obj_size_map.values():
+                for k in sections_to_report:
                     self.subtotal[k + "-delta"] -= mod[k]
 
-        self.mem_summary = {
-            "static_ram": self.subtotal[".data"] + self.subtotal[".bss"],
-            "static_ram_delta": self.subtotal[".data-delta"] + self.subtotal[".bss-delta"],
-            "total_flash": (self.subtotal[".text"] + self.subtotal[".data"]),
-            "total_flash_delta": self.subtotal[".text-delta"] + self.subtotal[".data-delta"],
-        }
+        sections_consuming_ram = [output_sec for output_sec, sec_type in self.output_section_types if sec_type in {OutputSectionType.RAM_INIT, OutputSectionType.RAM_NO_INIT}]
+        sections_consuming_flash = [output_sec for output_sec, sec_type in self.output_section_types if sec_type in {OutputSectionType.RAM_INIT, OutputSectionType.FLASH}]
 
-        self.mem_report = {}
-        modules = []
-        if self.short_modules:
-            for name, sizes in sorted(self.short_modules.items()):
-                modules.append(
-                    {"module": name, "size": {k: sizes.get(k, 0) for k in (self.print_sections + self.delta_sections)}}
+        summary = MemapResult.Summary(
+            static_ram=sum(self.subtotal[output_sec] for output_sec in sections_consuming_ram),
+            static_ram_delta=None if self.old_map_file is None else sum(self.subtotal[output_sec + "-delta"] for output_sec in sections_consuming_ram),
+            total_flash=sum(self.subtotal[output_sec] for output_sec in sections_consuming_flash),
+            total_flash_delta=None if self.old_map_file is None else sum(self.subtotal[output_sec + "-delta"] for output_sec in sections_consuming_flash),
+        )
+
+        breakdown_elements = []
+        for obj_path, sizes in sorted(self.short_obj_size_map.items()):
+            breakdown_elements.append(
+                MemapResult.BreakdownElement(
+                    source=str(obj_path),
+                    usage={output_sec: size for output_sec, size in sizes if not output_sec.endswith("-delta")},
+                    delta_usage=None if self.old_map_file is None else {output_sec: size for output_sec, size in sizes if output_sec.endswith("-delta")},
                 )
-        self.mem_report["modules"] = modules
-
-        self.mem_report["summary"] = self.mem_summary
+            )
 
         # Calculate the delta sizes for each memory bank in a couple different formats
-        self.memory_bank_summary: dict[str, dict[str, dict[str, float | int]]] = {}
-        for bank_type, banks in self.memory_banks.items():
-            self.memory_bank_summary[bank_type] = {}
+        memory_bank_usage = []
+        for bank_type, banks in self.memory_bank_usage.items():
             for bank_info in banks:
-                this_bank_info = {}
 
                 # Find matching memory bank in old memory banks.  Compare by name as it would be possible
                 # for the indices to change between builds if someone edited the memory bank definition
                 old_bank_info = None
-                if self.old_memory_banks is not None and bank_type in self.old_memory_banks:
-                    for curr_old_bank_info in self.old_memory_banks[bank_type]:
+                if self.old_memory_bank_usage is not None and bank_type in self.old_memory_bank_usage:
+                    for curr_old_bank_info in self.old_memory_bank_usage[bank_type]:
                         if curr_old_bank_info.name == bank_info.name:
                             old_bank_info = curr_old_bank_info
                             break
 
-                this_bank_info["bytes_used"] = bank_info.used_size
-                this_bank_info["total_size"] = bank_info.total_size
-                this_bank_info["delta_bytes_used"] = (
-                    0 if old_bank_info is None else bank_info.used_size - old_bank_info.used_size
+                memory_bank_usage.append(
+                    MemapResult.BankUsage(
+                        bank_type=bank_type,
+                        bank_name=bank_info.name,
+                        bank_size=bank_info.total_size,
+                        bytes_used=bank_info.used_size,
+                        delta_bytes_used=None if old_bank_info is None else bank_info.used_size - old_bank_info.used_size,
+                        percent_used=bank_info.used_size / bank_info.total_size,
+                        delta_percent_used=None if old_bank_info is None else (bank_info.used_size - old_bank_info.used_size) / bank_info.total_size,
+                    )
                 )
-                this_bank_info["percent_used"] = 100 * bank_info.used_size / bank_info.total_size
-                this_bank_info["delta_percent_used"] = 100 * this_bank_info["delta_bytes_used"] / bank_info.total_size
 
-                self.memory_bank_summary[bank_type][bank_info.name] = this_bank_info
-
-        self.mem_report["memory_bank_usage"] = self.memory_bank_summary
-
-    def parse(self, mapfile: str, toolchain: str, memory_banks_json_path: str | None) -> bool:
-        """Parse and decode map file depending on the toolchain
-
-        Positional arguments:
-        mapfile - the file name of the memory map file
-        toolchain - the toolchain used to create the file
-        """
-        self.tc_name = toolchain.title()
-        if toolchain == "GCC_ARM":
-            parser_class = _GccParser
-        else:
-            return False
-        parser = parser_class()
-        old_map_parser = parser_class()
-
-        if memory_banks_json_path is not None:
-            with open(memory_banks_json_path, "r") as memory_banks_json_file:
-                parser.load_memory_banks_info(memory_banks_json_file)
-
-        try:
-            with open(mapfile, "r") as file_input:
-                self.modules = parser.parse_mapfile(file_input)
-                self.memory_banks = parser.memory_banks
-            try:
-                with open("%s.old" % mapfile, "r") as old_input:
-                    self.old_modules = old_map_parser.parse_mapfile(old_input)
-                    self.old_memory_banks = old_map_parser.memory_banks
-            except IOError:
-                self.old_modules = None
-                self.old_memory_banks = None
-            return True
-
-        except IOError as error:
-            print("I/O error({0}): {1}".format(error.errno, error.strerror))
-            return False
-
+        return MemapResult(
+            summary=summary,
+            usage_breakdown=breakdown_elements,
+            bank_usage=memory_bank_usage
+        )
 
 def main():
     """Entry Point"""
@@ -876,8 +757,9 @@ def main():
     parser.add_argument(
         "-m",
         "--memory-banks-json",
+        required=True,
         type=argparse_filestring_type,
-        help="Path to memory bank JSON file.  If passed, memap will track the used space in each memory bank.",
+        help="Path to memory bank JSON file.",
     )
 
     # Parse/run command
@@ -888,12 +770,7 @@ def main():
     args = parser.parse_args()
 
     # Create memap object
-    memap = MemapParser()
-
-    # Parse and decode a map file
-    if args.file and args.toolchain:
-        if memap.parse(args.file, args.toolchain, args.memory_banks_json) is False:
-            exit(0)
+    memap = MemapParser(args.file, args.toolchain, args.memory_banks_json)
 
     if args.depth is None:
         depth = 2  # default depth level
