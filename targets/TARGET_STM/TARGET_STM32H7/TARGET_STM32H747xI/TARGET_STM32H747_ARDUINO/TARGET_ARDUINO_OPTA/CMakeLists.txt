@@ -2,6 +2,8 @@ add_library(mbed-arduino-opta-m4 INTERFACE)
 
 target_sources(mbed-arduino-opta-m4
     INTERFACE
+        # The common Arduino target provides these maps but also selects CM7.
+        ../PeripheralPins.c
         opta_power.cpp
 )
 
