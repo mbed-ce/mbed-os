@@ -75,14 +75,12 @@ void EthInitPinmappings(void)
     __HAL_RCC_ETH1TX_CLK_ENABLE();
     __HAL_RCC_ETH1RX_CLK_ENABLE();
 
-    /* Reset ETH Phy */
-    __HAL_RCC_GPIOJ_CLK_ENABLE();
+    /* Keep the existing RMII pin preconditioning. GenericEthPhy::init()
+     * pulses PJ15 via EthGetPhyResetPin() after MAC initialization. */
     GPIO_InitTypeDef  gpio_eth_rst_init_structure;
-    gpio_eth_rst_init_structure.Pin = GPIO_PIN_15;
     gpio_eth_rst_init_structure.Mode = GPIO_MODE_OUTPUT_PP;
     gpio_eth_rst_init_structure.Pull = GPIO_NOPULL;
     gpio_eth_rst_init_structure.Speed = GPIO_SPEED_FREQ_LOW;
-    HAL_GPIO_Init(GPIOJ, &gpio_eth_rst_init_structure);
 
     gpio_eth_rst_init_structure.Pin = ETH_RXD0_Pin | ETH_RXD1_Pin;
     HAL_GPIO_Init(GPIOC, &gpio_eth_rst_init_structure);
@@ -91,11 +89,6 @@ void EthInitPinmappings(void)
     gpio_eth_rst_init_structure.Pin = ETH_CRS_DV_Pin;
     HAL_GPIO_Init(GPIOA, &gpio_eth_rst_init_structure);
     HAL_GPIO_WritePin(GPIOA, ETH_CRS_DV_Pin, 1);
-
-    HAL_Delay(25);
-    HAL_GPIO_WritePin(GPIOJ, GPIO_PIN_15, 0);
-    HAL_Delay(100);
-    HAL_GPIO_WritePin(GPIOJ, GPIO_PIN_15, 1);
 
     /**ETH GPIO Configuration
     PG11     ------> ETH_TX_EN
