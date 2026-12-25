@@ -33,7 +33,6 @@
 
 #include "stm32h7xx_hal.h"
 #include "opta_power.h"
-#include "platform/mbed_critical.h"
 #include "PinNames.h"
 
 #define ETH_TX_EN_Pin GPIO_PIN_11
@@ -63,11 +62,7 @@ void EthInitPinmappings(void)
     GPIO_InitTypeDef GPIO_InitStruct;
     enableEthPowerSupply();
 
-#if !(defined(DUAL_CORE) && defined(CORE_CM4))
-    /* Disable DCache for STM32H7 family */
-    SCB_DisableDCache();
-#endif
-
+    /* CompositeEMAC handles DMA cache maintenance. Leave the CPU cache policy intact. */
     /* GPIO Ports Clock Enable */
     __HAL_RCC_GPIOA_CLK_ENABLE();
     // __HAL_RCC_GPIOB_CLK_ENABLE();
