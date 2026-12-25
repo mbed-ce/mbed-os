@@ -21,15 +21,15 @@ def detect_candidate_devices() -> Iterable[CandidateDevice]:
 def _get_detector_for_current_os() -> DeviceDetector:
     """Returns DeviceDetector for current operating system."""
     if platform.system() == "Windows":
-        from mbed_tools.devices._internal.windows.device_detector import WindowsDeviceDetector  # noqa: PLC0415
+        from mbed_tools.devices._internal.windows.device_detector import WindowsDeviceDetector
 
         return WindowsDeviceDetector()
     elif platform.system() == "Linux":
-        from mbed_tools.devices._internal.linux.device_detector import LinuxDeviceDetector  # noqa: PLC0415
+        from mbed_tools.devices._internal.linux.device_detector import LinuxDeviceDetector
 
         return LinuxDeviceDetector()
     elif platform.system() == "Darwin":
-        from mbed_tools.devices._internal.darwin.device_detector import DarwinDeviceDetector  # noqa: PLC0415
+        from mbed_tools.devices._internal.darwin.device_detector import DarwinDeviceDetector
 
         return DarwinDeviceDetector()
     else:

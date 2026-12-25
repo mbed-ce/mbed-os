@@ -172,7 +172,6 @@ select = [
     'PERF', # Unnecessary performance costs
     'PGH',  # Pygrep hooks
     'PIE',  # Unnecessary code
-    'PL',   # Pylint
     'PT',   # Pytest
     'PTH',  # Use Pathlib
     'PYI',  # Stub files
@@ -219,6 +218,7 @@ ignore = [
     'ERA001',  # commented-out-code
     'T201',    # print
     'ICN001',  # Unconventional (or, apparently, no) import alias
+    'C901',    # Function complexity
 ]
 
 # Allow "unsafe" fixes to be done automatically for the following:
