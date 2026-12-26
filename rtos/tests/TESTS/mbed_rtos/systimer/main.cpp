@@ -310,7 +310,7 @@ void test_sleep(void)
     TEST_ASSERT_DURATION_WITHIN(DELAY_DELTA, TEST_TICK_DURATION(1), timer.elapsed_time());
 }
 
-#if DEVICE_LPTICKER && !MBED_CONF_TARGET_TICKLESS_FROM_US_TICKER
+#if DEVICE_LPTICKER && !MBED_CONF_TARGET_TICKLESS_FROM_US_TICKER && MBED_CONF_PLATFORM_ENABLE_DEEP_SLEEP
 /** Test wake up from deepsleep
  *
  * Given a SysTimer with a tick scheduled in the future
@@ -361,7 +361,7 @@ Case cases[] = {
     Case("Handler called twice", test_handler_called_twice),
 #if DEVICE_SLEEP
     Case("Wake up from sleep", test_sleep),
-#if DEVICE_LPTICKER && !MBED_CONF_TARGET_TICKLESS_FROM_US_TICKER
+#if DEVICE_LPTICKER && !MBED_CONF_TARGET_TICKLESS_FROM_US_TICKER && MBED_CONF_PLATFORM_ENABLE_DEEP_SLEEP
     Case("Wake up from deep sleep", test_deepsleep),
 #endif
 #endif

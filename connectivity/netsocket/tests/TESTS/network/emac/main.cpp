@@ -29,8 +29,20 @@
 #include "emac_util.h"
 #include "OnboardNetworkStack.h"
 #include "EmacTestNetworkStack.h"
+#include "BufferedSerial.h"
+#include "FileHandle.h"
 
 using namespace utest::v1;
+
+// Use a BufferedSerial for this test to reduce issues where debug prints impact the timing of the test
+static mbed::BufferedSerial buffered_serial_obj(
+    CONSOLE_TX, CONSOLE_RX, MBED_CONF_PLATFORM_STDIO_BAUD_RATE
+);
+
+mbed::FileHandle *mbed::mbed_override_console(int fd)
+{
+    return &buffered_serial_obj;
+}
 
 // Test setup
 utest::v1::status_t test_setup(const size_t number_of_cases)

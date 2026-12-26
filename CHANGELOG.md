@@ -48,6 +48,7 @@ A message that notes the main changes in the update.
   - Fixed incorrect flag checking leading to race condition that caused I2C single-byte API to sometimes transfer incorrect data or hang the bus
   - Fixed I2C slave being completely nonfunctional
 - KL43: Fix speed of us ticker (3MHz) not matching value of `US_TICKER_PERIOD_DEN` constant. This caused inconsistencies such as `wait_us()` not waiting the correct amount of time.
+- MIMXRT105x/6x: Add mitigation for issue with LP ticker that caused intermittent freezing
 - LPC546xx:
   - Sending 16-bit words with the transactional SPI API now works correctly
   - Fixed incomplete pinmaps, all Flexcomm pins now mapped

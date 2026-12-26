@@ -74,6 +74,7 @@ target_include_directories(mbed-mcu-kl4x
         mbed-hal-drivers/serial-via-LPUART
         mbed-hal-drivers/us-ticker-via-TPM-PIT
         mbed-hal-drivers/usb-via-kinetis-USB0
+        mbed-hal-drivers/lpticker-via-LPTMR
 )
 target_sources(mbed-mcu-kl4x
     INTERFACE
