@@ -252,7 +252,8 @@ pythonVersion = "3.10"
 include = [
     "python/mbed_tools/**",
     "python/mbed_platformio/**",
-    "python/mbed_license_checker/**"
+    "python/mbed_license_checker/**",
+    "python/memap/**"
 ]
 
 # For right now, we can configure basedpyright in relatively permissive mode.

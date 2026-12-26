@@ -57,7 +57,7 @@ def argparse_type(
     case_conv_func: Callable[[str], str], prefer_hyphen: bool = False
 ) -> Callable[[list[str], str], Callable[[str], str]]:
     def middle(lst: list[str], type_name: str) -> Callable[[str], str]:
-        def parse_type(string: str) -> str:
+        def parse_type(string: Any) -> str:
             """
             Validate that an argument passed in (as string) is a member of the list of possible arguments.
 
