@@ -22,6 +22,12 @@
 #include "utest/utest.h"
 
 #include "mbedtls/sha256.h"
+#if MBED_CONF_RTOS_PRESENT
+#include "mbedtls/threading.h"
+#if defined(MBEDTLS_PSA_CRYPTO_C)
+#include "psa/crypto.h"
+#endif
+#endif
 
 #if defined(MBEDTLS_PLATFORM_C)
 #include "mbedtls/platform.h"
@@ -31,6 +37,84 @@
 #endif
 
 using namespace utest::v1;
+
+#if MBED_CONF_RTOS_PRESENT
+// Exercise the registered callbacks even on boards without a hardware RNG.
+void test_mutex()
+{
+    mbedtls_threading_mutex_t mutex{};
+    mbedtls_mutex_init(&mutex);
+    TEST_ASSERT_EQUAL(0, mbedtls_mutex_lock(&mutex));
+
+    rtos::Semaphore acquired;
+    alignas(8) static unsigned char stack[1024];
+    rtos::Thread worker(osPriorityNormal, sizeof(stack), stack);
+    const auto started = worker.start([&] {
+        if (mbedtls_mutex_lock(&mutex) == 0 && mbedtls_mutex_unlock(&mutex) == 0) {
+            acquired.release();
+        }
+    });
+    if (started != osOK) {
+        mbedtls_mutex_unlock(&mutex);
+        mbedtls_mutex_free(&mutex);
+        TEST_FAIL_MESSAGE("Could not start mutex test thread");
+        return;
+    }
+    // The worker cannot finish until this thread releases the mutex.
+    const bool finished_early = acquired.try_acquire_for(std::chrono::milliseconds(20));
+    TEST_ASSERT_EQUAL(0, mbedtls_mutex_unlock(&mutex));
+    TEST_ASSERT_EQUAL(osOK, worker.join());
+    mbedtls_mutex_free(&mutex);
+    TEST_ASSERT_FALSE(finished_early);
+    TEST_ASSERT_TRUE(acquired.try_acquire());
+}
+
+#if defined(MBEDTLS_PSA_CRYPTO_C)
+static psa_status_t exercise_psa()
+{
+    psa_status_t status = psa_crypto_init();
+    psa_key_attributes_t attributes = PSA_KEY_ATTRIBUTES_INIT;
+    psa_set_key_type(&attributes, PSA_KEY_TYPE_RAW_DATA);
+    psa_set_key_usage_flags(&attributes, PSA_KEY_USAGE_EXPORT);
+    for (int i = 0; i < 16 && status == PSA_SUCCESS; ++i) {
+        uint8_t input[16], output[16];
+        status = psa_generate_random(input, sizeof(input));
+        if (status != PSA_SUCCESS) {
+            break;
+        }
+        mbedtls_svc_key_id_t key;
+        status = psa_import_key(&attributes, input, sizeof(input), &key);
+        if (status != PSA_SUCCESS) {
+            break;
+        }
+        // Keep one slot live while the other thread works with its own key.
+        rtos::ThisThread::yield();
+        size_t length = 0;
+        status = psa_export_key(key, output, sizeof(output), &length);
+        const psa_status_t destroyed = psa_destroy_key(key);
+        if (status == PSA_SUCCESS) {
+            status = destroyed;
+        }
+        if (status == PSA_SUCCESS && (length != sizeof(input) || memcmp(input, output, sizeof(input)) != 0)) {
+            status = PSA_ERROR_CORRUPTION_DETECTED;
+        }
+    }
+    psa_reset_key_attributes(&attributes);
+    return status;
+}
+
+void test_concurrent_psa()
+{
+    psa_status_t other = PSA_ERROR_BAD_STATE;
+    rtos::Thread worker;
+    TEST_ASSERT_EQUAL(osOK, worker.start([&] { other = exercise_psa(); }));
+    const psa_status_t current = exercise_psa();
+    TEST_ASSERT_EQUAL(osOK, worker.join());
+    TEST_ASSERT_EQUAL(PSA_SUCCESS, current);
+    TEST_ASSERT_EQUAL(PSA_SUCCESS, other);
+}
+#endif
+#endif
 
 #if defined(MBEDTLS_SHA256_C)
 /* Tests several calls to mbedtls_sha256_update that are not modulo 64 bytes. */
@@ -170,6 +254,12 @@ utest::v1::status_t greentea_failure_handler(const Case *const source, const fai
 }
 
 Case cases[] = {
+#if MBED_CONF_RTOS_PRESENT
+    Case("Crypto: RTOS mutex", test_mutex, greentea_failure_handler),
+#if defined(MBEDTLS_PSA_CRYPTO_C)
+    Case("Crypto: concurrent PSA keys", test_concurrent_psa, greentea_failure_handler),
+#endif
+#endif
 #if defined(MBEDTLS_SHA256_C)
     Case("Crypto: sha256_split", test_case_sha256_split, greentea_failure_handler),
     Case("Crypto: sha256_multi", test_case_sha256_multi, greentea_failure_handler),

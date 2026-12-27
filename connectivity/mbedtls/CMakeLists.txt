@@ -146,6 +146,12 @@ target_compile_definitions(mbed-mbedtls
 
 target_link_libraries(mbed-mbedtls PUBLIC mbed-core-flags)
 
+if(APPLICATION_PROFILE_CONFIG_FULL)
+    # A constructor alone does not pull its object out of a static archive.
+    target_sources(mbed-mbedtls PRIVATE platform/src/mbed_threading.cpp)
+    target_link_options(mbed-mbedtls INTERFACE LINKER:--undefined=mbed_tls_threading_init)
+endif()
+
 # Link Mbed's PSA implementation on enabled
 if(("FEATURE_EXPERIMENTAL_API=1" IN_LIST MBED_TARGET_DEFINITIONS) AND
     ("FEATURE_PSA=1" IN_LIST MBED_TARGET_DEFINITIONS))
