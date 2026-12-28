@@ -64,7 +64,7 @@ import sys
 from argparse import ArgumentParser
 from collections import defaultdict
 from copy import deepcopy
-from sys import argv, stdout
+from sys import argv
 from typing import TextIO
 
 from jinja2 import FileSystemLoader, StrictUndefined
@@ -209,13 +209,21 @@ class MemapParser:
     old_obj_size_map: dict[pathlib.PurePosixPath, dict[str, int]] | None = None
     old_short_obj_size_map: dict[pathlib.PurePosixPath, dict[str, int]] | None = None
 
-    def __init__(self, mapfile: pathlib.Path, memory_banks_json_path: pathlib.Path, depth: int):
+    def __init__(
+        self,
+        mapfile: pathlib.Path,
+        memory_banks_json_path: pathlib.Path,
+        depth: int,
+        old_mapfile: pathlib.Path | None = None,
+    ):
         """
         Parse and decode map file depending on the toolchain
 
         Positional arguments:
         mapfile - the file name of the memory map file
         memory_banks_json_path - Path to the memory banks JSON file, if it exists
+        depth - Object/archive files below this file tree depth in the report will be combined.
+        old_mapfile - Previous version of the map file to compare against, if available.
         """
         # Load memory banks
         self.memory_bank_usage = defaultdict(list)
@@ -226,6 +234,7 @@ class MemapParser:
                     self.memory_bank_usage[bank_type].append(
                         MemoryBankInfo(name=bank_name, start_addr=bank_data["start"], total_size=bank_data["size"])
                     )
+        self.old_memory_bank_usage = copy.deepcopy(self.memory_bank_usage)
 
         # Load current map file
         self.map_file_path = mapfile
@@ -236,17 +245,17 @@ class MemapParser:
         self.obj_size_map = MemapParser._build_object_size_map(self.map_file)
 
         # Load old map file, if possible
-        self.old_map_file = None
         self.old_obj_size_map = None
-        old_mapfile = mapfile.parent / (mapfile.name + ".old")
-        if old_mapfile.exists():
+        if old_mapfile is not None:
             try:
-                self.old_memory_bank_usage = copy.deepcopy(self.memory_bank_usage)
                 self.old_map_file = linkoscope.parse_map(old_mapfile)
                 _ = MemapParser._add_map_file_contents_to_memory_banks(self.old_memory_bank_usage, self.old_map_file)
                 self.old_obj_size_map = MemapParser._build_object_size_map(self.old_map_file)
             except Exception as ex:
                 warnings.warn("Failed to parse old map file: " + str(ex), stacklevel=1)
+        if self.old_obj_size_map is None:
+            self.old_map_file = None
+            self.old_memory_bank_usage = None
 
         # Reduce depth and generate short maps
         self.short_obj_size_map = self._reduce_depth(depth, self.obj_size_map)
@@ -272,7 +281,7 @@ class MemapParser:
                         bank_info.used_size += size
 
                         # Uncomment to show debug info about each symbol
-                        print(f"Input section {name} uses {size} bytes in {bank_info.name}")
+                        # print(f"Input section {name} uses {size} bytes in {bank_info.name}")
                     else:
                         warnings.warn(
                             f"Warning: Linker input section {name} is only partially contained by memory bank {bank_info.name}",
@@ -302,7 +311,7 @@ class MemapParser:
         output_section_types = defaultdict(lambda: OutputSectionType.UNKNOWN)
 
         for input_sec in map_file.input_sections:
-            if input_sec in {".heap", ".heap_0"}:
+            if input_sec.name in {".heap", ".heap_0"}:
                 # Ignore Mbed OS heap sections, do not include in the totals as they often cover all remaining
                 # free space in a target (and do not indicate actual used memory.
                 continue
@@ -313,7 +322,15 @@ class MemapParser:
 
             output_sec = map_file.output_sections[input_sec.output_section]
             initializer_mem_bank_type = None
-            if output_sec.vma_to_lma_offset is not None:
+            # Note: For some reason, the linker sometimes generates VMA to LMA offsets for sections such as .bss and .stack.
+            # Maybe this is due to missing NOLOAD on the linker script? Currently not sure offhand.
+            # So, manually suppress output sections which are known to not be loaded.
+            if (
+                output_sec.vma_to_lma_offset is not None
+                and ".bss" not in output_sec.name
+                and ".stack" not in output_sec.name
+                and ".heap" not in output_sec.name
+            ):
                 initializer_mem_bank_type = MemapParser._add_input_section_to_memory_banks(
                     memory_banks,
                     f"<initializer for {input_sec.name}>",
@@ -334,16 +351,16 @@ class MemapParser:
             # Update output_section_types to indicate what type of bank this output section is in
             if output_sec in output_section_types:
                 if (
-                    output_section_types[output_sec] != output_sec_type
-                    and output_section_types[output_sec] != OutputSectionType.UNKNOWN
+                    output_section_types[output_sec.name] != output_sec_type
+                    and output_section_types[output_sec.name] != OutputSectionType.UNKNOWN
                 ):
                     warnings.warn(
                         f"Linker output section {output_sec} used as {output_sec_type}, but it was previously classified as {output_section_types[output_sec]}",
                         stacklevel=1,
                     )
-                    output_section_types[output_sec] = OutputSectionType.UNKNOWN
+                    output_section_types[output_sec.name] = OutputSectionType.UNKNOWN
             else:
-                output_section_types[output_sec] = output_sec_type
+                output_section_types[output_sec.name] = output_sec_type
 
         return output_section_types
 
@@ -443,8 +460,6 @@ class MemapParser:
             _ = short_obj_size_map.setdefault(new_path, defaultdict(int))
             for section_idx, value in v.items():
                 short_obj_size_map[new_path][section_idx] += value
-                delta_name = section_idx + "-delta"
-                short_obj_size_map[new_path][delta_name] += value
 
         return short_obj_size_map
 
@@ -464,23 +479,16 @@ class MemapParser:
         Returns: generated string for the 'table' format, otherwise None
         """
         result = self.compute_result()
-        try:
-            file_desc: TextIO = file_output.open("w", encoding="utf-8") if file_output else stdout
-        except OSError as error:
-            print(f"I/O error({error.errno}): {error.strerror}")
-            return None
 
-        to_call = {
-            "json": self.generate_json,
-            "html": self.generate_html,
-            "table": self.generate_table,
-        }[export_format]
-        output = to_call(file_desc, result)
-
-        if file_desc is not stdout:
-            file_desc.close()
-
-        return output
+        if export_format == "table":
+            return self.generate_table(result)
+        else:
+            with typing.cast(pathlib.Path, file_output).open("w", encoding="utf-8") as file_desc:
+                if export_format == "html":
+                    self.generate_html(file_desc, result)
+                else:
+                    self.generate_json(file_desc, result)
+                return None
 
     def generate_html(self, file_desc: TextIO, result: MemapResult) -> None:
         """
@@ -557,18 +565,18 @@ class MemapParser:
         _ = file_desc.write(result.model_dump_json(indent=4))
 
     @staticmethod
-    def generate_table(_file_desc: TextIO, result: MemapResult) -> str:
+    def generate_table(result: MemapResult) -> str:
         """
         Generate a table from a memory map
 
         Returns: string of the generated table
         """
         # Create table
-        columns = ["Source", "Uninit. Data", "Init. Data", "Flash"]
+        columns = ["Source", "Zeroed RAM", "Initialized RAM", "Flash"]
         column_types = [OutputSectionType.RAM_NO_INIT, OutputSectionType.RAM_INIT, OutputSectionType.FLASH]
 
         table = PrettyTable(columns, junction_char="|", hrules=HRuleStyle.HEADER)
-        table.align["Module"] = "l"
+        table.align["Source"] = "l"
         for col in columns[1:]:
             table.align[col] = "r"
 
@@ -606,8 +614,8 @@ class MemapParser:
         output = table.get_string()
         output += "\n"
 
-        output += f"Total Static RAM memory (data + bss): {result.summary.static_ram}({0 if result.summary.static_ram_delta is None else result.summary.static_ram_delta:+}) bytes\n"
-        output += f"Total Flash memory (text + data): {result.summary.total_flash}({0 if result.summary.total_flash_delta is None else result.summary.total_flash_delta:+}) bytes\n"
+        output += f"Total Static RAM memory (zeroed + initialized): {result.summary.static_ram}({0 if result.summary.static_ram_delta is None else result.summary.static_ram_delta:+}) bytes\n"
+        output += f"Total Flash memory (code + RAM initializers): {result.summary.total_flash}({0 if result.summary.total_flash_delta is None else result.summary.total_flash_delta:+}) bytes\n"
 
         output += "\n"
         for bank in result.bank_usage:
@@ -627,7 +635,7 @@ class MemapParser:
         usage_subtotals: dict[str, int] = defaultdict(int)
         usage_delta_subtotals: dict[str, int] = defaultdict(int)
 
-        sections_to_report = [
+        sections_to_report: list[str] = [
             section
             for section, sect_type in self.output_section_types.items()
             if sect_type != OutputSectionType.UNKNOWN
@@ -635,12 +643,12 @@ class MemapParser:
 
         for mod in self.obj_size_map.values():
             for k in sections_to_report:
-                usage_subtotals[k] += mod[k]
-                usage_delta_subtotals[k] += mod[k]
+                usage_subtotals[k] += mod.get(k, 0)
+                usage_delta_subtotals[k] += mod.get(k, 0)
         if self.old_obj_size_map:
             for mod in self.old_obj_size_map.values():
                 for k in sections_to_report:
-                    usage_delta_subtotals[k] -= mod[k]
+                    usage_delta_subtotals[k] -= mod.get(k, 0)
 
         usage_subtotals_by_type: dict[OutputSectionType, int] = defaultdict(int)
         delta_usage_subtotals_by_type: dict[OutputSectionType, int] | None = (
@@ -678,23 +686,21 @@ class MemapParser:
 
         # Compute breakdown
         breakdown_elements = []
-        for obj_path, sizes in sorted(self.short_obj_size_map.items()):
+        for obj_path, usage_map in sorted(self.short_obj_size_map.items()):
             # Build usage by section
-            usage_map = {output_sec: size for output_sec, size in sizes.items() if not output_sec.endswith("-delta")}
             delta_usage_map = (
                 None
-                if self.old_map_file is None
+                if self.old_short_obj_size_map is None
                 else {
-                    output_sec.removesuffix("-delta"): size
-                    for output_sec, size in sizes.items()
-                    if output_sec.endswith("-delta")
+                    output_sec: size - self.old_short_obj_size_map.get(obj_path, {}).get(output_sec, 0)
+                    for output_sec, size in usage_map.items()
                 }
             )
 
             # Build usage map by section type
             usage_map_by_type = defaultdict(int)
             delta_usage_map_by_type = None if delta_usage_map is None else defaultdict(int)
-            for output_sec, size in usage_map_by_type.items():
+            for output_sec, size in usage_map.items():
                 usage_map_by_type[self.output_section_types[output_sec]] += size
             if delta_usage_map_by_type is not None and delta_usage_map is not None:
                 for output_sec, delta in delta_usage_map.items():
@@ -787,8 +793,13 @@ def main() -> None:
 
     args = parser.parse_args()
 
+    mapfile = pathlib.Path(args.file)
+    old_mapfile = mapfile.parent / (mapfile.name + ".old")
+    if not old_mapfile.exists():
+        old_mapfile = None
+
     # Create memap object
-    memap = MemapParser(args.file, args.memory_banks_json, 2 if args.depth is None else args.depth)
+    memap = MemapParser(mapfile, args.memory_banks_json, 2 if args.depth is None else args.depth, old_mapfile)
 
     returned_string = None
     # Write output in file
