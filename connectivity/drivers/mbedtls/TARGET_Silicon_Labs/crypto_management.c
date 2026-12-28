@@ -123,6 +123,8 @@ CRYPTO_TypeDef *crypto_management_acquire( void )
     CRYPTO_TypeDef *device = NULL;
 
 #if defined( MBEDTLS_THREADING_C )
+    unsigned int devno = 0;
+
     /* Initialize mutexes if that hasn't happened yet */
     CORE_DECLARE_IRQ_STATE;
 
@@ -141,7 +143,6 @@ CRYPTO_TypeDef *crypto_management_acquire( void )
  * threading API. */
 #if defined( SL_THREADING_ALT )
     /* Try to take an available crypto instance */
-    unsigned int devno = 0;
     for ( ; devno < CRYPTO_COUNT; devno++ ) {
         if ( 0 == THREADING_TakeMutexNonBlocking(&crypto_locks[devno]) ) {
             device = crypto_devices[devno].device;
