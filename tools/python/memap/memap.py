@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
 """
-Copyright (c) 2016-2019 ARM Limited. All rights reserved.
+Copyright (c) 2016-2019 ARM Limited, 2026 Jamie Smith. All rights reserved.
 
 SPDX-License-Identifier: Apache-2.0
 
@@ -105,7 +105,7 @@ class OutputSectionType(enum.Enum):
     RAM_NO_INIT = "RAM_NO_INIT"  # Lives in RAM, no initializer
     RAM_INIT = "RAM_INIT"  # Lives in RAM, initializer in flash
     FLASH = "FLASH"  # Flash only
-    UNKNOWN = "UNKNOWN"  # Unknown
+    UNKNOWN = "UNKNOWN"  # Unknown (or explicitly ignored), not considered part of the memory map
 
 
 class MemapResult(pydantic.BaseModel):
@@ -311,9 +311,12 @@ class MemapParser:
         output_section_types = defaultdict(lambda: OutputSectionType.UNKNOWN)
 
         for input_sec in map_file.input_sections:
-            if input_sec.name in {".heap", ".heap_0"}:
-                # Ignore Mbed OS heap sections, do not include in the totals as they often cover all remaining
-                # free space in a target (and do not indicate actual used memory.
+            if input_sec.output_section == ".AHBSRAM_bss":
+                print("Got here")
+
+            if ".heap" in input_sec.output_section or ".stack" in input_sec.output_section:
+                # Ignore Mbed OS heap and stack sections, do not include in the totals as they often cover all remaining
+                # free space in a target and do not indicate actual used, statically allocated memory.
                 continue
 
             mem_bank_type = MemapParser._add_input_section_to_memory_banks(
@@ -377,8 +380,8 @@ class MemapParser:
         Possible path formats are:
 
         * ``[fill]``: Fill data
-        * ``[toolchain obj]/crt.o```: Toolchain object file
-        * ``[toolchain lib]/libc.a/printf.o``: Object file from toolchain archive file
+        * ``[toolchain]/[misc]/crt.o```: Toolchain object file
+        * ``[toolchain]/libc.a/printf.o``: Object file from toolchain archive file
         * ``foo/bar.o``: Object file from project
         * ``foo/bar.a/baz.o``: Object file from project archive file
         * ``[lib]/foo.a/bar.o``: Object from archive file at unknown path
@@ -396,7 +399,7 @@ class MemapParser:
             elif input_sec.object_file_path is not None:
                 if input_sec.object_file_path.is_absolute():
                     # Absolute path -> toolchain object
-                    object_path = pathlib.PurePosixPath("[toolchain obj]") / input_sec.object_file_path.name
+                    object_path = pathlib.PurePosixPath("[toolchain]") / "[misc]" / input_sec.object_file_path.name
                 else:
                     # Relative path -> from this project
                     object_path = pathlib.PurePosixPath(input_sec.object_file_path)
@@ -404,7 +407,7 @@ class MemapParser:
                 if input_sec.archive_file_path.is_absolute():
                     # Absolute path -> toolchain archive
                     object_path = (
-                        pathlib.PurePosixPath("[toolchain lib]")
+                        pathlib.PurePosixPath("[toolchain]")
                         / input_sec.archive_file_path.name
                         / input_sec.object_file_name
                     )
@@ -507,9 +510,9 @@ class MemapParser:
             typing.cast(list, tree["children"]).append(new_module)
             return new_module
 
-        tree_text: dict[str, str | int | list] = {"name": ".text", "value": 0, "delta": 0}
-        tree_bss: dict[str, str | int | list] = {"name": ".bss", "value": 0, "delta": 0}
-        tree_data: dict[str, str | int | list] = {"name": ".data", "value": 0, "delta": 0}
+        tree_text: dict[str, str | int | list] = {"name": "Flash", "value": 0, "delta": 0}
+        tree_bss: dict[str, str | int | list] = {"name": "Zeroed RAM", "value": 0, "delta": 0}
+        tree_data: dict[str, str | int | list] = {"name": "Initialized RAM", "value": 0, "delta": 0}
         for breakdown_ele in result.usage_breakdown:
             cur_text = tree_text
             cur_bss = tree_bss
@@ -520,13 +523,13 @@ class MemapParser:
                     delta_usage = (
                         0 if breakdown_ele.delta_usage is None else breakdown_ele.delta_usage.get(output_section, usage)
                     )
-                    if result.output_section_types[output_section] == OutputSectionType.RAM_INIT:
+                    if result.output_section_types[output_section] == OutputSectionType.FLASH:
                         cur_text["value"] += usage  # pyright: ignore[reportOperatorIssue]
                         cur_text["delta"] += delta_usage  # pyright: ignore[reportOperatorIssue]
                     elif result.output_section_types[output_section] == OutputSectionType.RAM_NO_INIT:
                         cur_bss["value"] += usage  # pyright: ignore[reportOperatorIssue]
                         cur_bss["delta"] += delta_usage  # pyright: ignore[reportOperatorIssue]
-                    elif result.output_section_types[output_section] == OutputSectionType.FLASH:
+                    elif result.output_section_types[output_section] == OutputSectionType.RAM_INIT:
                         cur_data["value"] += usage  # pyright: ignore[reportOperatorIssue]
                         cur_data["delta"] += delta_usage  # pyright: ignore[reportOperatorIssue]
 
@@ -799,7 +802,9 @@ def main() -> None:
         old_mapfile = None
 
     # Create memap object
-    memap = MemapParser(mapfile, args.memory_banks_json, 2 if args.depth is None else args.depth, old_mapfile)
+    memap = MemapParser(
+        mapfile, pathlib.Path(args.memory_banks_json), 2 if args.depth is None else args.depth, old_mapfile
+    )
 
     returned_string = None
     # Write output in file

@@ -54,12 +54,8 @@ function(mbed_show_memap_after_build target)
     set(MBED_MEMAP_CREATE_JSON FALSE CACHE BOOL "create report in json file")
     set(MBED_MEMAP_CREATE_HTML FALSE CACHE BOOL "create report in html file")
 
-    # Config process saves the JSON file here
+    # Config process saves the JSON file here.
     set(MEMORY_BANKS_JSON_PATH ${CMAKE_BINARY_DIR}/memory_banks.json)
-    set(MEMORY_BANKS_ARG "")
-    if(EXISTS ${MEMORY_BANKS_JSON_PATH})
-        set(MEMORY_BANKS_ARG --memory-banks-json ${MEMORY_BANKS_JSON_PATH})
-    endif()
 
     # generate table for screen
     add_custom_command(
@@ -67,9 +63,9 @@ function(mbed_show_memap_after_build target)
             ${target}
         POST_BUILD
         COMMAND ${memap}
-            -t ${MBED_TOOLCHAIN} ${target}${CMAKE_EXECUTABLE_SUFFIX}.map
+            ${target}${CMAKE_EXECUTABLE_SUFFIX}.map
             --depth ${MBED_MEMAP_DEPTH}
-            ${MEMORY_BANKS_ARG}
+            --memory-banks-json ${MEMORY_BANKS_JSON_PATH}
         WORKING_DIRECTORY
             ${CMAKE_CURRENT_BINARY_DIR}
     )
@@ -81,11 +77,11 @@ function(mbed_show_memap_after_build target)
                 ${target}
             POST_BUILD
             COMMAND ${memap}
-            -t ${MBED_TOOLCHAIN} ${target}${CMAKE_EXECUTABLE_SUFFIX}.map
+            ${target}${CMAKE_EXECUTABLE_SUFFIX}.map
             --depth ${MBED_MEMAP_DEPTH} 
             -e json
             -o ${target}${CMAKE_EXECUTABLE_SUFFIX}.memmap.json
-            ${MEMORY_BANKS_ARG}
+            --memory-banks-json ${MEMORY_BANKS_JSON_PATH}
             WORKING_DIRECTORY
                 ${CMAKE_CURRENT_BINARY_DIR}
     )
@@ -98,11 +94,11 @@ function(mbed_show_memap_after_build target)
                 ${target}
             POST_BUILD
             COMMAND ${memap}
-            -t ${MBED_TOOLCHAIN} ${target}${CMAKE_EXECUTABLE_SUFFIX}.map
+            ${target}${CMAKE_EXECUTABLE_SUFFIX}.map
             --depth ${MBED_MEMAP_DEPTH} 
             -e html
             -o ${target}${CMAKE_EXECUTABLE_SUFFIX}.memmap.html
-            ${MEMORY_BANKS_ARG}
+            --memory-banks-json ${MEMORY_BANKS_JSON_PATH}
             WORKING_DIRECTORY
                 ${CMAKE_CURRENT_BINARY_DIR}
     )

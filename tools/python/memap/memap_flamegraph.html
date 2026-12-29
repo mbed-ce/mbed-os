@@ -80,7 +80,7 @@
       .direction("s")
       .offset([8, 0])
       .attr('class', 'd3-flame-graph-tip')
-      .html(function(d) { return "module: " + d.data.name + ", bytes: " + d.data.value + ", delta: " + d.data.delta; });
+      .html(function(d) { return "source: " + d.data.name + ", bytes: " + d.data.value + ", delta: " + d.data.delta; });
     var colorizer = function (d) {
         if (d.data.delta > 0) {
             ratio = (d.data.value - d.data.delta) / d.data.value;
