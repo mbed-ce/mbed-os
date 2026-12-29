@@ -6,6 +6,10 @@ if(NOT "DEVICE_QSPI=1" IN_LIST MBED_TARGET_DEFINITIONS)
 endif()
 
 include_directories(flash_configs)
+# Not supported yet, see mbed-ce#638
+if("ARDUINO_GIGA" IN_LIST MBED_TARGET_LABELS)
+	set(TEST_SKIPPED "QSPI is not implemented for this target")
+endif()
 
 mbed_greentea_add_test(
 	TEST_NAME

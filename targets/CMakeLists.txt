@@ -4,6 +4,8 @@
 if(${CMAKE_CROSSCOMPILING})
     include(mbed_set_linker_script)
 
+    set(ADDED_FREESCALE FALSE)
+
     foreach(_label IN LISTS MBED_TARGET_LABELS)
         if(_label MATCHES "^Ambiq_Micro$")
             add_subdirectory(TARGET_Ambiq_Micro EXCLUDE_FROM_ALL)
@@ -21,9 +23,12 @@ if(${CMAKE_CROSSCOMPILING})
             add_subdirectory(TARGET_Cypress EXCLUDE_FROM_ALL)
             break()
         elseif(_label MATCHES "^Freescale$")
-            add_subdirectory(TARGET_Freescale EXCLUDE_FROM_ALL)
-            # Do NOT break here as some MCUs were moved from Freescale to NXP and
-            # have both target labels
+            if(NOT ADDED_FREESCALE)
+                add_subdirectory(TARGET_Freescale EXCLUDE_FROM_ALL)
+                set(ADDED_FREESCALE TRUE)
+                # Do NOT break here as some MCUs were moved from Freescale to NXP and
+                # have both target labels
+            endif()
         elseif(_label MATCHES "^Maxim$")
             add_subdirectory(TARGET_Maxim EXCLUDE_FROM_ALL)
             break()
