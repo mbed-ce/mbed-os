@@ -38,6 +38,7 @@ A message that notes the main changes in the update.
 ### Deprecated
 
 ### Fixed
+- Mbed TLS now locks the shared PSA key store and random generator when running under the RTOS, so separate threads can use TLS 1.3 connections at the same time.
 - Cache invalidation bug that could cause crashes/assert failures when using Ethernet on STM32H7 has been fixed. 
 - ResetReason API now works correctly on STM32H7 devices with the Arduino bootloader (e.g. Arduino Giga and Arduino Portenta H7)
 - Fixed assert failure due to double free in Nanostack Ethernet packet layer

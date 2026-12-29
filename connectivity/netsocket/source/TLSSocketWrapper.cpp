@@ -52,7 +52,7 @@ TLSSocketWrapper::TLSSocketWrapper(Socket *transport, const char *hostname, cont
     // function.
     psa_status_t status = psa_crypto_init();
     if (status != PSA_SUCCESS) {
-        tr_err("psa_crypto_init() failed (" PRIu32 ")", status);
+        tr_err("psa_crypto_init() failed (%" PRId32 ")", status);
     }
 #endif /* MBEDTLS_USE_PSA_CRYPTO */
 

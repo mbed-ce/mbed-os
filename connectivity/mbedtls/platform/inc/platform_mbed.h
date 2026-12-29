@@ -35,6 +35,12 @@
 #define MBEDTLS_ENTROPY_NV_SEED
 #endif
 
+// TLS 1.3 uses shared PSA state even when each thread owns its own socket.
+#if defined(MBED_CONF_RTOS_PRESENT) && MBED_CONF_RTOS_PRESENT
+#define MBEDTLS_THREADING_C
+#define MBEDTLS_THREADING_ALT
+#endif
+
 #if defined(FEATURE_EXPERIMENTAL_API) && defined(FEATURE_PSA)
 
 #if defined(MBEDTLS_ENTROPY_NV_SEED)
