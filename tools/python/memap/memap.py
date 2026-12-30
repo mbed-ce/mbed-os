@@ -760,7 +760,11 @@ def main() -> None:
     # Parser handling
     parser = ArgumentParser(description="Memory Map File Analyser for Mbed CE")
 
-    _ = parser.add_argument("file", type=argparse_filestring_type, help="memory map file")
+    _ = parser.add_argument(
+        "file",
+        type=argparse_filestring_type,
+        help="Memory map file to operate on. Old map file to compare against is searched at <this path>.old",
+    )
 
     _ = parser.add_argument(
         "-d", "--depth", dest="depth", type=int, help="specify directory depth level to display report", required=False
@@ -795,7 +799,9 @@ def main() -> None:
 
     mapfile = pathlib.Path(args.file)
     old_mapfile = mapfile.parent / (mapfile.name + ".old")
-    if not old_mapfile.exists():
+    # Note: Limitation of the Mbed build system is that if there is no old map file, it creates an empty file
+    # as the old map file. So we need to check that it both exists and has real content in it.
+    if not old_mapfile.exists() or old_mapfile.stat().st_size < 10:
         old_mapfile = None
 
     # Create memap object
