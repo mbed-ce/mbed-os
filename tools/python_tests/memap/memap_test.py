@@ -308,26 +308,26 @@ def test_memap_print_report_cli_network_example():
     )
     result = parser.generate_output("table", None)
     expected_result = """\
-| Source                                  | Zeroed RAM | Initialized RAM |        Flash |
-|-----------------------------------------|------------|-----------------|--------------|
-| CMakeFiles/mbed-cli-network-example.dir |   3630(+0) |          10(+0) |    13087(+0) |
-| [fill]                                  |     66(+4) |          23(+0) |      825(-4) |
-| [toolchain]/[misc]                      |     25(+0) |          12(+0) |      300(+0) |
-| [toolchain]/libc.a                      |    414(+0) |        2264(+0) |    93308(+0) |
-| [toolchain]/libgcc.a                    |      0(+0) |           0(+0) |     8780(+0) |
-| [toolchain]/libstdc++.a                 |     44(+0) |          24(+0) |    10981(+0) |
-| mbed-ntp-client/libfreertos-coreSNTP.a  |      0(+0) |           0(+0) |     2887(+0) |
-| mbed-ntp-client/libmbed-ntp-client.a    |    316(+0) |           0(+0) |     1302(+0) |
-| mbed-os/CMakeFiles                      |  10489(+4) |         500(+0) |   42599(+28) |
-| mbed-os/connectivity                    |   2602(+0) |         143(+0) |  66428(+142) |
-| mbed-os/platform                        |     16(+0) |           0(+0) |      464(+0) |
-| Subtotals                               |  17602(+8) |        2976(+0) | 240961(+166) |
-Total Static RAM memory (zeroed + initialized): 20578(+8) bytes
+| Source                                  |  Zeroed RAM | Initialized RAM |        Flash |
+|-----------------------------------------|-------------|-----------------|--------------|
+| CMakeFiles/mbed-cli-network-example.dir |    3630(+0) |          10(+0) |    13087(+0) |
+| [fill]                                  |      66(+4) |          23(+0) |      825(-4) |
+| [toolchain]/[misc]                      |      25(+0) |          12(+0) |      300(+0) |
+| [toolchain]/libc.a                      |     414(+0) |        2264(+0) |    93308(+0) |
+| [toolchain]/libgcc.a                    |       0(+0) |           0(+0) |     8780(+0) |
+| [toolchain]/libstdc++.a                 |      44(+0) |          24(+0) |    10981(+0) |
+| mbed-ntp-client/libfreertos-coreSNTP.a  |       0(+0) |           0(+0) |     2887(+0) |
+| mbed-ntp-client/libmbed-ntp-client.a    |     316(+0) |           0(+0) |     1302(+0) |
+| mbed-os/CMakeFiles                      |   10489(+4) |         500(+0) |   42599(+28) |
+| mbed-os/connectivity                    | 27152(-224) |         143(+0) |  66428(+142) |
+| mbed-os/platform                        |      16(+0) |           0(+0) |      464(+0) |
+| Subtotals                               | 42152(-216) |        2976(+0) | 240961(+166) |
+Total Static RAM memory (zeroed + initialized): 45128(-216) bytes
 Total Flash memory (code + RAM initializers): 243937(+166) bytes
 
 ROM Bank IROM1: 243937(+166)/524288 bytes used, 46.5% (+0.0%) used
 RAM Bank IRAM1: 20568(+8)/32768 bytes used, 62.8% (+0.0%) used
-RAM Bank IRAM2: 10(+0)/32768 bytes used, 0.0% (+0.0%) used
+RAM Bank IRAM2: 24560(-224)/32768 bytes used, 75.0% (-0.7%) used
 """
     assert result == expected_result
 

@@ -311,9 +311,6 @@ class MemapParser:
         output_section_types = defaultdict(lambda: OutputSectionType.UNKNOWN)
 
         for input_sec in map_file.input_sections:
-            if input_sec.output_section == ".AHBSRAM_bss":
-                print("Got here")
-
             if ".heap" in input_sec.output_section or ".stack" in input_sec.output_section:
                 # Ignore Mbed OS heap and stack sections, do not include in the totals as they often cover all remaining
                 # free space in a target and do not indicate actual used, statically allocated memory.
