@@ -33,9 +33,9 @@ static int baud_rate = 0;
 
 SPIName spi_get_peripheral_name(PinName mosi, PinName miso, PinName sclk)
 {
-    uint32_t spi_mosi = pinmap_peripheral(mosi, PinMap_SPI_MOSI);
-    uint32_t spi_miso = pinmap_peripheral(miso, PinMap_SPI_MISO);
-    uint32_t spi_sclk = pinmap_peripheral(sclk, PinMap_SPI_SCLK);
+    uint32_t spi_mosi = pinmap_peripheral(mosi, PinMap_SPI_MOSI, "SPI_MOSI");
+    uint32_t spi_miso = pinmap_peripheral(miso, PinMap_SPI_MISO, "SPI_MISO");
+    uint32_t spi_sclk = pinmap_peripheral(sclk, PinMap_SPI_SCLK, "SPI_SCLK");
     uint32_t spi_data = pinmap_merge(spi_mosi, spi_miso);
 
     SPIName spi_instance = pinmap_merge(spi_sclk, spi_data);
@@ -83,10 +83,10 @@ static void _spi_init_direct(spi_t *obj, const spi_pinmap_t *pinmap)
 void spi_init(spi_t *obj, PinName mosi, PinName miso, PinName sclk, PinName ssel)
 {
     // determine the SPI to use
-    uint32_t spi_mosi = pinmap_peripheral(mosi, PinMap_SPI_MOSI);
-    uint32_t spi_miso = pinmap_peripheral(miso, PinMap_SPI_MISO);
-    uint32_t spi_sclk = pinmap_peripheral(sclk, PinMap_SPI_SCLK);
-    uint32_t spi_ssel = pinmap_peripheral(ssel, PinMap_SPI_SSEL);
+    uint32_t spi_mosi = pinmap_peripheral(mosi, PinMap_SPI_MOSI, "SPI_MOSI");
+    uint32_t spi_miso = pinmap_peripheral(miso, PinMap_SPI_MISO, "SPI_MISO");
+    uint32_t spi_sclk = pinmap_peripheral(sclk, PinMap_SPI_SCLK, "SPI_SCLK");
+    uint32_t spi_ssel = pinmap_peripheral(ssel, PinMap_SPI_SSEL, "SPI_SSEL");
     uint32_t spi_data = pinmap_merge(spi_mosi, spi_miso);
     uint32_t spi_cntl = pinmap_merge(spi_sclk, spi_ssel);
 

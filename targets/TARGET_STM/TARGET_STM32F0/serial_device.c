@@ -731,8 +731,8 @@ void serial_set_flow_control(serial_t *obj, FlowControl type, PinName rxflow, Pi
     struct serial_s *obj_s = SERIAL_S(obj);
 
     // Checked used UART name (UART_1, UART_2, ...)
-    UARTName uart_rts = (UARTName)pinmap_peripheral(rxflow, PinMap_UART_RTS);
-    UARTName uart_cts = (UARTName)pinmap_peripheral(txflow, PinMap_UART_CTS);
+    UARTName uart_rts = (UARTName)pinmap_peripheral(rxflow, PinMap_UART_RTS, "UART_RTS");
+    UARTName uart_cts = (UARTName)pinmap_peripheral(txflow, PinMap_UART_CTS, "UART_CTS");
     if (((UARTName)pinmap_merge(uart_rts, obj_s->uart) == (UARTName)NC) || ((UARTName)pinmap_merge(uart_cts, obj_s->uart) == (UARTName)NC)) {
         MBED_ASSERT(0);
         return;

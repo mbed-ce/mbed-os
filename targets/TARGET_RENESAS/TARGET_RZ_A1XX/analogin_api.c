@@ -36,7 +36,7 @@ static volatile uint16_t *ADCDR[] = {
 };
 
 void analogin_init(analogin_t *obj, PinName pin) {
-    obj->adc = (ADCName)pinmap_peripheral(pin, PinMap_ADC);
+    obj->adc = (ADCName)pinmap_peripheral(pin, PinMap_ADC, "ADC");
     MBED_ASSERT(obj->adc != (ADCName)NC);
 
     CPGSTBCR3 &= ~(1 << 1);

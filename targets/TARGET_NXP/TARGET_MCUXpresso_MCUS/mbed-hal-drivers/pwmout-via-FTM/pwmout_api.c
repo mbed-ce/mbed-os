@@ -85,7 +85,7 @@ static void _pwmout_init_direct(pwmout_t *obj, const PinMap *pinmap)
 
 void pwmout_init(pwmout_t *obj, PinName pin)
 {
-    int peripheral = (int)pinmap_peripheral(pin, PinMap_PWM);
+    int peripheral = (int)pinmap_peripheral(pin, PinMap_PWM, "PWM");
     int function = (int)pinmap_find_function(pin, PinMap_PWM);
 
     const PinMap static_pinmap = {pin, peripheral, function};

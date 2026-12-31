@@ -58,8 +58,8 @@ extern void CAN_CLR_INT_PENDING_ONLY_BIT(CAN_T *tCAN, uint32_t u32MsgNum);
  
 void can_init_freq(can_t *obj, PinName rd, PinName td, int hz)
 {
-    uint32_t can_td = (CANName)pinmap_peripheral(td, PinMap_CAN_TD);
-    uint32_t can_rd = (CANName)pinmap_peripheral(rd, PinMap_CAN_RD);
+    uint32_t can_td = (CANName)pinmap_peripheral(td, PinMap_CAN_TD, "CAN_TD");
+    uint32_t can_rd = (CANName)pinmap_peripheral(rd, PinMap_CAN_RD, "CAN_RD");
     obj->can = (CANName)pinmap_merge(can_td, can_rd);
     MBED_ASSERT((int)obj->can != NC);
     

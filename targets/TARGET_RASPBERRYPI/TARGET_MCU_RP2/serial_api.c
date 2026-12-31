@@ -51,8 +51,8 @@ void serial_init(serial_t *obj, PinName tx, PinName rx)
     ser->pin_rts = NC;
     ser->pin_cts = NC;
 
-    UARTName dev_tx = (UARTName)pinmap_peripheral(tx, PinMap_UART_TX);
-    UARTName dev_rx = (UARTName)pinmap_peripheral(rx, PinMap_UART_RX);
+    UARTName dev_tx = (UARTName)pinmap_peripheral(tx, PinMap_UART_TX, "UART_TX");
+    UARTName dev_rx = (UARTName)pinmap_peripheral(rx, PinMap_UART_RX, "UART_RX");
 
     if (dev_tx != dev_rx) {
         MBED_ERROR(MBED_MAKE_ERROR(MBED_MODULE_DRIVER_SERIAL, MBED_ERROR_CODE_UNSUPPORTED), "Invalid serial pins");

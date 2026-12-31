@@ -114,7 +114,7 @@ static void _analogin_init_direct(analogin_t *obj, const PinMap *pinmap)
 
 void analogin_init(analogin_t *obj, PinName pin)
 {
-    int peripheral = (int)pinmap_peripheral(pin, PinMap_ADC);
+    int peripheral = (int)pinmap_peripheral(pin, PinMap_ADC, "ADC");
     int function = (int)pinmap_find_function(pin, PinMap_ADC);
 
     const PinMap static_pinmap = {pin, peripheral, function};

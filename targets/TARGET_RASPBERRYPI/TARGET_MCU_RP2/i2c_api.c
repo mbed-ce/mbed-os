@@ -56,8 +56,8 @@ static unsigned int const DEFAULT_I2C_BAUDRATE = 100 * 1000; /* 100 kHz */
 void i2c_init(i2c_t *obj, PinName sda, PinName scl)
 {
     /* Verify if both pins belong to the same I2C peripheral. */
-    uint32_t const i2c_sda = pinmap_peripheral(sda, PinMap_I2C_SDA);
-    uint32_t const i2c_scl = pinmap_peripheral(scl, PinMap_I2C_SCL);
+    uint32_t const i2c_sda = pinmap_peripheral(sda, PinMap_I2C_SDA, "I2C_SDA");
+    uint32_t const i2c_scl = pinmap_peripheral(scl, PinMap_I2C_SCL, "I2C_SCL");
     const uint32_t i2c_peripheral = pinmap_merge(i2c_sda, i2c_scl);
     MBED_ASSERT(i2c_peripheral != ((uint32_t)NC));
 

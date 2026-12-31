@@ -34,9 +34,9 @@ extern void lpspi_setup_clock();
 
 SPIName spi_get_peripheral_name(PinName mosi, PinName miso, PinName sclk)
 {
-    uint32_t spi_mosi = pinmap_peripheral(mosi, PinMap_SPI_MOSI);
-    uint32_t spi_miso = pinmap_peripheral(miso, PinMap_SPI_MISO);
-    uint32_t spi_sclk = pinmap_peripheral(sclk, PinMap_SPI_SCLK);
+    uint32_t spi_mosi = pinmap_peripheral(mosi, PinMap_SPI_MOSI, "SPI_MOSI");
+    uint32_t spi_miso = pinmap_peripheral(miso, PinMap_SPI_MISO, "SPI_MISO");
+    uint32_t spi_sclk = pinmap_peripheral(sclk, PinMap_SPI_SCLK, "SPI_SCLK");
     uint32_t spi_data = pinmap_merge(spi_mosi, spi_miso);
 
     SPIName spi_instance = pinmap_merge(spi_sclk, spi_data);
@@ -47,7 +47,7 @@ void spi_init(spi_t *obj, PinName mosi, PinName miso, PinName sclk, PinName ssel
 {
     // determine the SPI to use
     SPIName spi_for_data_lines = spi_get_peripheral_name(mosi, miso, sclk);
-    uint32_t spi_ssel = pinmap_peripheral(ssel, PinMap_SPI_SSEL);
+    uint32_t spi_ssel = pinmap_peripheral(ssel, PinMap_SPI_SSEL, "SPI_SSEL");
     uint32_t spi_cntl = pinmap_merge(spi_for_data_lines, spi_ssel);
 
     obj->instance = pinmap_merge(spi_for_data_lines, spi_cntl);

@@ -103,7 +103,7 @@ static void _analogout_init_direct(dac_t *obj, const PinMap *pinmap)
 
 void analogout_init(dac_t *obj, PinName pin)
 {
-    int peripheral = (int)pinmap_peripheral(pin, PinMap_DAC);
+    int peripheral = (int)pinmap_peripheral(pin, PinMap_DAC, "DAC");
     int function = (int)pinmap_find_function(pin, PinMap_DAC);
 
     const PinMap static_pinmap = {pin, peripheral, function};

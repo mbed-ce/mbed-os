@@ -42,7 +42,7 @@ int gpio_irq_init(gpio_irq_t *obj, PinName pin, gpio_irq_handler handler, uintpt
     MBED_ASSERT(obj);
     MBED_ASSERT(pin != NC);
 
-    int irq_channel = pinmap_peripheral(pin, PinMap_IRQ);
+    int irq_channel = pinmap_peripheral(pin, PinMap_IRQ, "IRQ");
     MBED_ASSERT(irq_channel != (int)NC);
 
     const bool already_used = core_util_atomic_flag_test_and_set(&s_irq_used[irq_channel]);

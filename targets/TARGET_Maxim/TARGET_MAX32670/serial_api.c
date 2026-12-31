@@ -98,8 +98,8 @@ void uart3_handler(void) { uart_handler(objs[3]); }
 void serial_init(serial_t *obj, PinName tx, PinName rx)
 {
     // Determine which uart is associated with each pin
-    UARTName uart_tx = (UARTName)pinmap_peripheral(tx, PinMap_UART_TX);
-    UARTName uart_rx = (UARTName)pinmap_peripheral(rx, PinMap_UART_RX);
+    UARTName uart_tx = (UARTName)pinmap_peripheral(tx, PinMap_UART_TX, "UART_TX");
+    UARTName uart_rx = (UARTName)pinmap_peripheral(rx, PinMap_UART_RX, "UART_RX");
     UARTName uart = (UARTName)pinmap_merge(uart_tx, uart_rx);
 
     // Make sure that both pins are pointing to the same uart
@@ -317,7 +317,7 @@ void serial_set_flow_control(serial_t *obj, FlowControl type, PinName rxflow, Pi
 {
 
     if ((FlowControlCTS == type) || (FlowControlRTSCTS == type) || (FlowControlRTS == type) || (FlowControlRTSCTS == type)) {
-        UARTName uart_cts = (UARTName)pinmap_peripheral(txflow, PinMap_UART_CTS);
+        UARTName uart_cts = (UARTName)pinmap_peripheral(txflow, PinMap_UART_CTS, "UART_CTS");
         UARTName uart = (UARTName)pinmap_merge(uart_cts, (UARTName)obj->uart);
         // Assert pin is usable with existing uart
         MBED_ASSERT(uart != (UARTName)NC);

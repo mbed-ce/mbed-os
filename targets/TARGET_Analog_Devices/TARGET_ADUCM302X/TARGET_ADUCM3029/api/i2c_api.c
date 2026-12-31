@@ -74,8 +74,8 @@ int adi_i2c_memtype = 1;
 
 void i2c_init(i2c_t *obj, PinName sda, PinName scl)
 {
-    uint32_t        i2c_sda = pinmap_peripheral(sda, PinMap_I2C_SDA);
-    uint32_t        i2c_scl = pinmap_peripheral(scl, PinMap_I2C_SCL);
+    uint32_t        i2c_sda = pinmap_peripheral(sda, PinMap_I2C_SDA, "I2C_SDA");
+    uint32_t        i2c_scl = pinmap_peripheral(scl, PinMap_I2C_SCL, "I2C_SCL");
     ADI_I2C_HANDLE  *pI2C_Handle;
     uint32_t        *I2C_Mem;
     ADI_I2C_RESULT  I2C_Return = ADI_I2C_SUCCESS;

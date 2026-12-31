@@ -78,7 +78,7 @@ static uint32_t initializeADC( void ){
 void analogin_init(analogin_t *obj, PinName pin)
 {
     // Find ADC slot and pin from pinmap
-    const am_hal_adc_slot_chan_e adcSlot = pinmap_peripheral(pin, PinMap_ADC);
+    const am_hal_adc_slot_chan_e adcSlot = pinmap_peripheral(pin, PinMap_ADC, "ADC");
     const uint32_t pinFunction = pinmap_function(pin, PinMap_ADC);
 
     // Configure pin as an analog pin

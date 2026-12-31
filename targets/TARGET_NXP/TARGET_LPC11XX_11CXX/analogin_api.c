@@ -44,7 +44,7 @@ static inline int div_round_up(int x, int y) {
 #define ADC_RANGE    ADC_10BIT_RANGE
 
 void analogin_init(analogin_t *obj, PinName pin) {
-    obj->adc = (ADCName)pinmap_peripheral(pin, PinMap_ADC);
+    obj->adc = (ADCName)pinmap_peripheral(pin, PinMap_ADC, "ADC");
     MBED_ASSERT(obj->adc != (ADCName)NC);
     
     // Power up ADC

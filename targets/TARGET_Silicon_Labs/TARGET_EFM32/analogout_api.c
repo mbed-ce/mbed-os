@@ -40,7 +40,7 @@ static uint8_t dac_initialized = 0;
 void analogout_init(dac_t *obj, PinName pin)
 {
     /* init in-memory structure */
-    obj->dac = (DAC_TypeDef *) pinmap_peripheral(pin, PinMap_DAC);
+    obj->dac = (DAC_TypeDef *) pinmap_peripheral(pin, PinMap_DAC, "DAC");
     MBED_ASSERT((unsigned int) obj->dac != NC);
 
     obj->channel = pin_location(pin, PinMap_DAC);

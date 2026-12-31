@@ -43,7 +43,7 @@ static const uint32_t prescale_tbl[] = {
 void pwmout_init(pwmout_t *obj, PinName pin)
 {
     // Determine the pwm channel
-    PWMName pwm = (PWMName)pinmap_peripheral(pin, PinMap_PWM);
+    PWMName pwm = (PWMName)pinmap_peripheral(pin, PinMap_PWM, "PWM");
     //Assert input is valid
     MBED_ASSERT(pwm != (PWMName)NC);
     switch (pwm) {

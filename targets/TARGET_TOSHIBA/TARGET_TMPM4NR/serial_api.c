@@ -95,8 +95,8 @@ void serial_init(serial_t *obj, PinName tx, PinName rx)
     paramCG.p_instance   = TSB_CG;
     uart_clock_t prescal = {0};
 
-    UARTName uart_tx   = (UARTName)pinmap_peripheral(tx, PinMap_UART_TX);
-    UARTName uart_rx   = (UARTName)pinmap_peripheral(rx, PinMap_UART_RX);
+    UARTName uart_tx   = (UARTName)pinmap_peripheral(tx, PinMap_UART_TX, "UART_TX");
+    UARTName uart_rx   = (UARTName)pinmap_peripheral(rx, PinMap_UART_RX, "UART_RX");
     UARTName uart_name = (UARTName)pinmap_merge(uart_tx, uart_rx);
 
     MBED_ASSERT((int)uart_name != NC);
@@ -524,8 +524,8 @@ void serial_pinout_tx(PinName tx)
 // Set flow control
 void serial_set_flow_control(serial_t *obj, FlowControl type, PinName rxflow, PinName txflow)
 {
-    UARTName uart_cts = (UARTName)pinmap_peripheral(txflow, PinMap_UART_CTS);
-    UARTName uart_rts = (UARTName)pinmap_peripheral(rxflow, PinMap_UART_RTS);
+    UARTName uart_cts = (UARTName)pinmap_peripheral(txflow, PinMap_UART_CTS, "UART_CTS");
+    UARTName uart_rts = (UARTName)pinmap_peripheral(rxflow, PinMap_UART_RTS, "UART_RTS");
     UARTName uart_name = (UARTName)pinmap_merge(uart_cts, uart_rts);
 
     if (!(obj->is_using_fuart)) {

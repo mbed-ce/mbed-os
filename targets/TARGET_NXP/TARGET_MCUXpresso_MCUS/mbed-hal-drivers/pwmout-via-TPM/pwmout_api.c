@@ -32,7 +32,7 @@ extern uint32_t tpm_get_clock();
 
 void pwmout_init(pwmout_t *obj, PinName pin)
 {
-    PWMName pwm = (PWMName)pinmap_peripheral(pin, PinMap_PWM);
+    PWMName pwm = (PWMName)pinmap_peripheral(pin, PinMap_PWM, "PWM");
     MBED_ASSERT(pwm != (PWMName)NC);
 
     obj->pwm_name = pwm;

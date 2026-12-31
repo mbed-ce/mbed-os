@@ -58,8 +58,8 @@ void i2c_init(i2c_t *obj, PinName sda, PinName scl)
     struct i2c_s *obj_s = I2C_S(obj);
     MBED_ASSERT(obj_s != NULL);
 
-    I2CName i2c_sda  = (I2CName)pinmap_peripheral(sda, PinMap_I2C_SDA);
-    I2CName i2c_scl  = (I2CName)pinmap_peripheral(scl, PinMap_I2C_SCL);
+    I2CName i2c_sda  = (I2CName)pinmap_peripheral(sda, PinMap_I2C_SDA, "I2C_SDA");
+    I2CName i2c_scl  = (I2CName)pinmap_peripheral(scl, PinMap_I2C_SCL, "I2C_SCL");
     I2CName i2c_name = (I2CName)pinmap_merge(i2c_sda, i2c_scl);
 
     MBED_ASSERT((int)i2c_name != NC);

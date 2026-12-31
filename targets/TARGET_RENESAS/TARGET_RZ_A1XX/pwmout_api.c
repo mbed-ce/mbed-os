@@ -142,7 +142,7 @@ static int32_t  mtu2_period_ch[5] = {1, 1, 1, 1, 1};
 void pwmout_init(pwmout_t *obj, PinName pin)
 {
     // determine the channel
-    PWMName pwm = (PWMName)pinmap_peripheral(pin, PinMap_PWM);
+    PWMName pwm = (PWMName)pinmap_peripheral(pin, PinMap_PWM, "PWM");
     MBED_ASSERT(pwm != (PWMName)NC);
 
     if (pwm >= MTU2_PWM_OFFSET) {

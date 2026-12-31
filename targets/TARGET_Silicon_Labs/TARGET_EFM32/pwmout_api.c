@@ -165,7 +165,7 @@ void pwmout_enable(pwmout_t *obj, uint8_t enable)
 
 void pwmout_init(pwmout_t *obj, PinName pin)
 {
-    obj->channel = (PWMName) pinmap_peripheral(pin, PinMap_PWM);
+    obj->channel = (PWMName) pinmap_peripheral(pin, PinMap_PWM, "PWM");
     obj->pin = pin;
     MBED_ASSERT(obj->channel != (PWMName) NC);
 

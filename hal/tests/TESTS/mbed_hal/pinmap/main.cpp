@@ -110,8 +110,31 @@ void pinmap_validation()
     }
 }
 
+// For targets supporting standard pin name definitions, we can compute a target-specific pin name
+// using the LED or BUTTON defines.
+#ifdef LED1
+#define TEST_PIN_NAME LED1
+#elif defined(BUTTON1)
+#define TEST_PIN_NAME BUTTON1
+#else
+#warning Need manual definition of a target pin for this test
+#endif
+
+#ifdef TEST_PIN_NAME
+// Test that the string name of a specific pin is equal to its preprocessor name.
+void pinmap_pin_name_to_string() {
+    const PinName testPinName = TEST_PIN_NAME;
+    char const * expectedString = MBED_STRINGIFY(TEST_PIN_NAME);
+
+    char pinNameString[MBED_MAX_PIN_NAME_STRING_LEN + 1];
+    TEST_ASSERT_TRUE(pin_get_string_name(testPinName, pinNameString));
+    TEST_ASSERT_EQUAL_STRING(expectedString, pinNameString);
+}
+#endif
+
 Case cases[] = {
-    Case("pinmap - validation", pinmap_validation)
+    Case("pinmap - validation", pinmap_validation),
+    Case("pinmap - pin name to string", pinmap_pin_name_to_string)
 };
 
 utest::v1::status_t greentea_test_setup(const size_t number_of_cases)

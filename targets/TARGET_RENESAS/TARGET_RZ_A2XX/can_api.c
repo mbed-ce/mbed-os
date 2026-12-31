@@ -676,8 +676,8 @@ void can_init(can_t *obj, PinName rd, PinName td)
 void can_init_freq(can_t *obj, PinName rd, PinName td, int hz)
 {
     /* determine the CAN to use */
-    uint32_t can_rx = pinmap_peripheral(rd, PinMap_CAN_RD);
-    uint32_t can_tx = pinmap_peripheral(td, PinMap_CAN_TD);
+    uint32_t can_rx = pinmap_peripheral(rd, PinMap_CAN_RD, "CAN_RD");
+    uint32_t can_tx = pinmap_peripheral(td, PinMap_CAN_TD, "CAN_TD");
     obj->ch = pinmap_merge(can_tx, can_rx);
     MBED_ASSERT((int)obj->ch != NC);
 

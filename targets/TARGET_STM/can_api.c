@@ -309,8 +309,8 @@ void can_init_direct(can_t *obj, const can_pinmap_t *pinmap)
 
 void can_init_freq(can_t *obj, PinName rd, PinName td, int hz, int data_hz)
 {
-    CANName can_rd = (CANName)pinmap_peripheral(rd, PinMap_CAN_RD);
-    CANName can_td = (CANName)pinmap_peripheral(td, PinMap_CAN_TD);
+    CANName can_rd = (CANName)pinmap_peripheral(rd, PinMap_CAN_RD, "CAN_RD");
+    CANName can_td = (CANName)pinmap_peripheral(td, PinMap_CAN_TD, "CAN_TD");
     int peripheral = (int) pinmap_merge(can_rd, can_td);
 
     int function_rd = (int)pinmap_find_function(rd, PinMap_CAN_RD);
@@ -1055,8 +1055,8 @@ void can_init_direct(can_t *obj, const can_pinmap_t *pinmap)
 
 void can_init_freq(can_t *obj, PinName rd, PinName td, int hz)
 {
-    CANName can_rd = (CANName)pinmap_peripheral(rd, PinMap_CAN_RD);
-    CANName can_td = (CANName)pinmap_peripheral(td, PinMap_CAN_TD);
+    CANName can_rd = (CANName)pinmap_peripheral(rd, PinMap_CAN_RD, "CAN_RD");
+    CANName can_td = (CANName)pinmap_peripheral(td, PinMap_CAN_TD, "CAN_TD");
     int peripheral = (int) pinmap_merge(can_rd, can_td);
 
     int function_rd = (int)pinmap_find_function(rd, PinMap_CAN_RD);

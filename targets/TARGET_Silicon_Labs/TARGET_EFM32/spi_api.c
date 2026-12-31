@@ -138,10 +138,10 @@ static void usart_init(spi_t *obj, uint32_t baudrate, USART_Databits_TypeDef dat
 
 void spi_preinit(spi_t *obj, PinName mosi, PinName miso, PinName clk, PinName cs)
 {
-    SPIName spi_mosi = (SPIName) pinmap_peripheral(mosi, PinMap_SPI_MOSI);
-    SPIName spi_miso = (SPIName) pinmap_peripheral(miso, PinMap_SPI_MISO);
-    SPIName spi_clk = (SPIName) pinmap_peripheral(clk, PinMap_SPI_CLK);
-    SPIName spi_cs = (SPIName) pinmap_peripheral(cs, PinMap_SPI_CS);
+    SPIName spi_mosi = (SPIName) pinmap_peripheral(mosi, PinMap_SPI_MOSI, "SPI_MOSI");
+    SPIName spi_miso = (SPIName) pinmap_peripheral(miso, PinMap_SPI_MISO, "SPI_MISO");
+    SPIName spi_clk = (SPIName) pinmap_peripheral(clk, PinMap_SPI_CLK, "SPI_CLK");
+    SPIName spi_cs = (SPIName) pinmap_peripheral(cs, PinMap_SPI_CS, "SPI_CS");
     SPIName spi_data = (SPIName) pinmap_merge(spi_mosi, spi_miso);
     SPIName spi_ctrl = (SPIName) pinmap_merge(spi_clk, spi_cs);
 

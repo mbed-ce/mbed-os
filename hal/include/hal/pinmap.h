@@ -47,7 +47,40 @@ typedef struct {
 void pin_function(PinName pin, int function);
 void pin_mode(PinName pin, PinMode mode);
 
-uint32_t pinmap_peripheral(PinName pin, const PinMap *map);
+#ifndef MBED_MAX_PIN_NAME_STRING_LEN
+/// Maximum length, in characters, of a pin name returned by pin_get_string_name().
+/// The target may override this value by defining this macro in its PinNames.h (or an included header).
+#define MBED_MAX_PIN_NAME_STRING_LEN 6
+#endif
+
+/**
+ * @brief Get the string name of a pin, i.e. the literal name of the enum constant for this PinName
+ * 
+ * @param pin PinName to operate on
+ * @param name String name, with null terminator, is returned here. This buffer must be guaranteed by the caller to be 
+ *     at least (MBED_MAX_PIN_NAME_STRING_LEN + 1) bytes long.
+ *
+ * @note This function is not required to detect all possible invalid PinNames for the target. Passing an invalid
+ *     PinName could result in a nonsense pin string being returned, or the function returning false.
+ *     
+ * @return True if successful, false if not. Reasons for failure could include the function not being implemented
+ *     by the target layer or the passed PinName being invalid.
+ */
+bool pin_get_string_name(PinName pin, char* name);
+
+/**
+ * @brief Find a peripheral within \c map that maps to \c pin.
+ *
+ * If no mapping is found, a fatal error with an informative message is printed.
+ *
+ * @param pin Pin being mapped
+ * @param map Pin map (as a zero-terminated array of pin mapping entries)
+ * @param map_name Name of the pin map, e.g "I2C_SDA" or "UART_TX"
+ *
+ * @return Peripheral name matching this pin, or NC if \c pin is NC.
+ */
+uint32_t pinmap_peripheral(PinName pin, const PinMap *map, char const * map_name);
+
 uint32_t pinmap_function(PinName pin, const PinMap *map);
 uint32_t pinmap_merge(uint32_t a, uint32_t b);
 void     pinmap_pinout(PinName pin, const PinMap *map);

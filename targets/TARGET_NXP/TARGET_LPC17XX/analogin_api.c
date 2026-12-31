@@ -65,7 +65,7 @@ void analogin_init(analogin_t *obj, PinName pin) {
     PinMap pinmap;
     pinmap.pin = pin;
     pinmap.function = pinmap_find_function(pin, PinMap_ADC);
-    pinmap.peripheral = pinmap_peripheral(pin, PinMap_ADC);
+    pinmap.peripheral = pinmap_peripheral(pin, PinMap_ADC, "ADC");
     MBED_ASSERT(pinmap.peripheral != NC);
 
     analogin_init_direct(obj, &pinmap);

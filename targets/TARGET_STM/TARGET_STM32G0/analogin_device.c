@@ -102,10 +102,10 @@ void analogin_init(analogin_t *obj, PinName pin)
     int function;
 
     if ((pin < 0xF0) || (pin >= 0x100)) {
-        peripheral = (int)pinmap_peripheral(pin, PinMap_ADC);
+        peripheral = (int)pinmap_peripheral(pin, PinMap_ADC, "ADC");
         function = (int)pinmap_find_function(pin, PinMap_ADC);
     } else {
-        peripheral = (int)pinmap_peripheral(pin, PinMap_ADC_Internal);
+        peripheral = (int)pinmap_peripheral(pin, PinMap_ADC_Internal, "ADC_Internal");
         function = (int)pinmap_find_function(pin, PinMap_ADC_Internal);
     }
 

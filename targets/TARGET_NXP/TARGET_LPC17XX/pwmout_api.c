@@ -87,7 +87,7 @@ void pwmout_init(pwmout_t *obj, PinName pin)
     PinMap pinmap;
     pinmap.pin = pin;
     pinmap.function = pinmap_find_function(pin, PinMap_PWM);
-    pinmap.peripheral = pinmap_peripheral(pin, PinMap_PWM);
+    pinmap.peripheral = pinmap_peripheral(pin, PinMap_PWM, "PWM");
     MBED_ASSERT(pinmap.peripheral != NC);
 
     pwmout_init_direct(obj, &pinmap);

@@ -78,8 +78,8 @@ static uint32_t fill_serial_object(struct serial_s *serial_obj, PinName tx,
     }
 
     uart_peripheral = (UARTName)pinmap_merge(
-                                         pinmap_peripheral(tx, PinMap_UART_TX),
-                                         pinmap_peripheral(rx, PinMap_UART_RX));
+                                         pinmap_peripheral(tx, PinMap_UART_TX, "UART_TX"),
+                                         pinmap_peripheral(rx, PinMap_UART_RX, "UART_RX"));
 
     switch (uart_peripheral) {
 #ifdef ARM_UART0

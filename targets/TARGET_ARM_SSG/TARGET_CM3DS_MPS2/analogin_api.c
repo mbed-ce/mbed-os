@@ -101,7 +101,7 @@ static spi_t adc_spi;
 void analogin_init(analogin_t *obj, PinName pin)
 {
     uint16_t control_register = NORMAL_CONTROL_REGISTER;
-    uint32_t channel_number = pinmap_peripheral(pin, PinMap_ADC);
+    uint32_t channel_number = pinmap_peripheral(pin, PinMap_ADC, "ADC");
 
     if (channel_number == (uint32_t)NC) {
         error("pin %d is not connected to the ADC", pin);

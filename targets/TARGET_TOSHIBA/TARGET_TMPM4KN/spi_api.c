@@ -60,8 +60,8 @@ static const PinMap PinMap_SPI_SLAVE_SSEL[] = {
 void spi_init(spi_t *obj, PinName mosi, PinName miso, PinName sclk, PinName ssel)
 {
     // Check pin parameters
-    SPIName spi_mosi = (SPIName)pinmap_peripheral(mosi, PinMap_SPI_MOSI);
-    SPIName spi_miso = (SPIName)pinmap_peripheral(miso, PinMap_SPI_MISO);
+    SPIName spi_mosi = (SPIName)pinmap_peripheral(mosi, PinMap_SPI_MOSI, "SPI_MOSI");
+    SPIName spi_miso = (SPIName)pinmap_peripheral(miso, PinMap_SPI_MISO, "SPI_MISO");
     obj->module = (SPIName)pinmap_merge(spi_mosi, spi_miso);
 
     MBED_ASSERT((int)obj->module != NC);

@@ -33,7 +33,7 @@ void analogout_init(dac_t *obj, PinName pin)
     DAC_ChannelConfTypeDef sConfig = {0};
 
     // Get the peripheral name from the pin and assign it to the object
-    obj->dac = (DACName)pinmap_peripheral(pin, PinMap_DAC);
+    obj->dac = (DACName)pinmap_peripheral(pin, PinMap_DAC, "DAC");
     MBED_ASSERT(obj->dac != (DACName)NC);
 
     // Get the pin function and assign the used channel to the object

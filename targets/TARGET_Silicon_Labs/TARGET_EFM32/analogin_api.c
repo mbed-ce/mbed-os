@@ -39,7 +39,7 @@ void analogin_init(analogin_t *obj, PinName pin)
     static uint8_t adc_initialized = 0;
 
     /* Init structure */
-    obj->adc = (ADC_TypeDef *) pinmap_peripheral(pin, PinMap_ADC);
+    obj->adc = (ADC_TypeDef *) pinmap_peripheral(pin, PinMap_ADC, "ADC");
     MBED_ASSERT((unsigned int) obj->adc != NC);
 
     obj->channel = pin_location(pin, PinMap_ADC);

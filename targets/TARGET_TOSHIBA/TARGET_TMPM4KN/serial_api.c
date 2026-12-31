@@ -68,8 +68,8 @@ void serial_init(serial_t *obj, PinName tx, PinName rx)
     paramCG.p_instance   = TSB_CG;
     uart_clock_t prescal = {0};
 
-    UARTName uart_tx   = (UARTName)pinmap_peripheral(tx, PinMap_UART_TX);
-    UARTName uart_rx   = (UARTName)pinmap_peripheral(rx, PinMap_UART_RX);
+    UARTName uart_tx   = (UARTName)pinmap_peripheral(tx, PinMap_UART_TX, "UART_TX");
+    UARTName uart_rx   = (UARTName)pinmap_peripheral(rx, PinMap_UART_RX, "UART_RX");
     UARTName uart_name = (UARTName)pinmap_merge(uart_tx, uart_rx);
 
     MBED_ASSERT((int)uart_name != NC);

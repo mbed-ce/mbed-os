@@ -310,8 +310,8 @@ void can_init_freq(can_t *obj, PinName rd, PinName td, int hz) {
     pinmap.td_pin = td;
 
     // Determine peripheral associated with these pins
-    CANName can_rd = (CANName)pinmap_peripheral(rd, PinMap_CAN_RD);
-    CANName can_td = (CANName)pinmap_peripheral(td, PinMap_CAN_TD);
+    CANName can_rd = (CANName)pinmap_peripheral(rd, PinMap_CAN_RD, "CAN_RD");
+    CANName can_td = (CANName)pinmap_peripheral(td, PinMap_CAN_TD, "CAN_TD");
     pinmap.peripheral = pinmap_merge(can_rd, can_td);
     MBED_ASSERT((int)pinmap.peripheral != NC);
 

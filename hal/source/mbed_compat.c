@@ -22,6 +22,13 @@
 #include "reset_reason_api.h"
 #include "mbed_toolchain.h"
 
+MBED_WEAK bool pin_get_string_name(PinName pin, char* name) {
+    (void)pin;
+    (void)name;
+    // Not implemented
+    return false;
+}
+
 // To be re-implemented in the target layer if required
 MBED_WEAK void gpio_free(gpio_t *obj)
 {

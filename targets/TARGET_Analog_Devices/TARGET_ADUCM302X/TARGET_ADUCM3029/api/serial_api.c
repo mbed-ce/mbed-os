@@ -201,8 +201,8 @@ void serial_format(serial_t *obj, int data_bits, SerialParity parity, int stop_b
 
 void serial_init(serial_t *obj, PinName tx, PinName rx)
 {
-    uint32_t uart_tx = pinmap_peripheral(tx, PinMap_UART_TX);
-    uint32_t uart_rx = pinmap_peripheral(rx, PinMap_UART_RX);
+    uint32_t uart_tx = pinmap_peripheral(tx, PinMap_UART_TX, "UART_TX");
+    uint32_t uart_rx = pinmap_peripheral(rx, PinMap_UART_RX, "UART_RX");
 
     obj->index = pinmap_merge(uart_tx, uart_rx);
     MBED_ASSERT((int)obj->index != NC);

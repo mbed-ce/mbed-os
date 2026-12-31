@@ -144,7 +144,7 @@ void INT21_IRQHandler(void)
 int gpio_irq_init(gpio_irq_t *obj, PinName pin, gpio_irq_handler handler, uintptr_t context)
 {
     // Get gpio interrupt ID
-    obj->irq_id = pinmap_peripheral(pin, PinMap_GPIO_IRQ);
+    obj->irq_id = pinmap_peripheral(pin, PinMap_GPIO_IRQ, "GPIO_IRQ");
     core_util_critical_section_enter();
     // Get GPIO port and pin num
     obj->port    = (PortName)PIN_PORT(pin);

@@ -41,8 +41,8 @@ void can_init(can_t *obj, PinName rd, PinName td)
 
 void can_init_freq(can_t *obj, PinName rd, PinName td, int hz)
 {
-    CANName can_rd = (CANName)pinmap_peripheral(rd, PinMap_CAN_RX);
-    CANName can_td = (CANName)pinmap_peripheral(td, PinMap_CAN_TX);
+    CANName can_rd = (CANName)pinmap_peripheral(rd, PinMap_CAN_RX, "CAN_RX");
+    CANName can_td = (CANName)pinmap_peripheral(td, PinMap_CAN_TX, "CAN_TX");
     obj->instance = (CAN_TypeDef *)pinmap_merge(can_rd, can_td);
 
     CMU_Clock_TypeDef cmuClock_number;

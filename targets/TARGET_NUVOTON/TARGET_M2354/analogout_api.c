@@ -40,7 +40,7 @@ static const struct nu_modinit_s dac_modinit_tab[] = {
 
 void analogout_init(dac_t *obj, PinName pin)
 {   
-    obj->dac = (DACName) pinmap_peripheral(pin, PinMap_DAC);
+    obj->dac = (DACName) pinmap_peripheral(pin, PinMap_DAC, "DAC");
     MBED_ASSERT(obj->dac != (DACName) NC);
 
     const struct nu_modinit_s *modinit = get_modinit(obj->dac, dac_modinit_tab);

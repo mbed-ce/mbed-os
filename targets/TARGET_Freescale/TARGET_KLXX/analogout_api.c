@@ -24,7 +24,7 @@
 #define RANGE_12BIT     0xFFF
 
 void analogout_init(dac_t *obj, PinName pin) {
-    obj->dac = (DACName)pinmap_peripheral(pin, PinMap_DAC);
+    obj->dac = (DACName)pinmap_peripheral(pin, PinMap_DAC, "DAC");
     MBED_ASSERT(obj->dac != (DACName)NC);
 
     SIM->SCGC6 |= SIM_SCGC6_DAC0_MASK;

@@ -30,8 +30,8 @@ static volatile bool g_tx_irq_enabled[UART_COUNT] = {};
 
 static int channel_from_pin(PinName tx, PinName rx)
 {
-    int tx_peri = pinmap_peripheral(tx, PinMap_UART_TX);
-    int rx_peri = pinmap_peripheral(rx, PinMap_UART_RX);
+    int tx_peri = pinmap_peripheral(tx, PinMap_UART_TX, "UART_TX");
+    int rx_peri = pinmap_peripheral(rx, PinMap_UART_RX, "UART_RX");
     int merged  = pinmap_merge(tx_peri, rx_peri);
     if (merged == NC) {
         return -1;
@@ -79,8 +79,8 @@ void serial_init(serial_t *obj, PinName tx, PinName rx)
     MBED_ASSERT(obj);
     MBED_ASSERT(tx != NC && rx != NC);
 
-    uint32_t uart_tx = pinmap_peripheral(tx, PinMap_UART_TX);
-    uint32_t uart_rx = pinmap_peripheral(rx, PinMap_UART_RX);
+    uint32_t uart_tx = pinmap_peripheral(tx, PinMap_UART_TX, "UART_TX");
+    uint32_t uart_rx = pinmap_peripheral(rx, PinMap_UART_RX, "UART_RX");
     uint32_t peripheral = (int)pinmap_merge(uart_tx, uart_rx);
 
     int channel = channel_from_pin(tx, rx);
@@ -116,7 +116,7 @@ void serial_init(serial_t *obj, PinName tx, PinName rx)
     if ((tx == CONSOLE_TX) || (rx == CONSOLE_RX)) {
         stdio_config = true;
     } else {
-        if (peripheral == pinmap_peripheral(CONSOLE_TX, PinMap_UART_TX)) {
+        if (peripheral == pinmap_peripheral(CONSOLE_TX, PinMap_UART_TX, "UART_TX")) {
             error("Error: new serial object is using same UART as STDIO");
         }
     }

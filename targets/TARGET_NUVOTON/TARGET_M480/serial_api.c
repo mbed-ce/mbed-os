@@ -220,8 +220,8 @@ void serial_init(serial_t *obj, PinName tx, PinName rx)
     mbed_sdk_init();
 
     // Determine which UART_x the pins are used for
-    uint32_t uart_tx = pinmap_peripheral(tx, PinMap_UART_TX);
-    uint32_t uart_rx = pinmap_peripheral(rx, PinMap_UART_RX);
+    uint32_t uart_tx = pinmap_peripheral(tx, PinMap_UART_TX, "UART_TX");
+    uint32_t uart_rx = pinmap_peripheral(rx, PinMap_UART_RX, "UART_RX");
     // Get the peripheral name (UART_x) from the pins and assign it to the object
     obj->serial.uart = (UARTName) pinmap_merge(uart_tx, uart_rx);
     MBED_ASSERT((int)obj->serial.uart != NC);
@@ -409,7 +409,7 @@ void serial_set_flow_control(serial_t *obj, FlowControl type, PinName rxflow, Pi
 
     if (rxflow != NC) {
         // Check if RTS pin matches.
-        uint32_t uart_rts = pinmap_peripheral(rxflow, PinMap_UART_RTS);
+        uint32_t uart_rts = pinmap_peripheral(rxflow, PinMap_UART_RTS, "UART_RTS");
         MBED_ASSERT(uart_rts == obj->serial.uart);
         // Enable the pin for RTS function
         pinmap_pinout(rxflow, PinMap_UART_RTS);
@@ -440,7 +440,7 @@ void serial_set_flow_control(serial_t *obj, FlowControl type, PinName rxflow, Pi
      * RTS code above, we still configure CTS. */
     if (txflow != NC) {
         // Check if CTS pin matches.
-        uint32_t uart_cts = pinmap_peripheral(txflow, PinMap_UART_CTS);
+        uint32_t uart_cts = pinmap_peripheral(txflow, PinMap_UART_CTS, "UART_CTS");
         MBED_ASSERT(uart_cts == obj->serial.uart);
         // Enable the pin for CTS function
         pinmap_pinout(txflow, PinMap_UART_CTS);

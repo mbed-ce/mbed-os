@@ -200,8 +200,8 @@ static void _serial_init_direct(serial_t *obj, const serial_pinmap_t *pinmap)
 
 void serial_init(serial_t *obj, PinName tx, PinName rx)
 {
-    uint32_t uart_tx = pinmap_peripheral(tx, PinMap_UART_TX);
-    uint32_t uart_rx = pinmap_peripheral(rx, PinMap_UART_RX);
+    uint32_t uart_tx = pinmap_peripheral(tx, PinMap_UART_TX, "UART_TX");
+    uint32_t uart_rx = pinmap_peripheral(rx, PinMap_UART_RX, "UART_RX");
 
     int peripheral = (int)pinmap_merge(uart_tx, uart_rx);
 
@@ -214,7 +214,7 @@ void serial_init(serial_t *obj, PinName tx, PinName rx)
     if ((tx == CONSOLE_TX) || (rx == CONSOLE_RX)) {
         stdio_config = true;
     } else {
-        if (uart_tx == pinmap_peripheral(CONSOLE_TX, PinMap_UART_TX)) {
+        if (uart_tx == pinmap_peripheral(CONSOLE_TX, PinMap_UART_TX, "UART_TX")) {
             error("Error: new serial object is using same UART as STDIO");
         }
     }

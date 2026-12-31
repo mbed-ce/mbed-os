@@ -51,7 +51,7 @@ static inline int dac_read(dac_t *obj)
 
 void analogout_init(dac_t *obj, PinName pin)
 {
-    DACName dac_name = (DACName)pinmap_peripheral(pin, PinMap_DAC);
+    DACName dac_name = (DACName)pinmap_peripheral(pin, PinMap_DAC, "DAC");
 
     MBED_ASSERT(dac_name != (DACName)NC);
 

@@ -87,7 +87,7 @@ void pwmout_init(pwmout_t *obj, PinName pin)
     MBED_ASSERT(obj != NULL);
 
     // Find PWM module from pinmap
-    const PWMName pwmName = pinmap_peripheral(pin, PinMap_PWM_OUT);
+    const PWMName pwmName = pinmap_peripheral(pin, PinMap_PWM_OUT, "PWM_OUT");
 
     /* Populate PWM object with values. */
     memset(obj, 0, sizeof(pwmout_t));

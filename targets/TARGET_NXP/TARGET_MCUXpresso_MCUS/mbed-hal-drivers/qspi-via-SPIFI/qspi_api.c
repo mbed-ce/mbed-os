@@ -43,12 +43,12 @@ qspi_status_t qspi_init(qspi_t *obj, PinName io0, PinName io1, PinName io2, PinN
 {
     spifi_config_t config = {0};
 
-    uint32_t qspiio0name = pinmap_peripheral(io0, PinMap_QSPI_DATA0);
-    uint32_t qspiio1name = pinmap_peripheral(io1, PinMap_QSPI_DATA1);
-    uint32_t qspiio2name = pinmap_peripheral(io2, PinMap_QSPI_DATA2);
-    uint32_t qspiio3name = pinmap_peripheral(io3, PinMap_QSPI_DATA3);
-    uint32_t qspiclkname = pinmap_peripheral(sclk, PinMap_QSPI_SCLK);
-    uint32_t qspisselname = pinmap_peripheral(ssel, PinMap_QSPI_SSEL);
+    uint32_t qspiio0name = pinmap_peripheral(io0, PinMap_QSPI_DATA0, "QSPI_DATA0");
+    uint32_t qspiio1name = pinmap_peripheral(io1, PinMap_QSPI_DATA1, "QSPI_DATA1");
+    uint32_t qspiio2name = pinmap_peripheral(io2, PinMap_QSPI_DATA2, "QSPI_DATA2");
+    uint32_t qspiio3name = pinmap_peripheral(io3, PinMap_QSPI_DATA3, "QSPI_DATA3");
+    uint32_t qspiclkname = pinmap_peripheral(sclk, PinMap_QSPI_SCLK, "QSPI_SCLK");
+    uint32_t qspisselname = pinmap_peripheral(ssel, PinMap_QSPI_SSEL, "QSPI_SSEL");
 
     uint32_t qspi_data_first = pinmap_merge(qspiio0name, qspiio1name);
     uint32_t qspi_data_second = pinmap_merge(qspiio2name, qspiio3name);

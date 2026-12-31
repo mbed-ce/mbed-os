@@ -63,16 +63,16 @@ int analog_spi_inited = 0;
 
 void analogin_init(analogin_t *obj, PinName pin) {
     
-    obj->adc = (ADCName)pinmap_peripheral(pin, PinMap_ADC);
+    obj->adc = (ADCName)pinmap_peripheral(pin, PinMap_ADC, "ADC");
   MBED_ASSERT(obj->adc != (ADCName)NC);
   obj->pin = pin;
     obj->pin_number = pin-600;
     obj->address = (0x0000 | (pin-600));
     
-    SPIName adc_mosi = (SPIName)pinmap_peripheral(ADC_MOSI, PinMap_SPI_MOSI);
-  SPIName adc_miso = (SPIName)pinmap_peripheral(ADC_MISO, PinMap_SPI_MISO);
-  SPIName adc_sclk = (SPIName)pinmap_peripheral(ADC_SCLK, PinMap_SPI_SCLK);
-  SPIName adc_ssel = (SPIName)pinmap_peripheral(ADC_SSEL, PinMap_SPI_SSEL);
+    SPIName adc_mosi = (SPIName)pinmap_peripheral(ADC_MOSI, PinMap_SPI_MOSI, "SPI_MOSI");
+  SPIName adc_miso = (SPIName)pinmap_peripheral(ADC_MISO, PinMap_SPI_MISO, "SPI_MISO");
+  SPIName adc_sclk = (SPIName)pinmap_peripheral(ADC_SCLK, PinMap_SPI_SCLK, "SPI_SCLK");
+  SPIName adc_ssel = (SPIName)pinmap_peripheral(ADC_SSEL, PinMap_SPI_SSEL, "SPI_SSEL");
   SPIName adc_data = (SPIName)pinmap_merge(adc_mosi, adc_miso);
   SPIName adc_cntl = (SPIName)pinmap_merge(adc_sclk, adc_ssel);
   obj->adc_spi = (MPS2_SSP_TypeDef*)pinmap_merge(adc_data, adc_cntl);

@@ -63,7 +63,7 @@ static void pwmout_config(pwmout_t *obj, int start);
 
 void pwmout_init(pwmout_t *obj, PinName pin)
 {
-    obj->pwm = (PWMName) pinmap_peripheral(pin, PinMap_PWM);
+    obj->pwm = (PWMName) pinmap_peripheral(pin, PinMap_PWM, "PWM");
     MBED_ASSERT((int) obj->pwm != NC);
 
     const struct nu_modinit_s *modinit = get_modinit(obj->pwm, pwm_modinit_tab);

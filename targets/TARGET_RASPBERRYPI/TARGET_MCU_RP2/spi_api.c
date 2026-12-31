@@ -38,9 +38,9 @@ static unsigned int const SPI_MASTER_DEFAULT_BITRATE = 1000 * 1000; /* 1 MHz */
  ******************************************************************************/
 
 SPIName spi_get_peripheral_name(PinName mosi, PinName miso, PinName sclk) {
-    SPIName spi_mosi = (SPIName)pinmap_peripheral(mosi, PinMap_SPI_MOSI);
-    SPIName spi_miso = (SPIName)pinmap_peripheral(miso, PinMap_SPI_MISO);
-    SPIName spi_sclk = (SPIName)pinmap_peripheral(sclk, PinMap_SPI_SCLK);
+    SPIName spi_mosi = (SPIName)pinmap_peripheral(mosi, PinMap_SPI_MOSI, "SPI_MOSI");
+    SPIName spi_miso = (SPIName)pinmap_peripheral(miso, PinMap_SPI_MISO, "SPI_MISO");
+    SPIName spi_sclk = (SPIName)pinmap_peripheral(sclk, PinMap_SPI_SCLK, "SPI_SCLK");
 
     return pinmap_merge(pinmap_merge(spi_mosi, spi_miso), spi_sclk);
 }
@@ -50,7 +50,7 @@ void spi_init(spi_t *obj, PinName mosi, PinName miso, PinName sclk, PinName ssel
     /* Check if all pins do in fact belong to the same SPI module. */
     const SPIName spi_other_pins = spi_get_peripheral_name(mosi, miso, sclk);
     if (ssel != NC) {
-        const SPIName spi_ssel = (SPIName)pinmap_peripheral(ssel, PinMap_SPI_SSEL);
+        const SPIName spi_ssel = (SPIName)pinmap_peripheral(ssel, PinMap_SPI_SSEL, "SPI_SSEL");
         pinmap_merge(spi_ssel, spi_other_pins);
     }
 

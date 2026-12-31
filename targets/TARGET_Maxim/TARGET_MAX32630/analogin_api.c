@@ -46,7 +46,7 @@ static int initialized = 0;
 void analogin_init(analogin_t *obj, PinName pin)
 {
     // Make sure pin is an analog pin we can use for ADC
-    MBED_ASSERT((ADCName)pinmap_peripheral(pin, PinMap_ADC) != (ADCName)NC);
+    MBED_ASSERT((ADCName)pinmap_peripheral(pin, PinMap_ADC, "ADC") != (ADCName)NC);
 
     // Set the object pointer and channel encoding
     obj->adc = MXC_ADC;

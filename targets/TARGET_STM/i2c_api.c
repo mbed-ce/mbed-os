@@ -719,8 +719,8 @@ static void _i2c_init_direct(i2c_t *obj, const i2c_pinmap_t *pinmap)
 
 void i2c_init(i2c_t *obj, PinName sda, PinName scl)
 {
-    uint32_t i2c_sda = pinmap_peripheral(sda, PinMap_I2C_SDA);
-    uint32_t i2c_scl = pinmap_peripheral(scl, PinMap_I2C_SCL);
+    uint32_t i2c_sda = pinmap_peripheral(sda, PinMap_I2C_SDA, "I2C_SDA");
+    uint32_t i2c_scl = pinmap_peripheral(scl, PinMap_I2C_SCL, "I2C_SCL");
 
     int peripheral = (int)pinmap_merge(i2c_sda, i2c_scl);
 

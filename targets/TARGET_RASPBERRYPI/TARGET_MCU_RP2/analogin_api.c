@@ -29,7 +29,7 @@ static float    const ADC_CONVERSION_FACTOR = 1.0f / (1 << 16);
 void analogin_init(analogin_t *obj, PinName pin)
 {
     /* Make sure pin is an analog pin we can use for ADC */
-    MBED_ASSERT((ADCName)pinmap_peripheral(pin, PinMap_ADC) != (ADCName)NC);
+    MBED_ASSERT((ADCName)pinmap_peripheral(pin, PinMap_ADC, "ADC") != (ADCName)NC);
 
     static bool is_adc_initialized = false;
     /* Initialize the ADC the first time it is being used,

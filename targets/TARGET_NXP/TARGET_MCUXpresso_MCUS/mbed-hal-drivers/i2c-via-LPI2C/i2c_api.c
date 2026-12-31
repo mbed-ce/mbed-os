@@ -33,8 +33,8 @@ void pin_mode_opendrain(PinName pin, bool enable);
 
 void i2c_init(i2c_t *obj, PinName sda, PinName scl)
 {
-    uint32_t i2c_sda = pinmap_peripheral(sda, PinMap_I2C_SDA);
-    uint32_t i2c_scl = pinmap_peripheral(scl, PinMap_I2C_SCL);
+    uint32_t i2c_sda = pinmap_peripheral(sda, PinMap_I2C_SDA, "I2C_SDA");
+    uint32_t i2c_scl = pinmap_peripheral(scl, PinMap_I2C_SCL, "I2C_SCL");
     obj->i2c.instance = pinmap_merge(i2c_sda, i2c_scl);
 
     MBED_ASSERT((int)obj->i2c.instance != NC);

@@ -71,10 +71,10 @@ static uint32_t spi_fill_object(spi_t *obj, PinName mosi, PinName miso,
                                 PinName sclk, PinName ssel)
 {
     /* Determine the SPI to use */
-    uint32_t spi_mosi = pinmap_peripheral(mosi, PinMap_SPI_MOSI);
-    uint32_t spi_miso = pinmap_peripheral(miso, PinMap_SPI_MISO);
-    uint32_t spi_sclk = pinmap_peripheral(sclk, PinMap_SPI_SCLK);
-    uint32_t spi_ssel = pinmap_peripheral(ssel, PinMap_SPI_SSEL);
+    uint32_t spi_mosi = pinmap_peripheral(mosi, PinMap_SPI_MOSI, "SPI_MOSI");
+    uint32_t spi_miso = pinmap_peripheral(miso, PinMap_SPI_MISO, "SPI_MISO");
+    uint32_t spi_sclk = pinmap_peripheral(sclk, PinMap_SPI_SCLK, "SPI_SCLK");
+    uint32_t spi_ssel = pinmap_peripheral(ssel, PinMap_SPI_SSEL, "SPI_SSEL");
     uint32_t spi_data = pinmap_merge(spi_mosi, spi_miso);
     uint32_t spi_cntl = pinmap_merge(spi_sclk, spi_ssel);
     uint32_t spi_index = pinmap_merge(spi_data, spi_cntl);

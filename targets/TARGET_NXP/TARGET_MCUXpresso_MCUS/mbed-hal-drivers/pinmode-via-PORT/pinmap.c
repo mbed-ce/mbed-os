@@ -19,6 +19,9 @@
 #include "mbed_error.h"
 #include "fsl_port.h"
 
+#include <stdio.h>
+#include <inttypes.h>
+
 /* Array of PORT peripheral base address. */
 static PORT_Type *const port_addrs[] = PORT_BASE_PTRS;
 
@@ -76,4 +79,15 @@ void pin_mode(PinName pin, PinMode mode)
 #endif
 
     base->PCR[pinName] = reg;
+}
+
+bool pin_get_string_name(PinName pin, char* name) {
+    uint32_t instance = pin >> GPIO_PORT_SHIFT;
+    uint8_t pinNum = pin & 0xFF;
+
+    char portChar = 'A' + instance;
+
+    snprintf(name, MBED_MAX_PIN_NAME_STRING_LEN + 1,
+        "PT%c%" PRIu8, portChar, pinNum);
+    return true;
 }

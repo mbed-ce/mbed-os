@@ -99,7 +99,7 @@ static struct nu_eadc_extsmpt eadc_extsmpt_arr[] = {
 
 void analogin_init(analogin_t *obj, PinName pin)
 {
-    obj->adc = (ADCName) pinmap_peripheral(pin, PinMap_ADC);
+    obj->adc = (ADCName) pinmap_peripheral(pin, PinMap_ADC, "ADC");
     MBED_ASSERT(obj->adc != (ADCName) NC);
 
     const struct nu_modinit_s *modinit = get_modinit(obj->adc, adc_modinit_tab);

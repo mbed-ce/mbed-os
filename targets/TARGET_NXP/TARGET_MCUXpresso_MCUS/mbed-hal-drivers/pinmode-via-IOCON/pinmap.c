@@ -20,6 +20,9 @@
 #include "fsl_common.h"
 #include "PeripheralNames.h"
 
+#include <stdio.h>
+#include <inttypes.h>
+
 void pin_function(PinName pin, int function)
 {
     MBED_ASSERT(pin != (PinName)NC);
@@ -79,3 +82,12 @@ void pin_mode(PinName pin, PinMode mode)
 
     IOCON->PIO[port_number][pin_number] = reg;
 }
+
+bool pin_get_string_name(PinName pin, char* name) {
+    uint32_t pin_number = pin & 0x1F;
+    uint8_t port_number = pin / 32;
+    snprintf(name, MBED_MAX_PIN_NAME_STRING_LEN + 1,
+        "P%" PRIu32 "_%" PRIu8, pin_number, port_number);
+    return true;
+}
+

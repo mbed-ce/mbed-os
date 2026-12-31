@@ -31,7 +31,7 @@ static ADC_Type *const adc_addrs[] = ADC_BASE_PTRS;
 
 void analogin_init(analogin_t *obj, PinName pin)
 {
-    obj->adc = (ADCName)pinmap_peripheral(pin, PinMap_ADC);
+    obj->adc = (ADCName)pinmap_peripheral(pin, PinMap_ADC, "ADC");
     MBED_ASSERT(obj->adc != (ADCName)NC);
 
     uint32_t instance = obj->adc >> ADC_INSTANCE_SHIFT;

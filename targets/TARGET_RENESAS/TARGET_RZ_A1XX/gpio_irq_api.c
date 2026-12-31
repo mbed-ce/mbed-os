@@ -116,7 +116,7 @@ int gpio_irq_init(gpio_irq_t *obj, PinName pin, gpio_irq_handler handler, uintpt
     int shift;
     if (pin == NC) return -1;
 
-    obj->ch = pinmap_peripheral(pin, PinMap_IRQ);
+    obj->ch = pinmap_peripheral(pin, PinMap_IRQ, "IRQ");
     obj->pin = (int)pin ;
     obj->port = (int)context ;
 

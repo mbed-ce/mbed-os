@@ -27,7 +27,7 @@ static float pwm_clock;
 void pwmout_init(pwmout_t *obj, PinName pin)
 {
     // determine the channel
-    PWMName pwm = (PWMName)pinmap_peripheral(pin, PinMap_PWM);
+    PWMName pwm = (PWMName)pinmap_peripheral(pin, PinMap_PWM, "PWM");
     MBED_ASSERT(pwm != (PWMName)NC);
 
     uint32_t clkdiv = 0;

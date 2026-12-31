@@ -38,8 +38,8 @@ serial_t stdio_uart;
 void serial_init(serial_t *obj, PinName tx, PinName rx)
 {
     /* Determine the UART to use */
-    UARTName uart_tx = (UARTName)pinmap_peripheral(tx, PinMap_UART_TX);
-    UARTName uart_rx = (UARTName)pinmap_peripheral(rx, PinMap_UART_RX);
+    UARTName uart_tx = (UARTName)pinmap_peripheral(tx, PinMap_UART_TX, "UART_TX");
+    UARTName uart_rx = (UARTName)pinmap_peripheral(rx, PinMap_UART_RX, "UART_RX");
     UARTName uart = (UARTName)pinmap_merge(uart_tx, uart_rx);
     if (uart == (UARTName)NC) {
         error("Serial pinout mapping failed");

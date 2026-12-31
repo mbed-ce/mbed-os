@@ -43,7 +43,7 @@ static const PinMap PinMap_ADC[] = {
 void analogin_init(analogin_t *obj, PinName pin)
 {
     // Check that pin belong to ADC module
-    obj->adc = (ADCName)pinmap_peripheral(pin, PinMap_ADC);
+    obj->adc = (ADCName)pinmap_peripheral(pin, PinMap_ADC, "ADC");
 
     MBED_ASSERT(obj->adc != (ADCName)NC);
 

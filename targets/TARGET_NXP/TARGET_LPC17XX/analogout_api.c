@@ -37,7 +37,7 @@ void analogout_init(dac_t *obj, PinName pin) {
     PinMap pinmap;
     pinmap.pin = pin;
     pinmap.function = pinmap_find_function(pin, PinMap_DAC);
-    pinmap.peripheral = pinmap_peripheral(pin, PinMap_DAC);
+    pinmap.peripheral = pinmap_peripheral(pin, PinMap_DAC, "DAC");
     MBED_ASSERT(pinmap.peripheral != NC);
 
     analogout_init_direct(obj, &pinmap);

@@ -218,9 +218,9 @@ static const struct nu_modinit_s spi_modinit_tab[] = {
 };
 
 SPIName spi_get_peripheral_name(PinName mosi, PinName miso, PinName sclk) {
-    SPIName spi_mosi = (SPIName)pinmap_peripheral(mosi, PinMap_SPI_MOSI);
-    SPIName spi_miso = (SPIName)pinmap_peripheral(miso, PinMap_SPI_MISO);
-    SPIName spi_sclk = (SPIName)pinmap_peripheral(sclk, PinMap_SPI_SCLK);
+    SPIName spi_mosi = (SPIName)pinmap_peripheral(mosi, PinMap_SPI_MOSI, "SPI_MOSI");
+    SPIName spi_miso = (SPIName)pinmap_peripheral(miso, PinMap_SPI_MISO, "SPI_MISO");
+    SPIName spi_sclk = (SPIName)pinmap_peripheral(sclk, PinMap_SPI_SCLK, "SPI_SCLK");
 
     SPIName spi_data = (SPIName)pinmap_merge(spi_mosi, spi_miso);
     SPIName spi_per = (SPIName)pinmap_merge(spi_data, spi_sclk);
@@ -268,10 +268,10 @@ void spi_get_capabilities(PinName ssel, bool slave, spi_capabilities_t *cap) {
 void spi_init(spi_t *obj, PinName mosi, PinName miso, PinName sclk, PinName ssel)
 {
     // Determine which SPI_x the pins are used for
-    uint32_t spi_mosi = pinmap_peripheral(mosi, PinMap_SPI_MOSI);
-    uint32_t spi_miso = pinmap_peripheral(miso, PinMap_SPI_MISO);
-    uint32_t spi_sclk = pinmap_peripheral(sclk, PinMap_SPI_SCLK);
-    uint32_t spi_ssel = pinmap_peripheral(ssel, PinMap_SPI_SSEL);
+    uint32_t spi_mosi = pinmap_peripheral(mosi, PinMap_SPI_MOSI, "SPI_MOSI");
+    uint32_t spi_miso = pinmap_peripheral(miso, PinMap_SPI_MISO, "SPI_MISO");
+    uint32_t spi_sclk = pinmap_peripheral(sclk, PinMap_SPI_SCLK, "SPI_SCLK");
+    uint32_t spi_ssel = pinmap_peripheral(ssel, PinMap_SPI_SSEL, "SPI_SSEL");
     uint32_t spi_data = pinmap_merge(spi_mosi, spi_miso);
     uint32_t spi_cntl = pinmap_merge(spi_sclk, spi_ssel);
     obj->spi.spi = (SPIName) pinmap_merge(spi_data, spi_cntl);

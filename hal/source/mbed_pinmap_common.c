@@ -65,7 +65,7 @@ uint32_t pinmap_find_peripheral(PinName pin, const PinMap *map)
     return (uint32_t)NC;
 }
 
-uint32_t pinmap_peripheral(PinName pin, const PinMap *map)
+uint32_t pinmap_peripheral(PinName pin, const PinMap *map, char const * map_name)
 {
     uint32_t peripheral = (uint32_t)NC;
 
@@ -74,7 +74,20 @@ uint32_t pinmap_peripheral(PinName pin, const PinMap *map)
     }
     peripheral = pinmap_find_peripheral(pin, map);
     if ((uint32_t)NC == peripheral) { // no mapping available
-        MBED_ERROR1(MBED_MAKE_ERROR(MBED_MODULE_PLATFORM, MBED_ERROR_CODE_PINMAP_INVALID), "pinmap not found for peripheral", pin);
+
+        // Make error message, using the pin name if available
+        char errorMsg[128];
+        char pinNameString[MBED_MAX_PIN_NAME_STRING_LEN + 1];
+        if (pin_get_string_name(pin, pinNameString)) {
+            snprintf(errorMsg, sizeof(errorMsg), "Pin mapping not found for %s as %s",
+                pinNameString, map_name);
+        }
+        else {
+            snprintf(errorMsg, sizeof(errorMsg), "Pin mapping not found for pin (enum value %d) as %s",
+                (int)pin, map_name);
+        }
+
+        MBED_ERROR1(MBED_MAKE_ERROR(MBED_MODULE_PLATFORM, MBED_ERROR_CODE_PINMAP_INVALID), errorMsg, pin);
     }
     return peripheral;
 }

@@ -71,8 +71,8 @@ void serial_init(serial_t *obj, PinName tx, PinName rx)
 {
     int is_stdio_uart = 0;
 
-    UARTName uart_tx = (UARTName)pinmap_peripheral(tx, PinMap_UART_TX);
-    UARTName uart_rx = (UARTName)pinmap_peripheral(rx, PinMap_UART_RX);
+    UARTName uart_tx = (UARTName)pinmap_peripheral(tx, PinMap_UART_TX, "UART_TX");
+    UARTName uart_rx = (UARTName)pinmap_peripheral(rx, PinMap_UART_RX, "UART_RX");
     UARTName uart_name = (UARTName)pinmap_merge(uart_tx, uart_rx);
     MBED_ASSERT((int)uart_name != NC);
 
@@ -518,7 +518,7 @@ void serial_pinout_tx(PinName tx)
 // Set flow control, Just support CTS
 void serial_set_flow_control(serial_t *obj, FlowControl type, PinName rxflow, PinName txflow)
 {
-    UARTName uart_rts = (UARTName)pinmap_peripheral(rxflow, PinMap_UART_RTS);
+    UARTName uart_rts = (UARTName)pinmap_peripheral(rxflow, PinMap_UART_RTS, "UART_RTS");
     UARTName uart_cts;
 
     // SERIAL_5 & SERIAL_3 have same CTS pin (PA7), only function register is different (4 & 2).
@@ -527,7 +527,7 @@ void serial_set_flow_control(serial_t *obj, FlowControl type, PinName rxflow, Pi
     if (obj->index == SERIAL_5) {
         uart_cts = (UARTName)pinmap_peripheral(txflow, &PinMap_UART_CTS[5]);
     } else {
-        uart_cts = (UARTName)pinmap_peripheral(txflow, PinMap_UART_CTS);
+        uart_cts = (UARTName)pinmap_peripheral(txflow, PinMap_UART_CTS, "UART_CTS");
     }
     UARTName uart_name = (UARTName)pinmap_merge(uart_cts, uart_rts);
 

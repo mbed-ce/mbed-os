@@ -32,7 +32,7 @@ static const volatile struct st_gpt32e *GPT32E[] = {
 void pwmout_init(pwmout_t *obj, PinName pin)
 {
     // determine the channel
-    PWMName index = (PWMName)pinmap_peripheral(pin, PinMap_PWM);
+    PWMName index = (PWMName)pinmap_peripheral(pin, PinMap_PWM, "PWM");
     MBED_ASSERT(index != (PWMName)NC);
 
     CPG.STBCR3.BIT.MSTP30 = 0;

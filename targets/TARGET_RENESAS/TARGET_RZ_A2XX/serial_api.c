@@ -98,8 +98,8 @@ void serial_init(serial_t *obj, PinName tx, PinName rx)
     volatile uint8_t dummy_buf;
     int is_stdio_uart = 0;
     // determine the UART to use
-    uint32_t uart_tx = pinmap_peripheral(tx, PinMap_UART_TX);
-    uint32_t uart_rx = pinmap_peripheral(rx, PinMap_UART_RX);
+    uint32_t uart_tx = pinmap_peripheral(tx, PinMap_UART_TX, "UART_TX");
+    uint32_t uart_rx = pinmap_peripheral(rx, PinMap_UART_RX, "UART_RX");
     uint32_t ch_no = pinmap_merge(uart_tx, uart_rx);
 
 #if defined(PRINTF_NOT_USE)

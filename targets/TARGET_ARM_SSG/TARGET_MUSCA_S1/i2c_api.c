@@ -48,8 +48,8 @@ void i2c_init(i2c_t *obj, PinName sda, PinName scl)
     enum i2c_ip6510_error_t ret;
 
     /* Determine the I2C to use */
-    I2CName i2c_sda = (I2CName)pinmap_peripheral(sda, PinMap_I2C_SDA);
-    I2CName i2c_scl = (I2CName)pinmap_peripheral(scl, PinMap_I2C_SCL);
+    I2CName i2c_sda = (I2CName)pinmap_peripheral(sda, PinMap_I2C_SDA, "I2C_SDA");
+    I2CName i2c_scl = (I2CName)pinmap_peripheral(scl, PinMap_I2C_SCL, "I2C_SCL");
     I2CName i2c = (I2CName)pinmap_merge(i2c_sda, i2c_scl);
     if (i2c == (I2CName)NC) {
         error("I2C pinout mapping failed, invalid pins.");
