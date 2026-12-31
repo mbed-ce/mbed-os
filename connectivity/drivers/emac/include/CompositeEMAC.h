@@ -482,6 +482,9 @@ protected:
     // Last duplex that the link was brought up at. Owned by the PHY task.
     std::optional<Duplex> lastDuplex;
 
+    // Our current MAC address
+    MACAddress ourMacAddr;
+
     // Multicast subscribe information
     MACAddress mcastMacs[MBED_CONF_NSAPI_EMAC_MAX_MCAST_SUBSCRIBES];
 

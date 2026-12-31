@@ -23,6 +23,8 @@
 
 #include <algorithm>
 
+#include "mbed_error.h"
+
 #define TRACE_GROUP "CEMAC"
 
 // Flags for the MAC thread
@@ -36,11 +38,17 @@ namespace mbed {
     CompositeEMAC::PHYDriver * get_eth_phy_driver();
 
     void CompositeEMAC::reAddMulticastMacs() {
-        for(size_t macIdx = 0; macIdx < numSubscribedMcastMacs; ++macIdx) {
-            if(mac.addMcastMAC(mcastMacs[macIdx]) != ErrCode::SUCCESS) {
-                tr_err("addMcastMAC() failed!");
+        if(numSubscribedMcastMacs >= MBED_CONF_NSAPI_EMAC_MAX_MCAST_SUBSCRIBES) {
+            set_all_multicast(true);
+        }
+        else {
+            for(size_t macIdx = 0; macIdx < numSubscribedMcastMacs; ++macIdx) {
+                if(mac.addMcastMAC(mcastMacs[macIdx]) != ErrCode::SUCCESS) {
+                    tr_err("addMcastMAC() failed!");
+                }
             }
         }
+
     }
 
     void CompositeEMAC::rxISR() {
@@ -100,18 +108,19 @@ namespace mbed {
                 // We also need to do the DMA because deinitializing the MAC often wipes away the DMA configuration.
                 if (quirks.duplexChangeRequiresReinit && lastDuplex.has_value() && *lastDuplex != duplex) {
                     if(txDMA.deinit() != ErrCode::SUCCESS || rxDMA.deinit() != ErrCode::SUCCESS) {
-                        tr_err("power_down(): Failed to disable DMA");
-                        return;
+                        MBED_ERROR(MBED_MAKE_ERROR(MBED_MODULE_DRIVER_ETHERNET, MBED_ERROR_CODE_NOT_READY), "power_down(): Failed to disable DMA");
                     }
                     if(mac.deinit() != ErrCode::SUCCESS) {
-                        tr_err("power_down(): Failed to disable MAC");
+                        MBED_ERROR(MBED_MAKE_ERROR(MBED_MODULE_DRIVER_ETHERNET, MBED_ERROR_CODE_NOT_READY), "power_down(): Failed to disable MAC");
                     }
                     if(mac.init() != ErrCode::SUCCESS) {
-                        tr_err("power_up(): Failed to init MAC!");
+                        MBED_ERROR(MBED_MAKE_ERROR(MBED_MODULE_DRIVER_ETHERNET, MBED_ERROR_CODE_NOT_READY), "power_up(): Failed to init MAC!");
+                        return;
                     }
                     if(txDMA.init() != ErrCode::SUCCESS || rxDMA.init() != ErrCode::SUCCESS) {
-                        tr_err("power_up(): Failed to init DMA!");
+                        MBED_ERROR(MBED_MAKE_ERROR(MBED_MODULE_DRIVER_ETHERNET, MBED_ERROR_CODE_NOT_READY), "power_up(): Failed to init DMA!");
                     }
+                    mac.setOwnMACAddr(ourMacAddr);
                     reAddMulticastMacs();
                 }
 
@@ -207,9 +216,8 @@ namespace mbed {
             return;
         }
 
-        MACAddress macAddr;
-        memcpy(macAddr.data(), addr, MAC_ADDR_SIZE);
-        mac.setOwnMACAddr(macAddr);
+        memcpy(ourMacAddr.data(), addr, MAC_ADDR_SIZE);
+        mac.setOwnMACAddr(ourMacAddr);
     }
 
     bool CompositeEMAC::link_out(emac_mem_buf_t *buf)
