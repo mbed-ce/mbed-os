@@ -82,6 +82,14 @@ void pin_mode(PinName pin, PinMode mode)
 }
 
 bool pin_get_string_name(PinName pin, char* name) {
+#if DEVICE_ANALOGOUT
+    // Handle DAC0_OUT which is a one-off special pin on many Kinetis devices
+    if (pin == DAC0_OUT && DAC0_OUT == 0xFEFE) {
+        strncpy(name, "DAC0_OUT", sizeof(name));
+        return true;
+    }
+#endif
+
     uint32_t instance = pin >> GPIO_PORT_SHIFT;
     uint8_t pinNum = pin & 0xFF;
 

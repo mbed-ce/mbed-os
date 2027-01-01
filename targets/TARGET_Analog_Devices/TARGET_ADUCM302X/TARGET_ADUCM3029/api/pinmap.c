@@ -45,6 +45,9 @@
 #include "PinNames.h"
 #include "adi_gpio.h"
 
+#include <stdio.h>
+#include <inttypes.h>
+
 void pin_function(PinName pin, int function)
 {
     // pin is composed of port and pin

@@ -22,6 +22,9 @@
 #include "cyhal_gpio.h"
 #include "cyhal_utils.h"
 
+#include <stdio.h>
+#include <inttypes.h>
+
 void pin_function(PinName pin, int function)
 {
     if (pin != NC) {
@@ -65,4 +68,12 @@ void pin_mode(PinName pin, PinMode mode)
                 break;
         }
     }
+}
+
+bool pin_get_string_name(PinName pin, char* name) {
+    const uint8_t pin_number = CYHAL_GET_PORT(pin);
+    const uint8_t port_number = CYHAL_GET_PIN(pin);
+    snprintf(name, MBED_MAX_PIN_NAME_STRING_LEN + 1,
+        "P%" PRIu8 "_%" PRIu8, pin_number, port_number);
+    return true;
 }

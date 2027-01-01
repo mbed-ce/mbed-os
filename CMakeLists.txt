@@ -318,6 +318,15 @@ if(NOT MBED_IS_NATIVE_BUILD)
     endif()
     mbed_create_distro(${MBED_OS_CORE_LIB_NAME} ${MBED_TARGET_CMAKE_NAME} mbed-core-flags mbed-core-sources)
 
+    # For the core library only, disable this warning as it can be a little complainy
+    # (complains not about memory safety but rather that it's possible for a format string buffer
+    # to run out of space given certain integer sizes)
+    include(CheckCompilerFlag)
+    check_compiler_flag(CXX -Wno-format-truncation MBED_CXX_SUPPORTS_WNO_FORMAT_TRUNCATION)
+    if(MBED_CXX_SUPPORTS_WNO_FORMAT_TRUNCATION)
+        target_compile_options(${MBED_OS_CORE_LIB_NAME} PRIVATE -Wno-format-truncation)
+    endif()
+
     # Set up the linker script and hook it up to the top-level OS target
     mbed_setup_linker_script(${MBED_OS_CORE_LIB_NAME} ${CMAKE_CURRENT_BINARY_DIR}/generated-headers/mbed-target-config.h)
 

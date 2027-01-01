@@ -29,6 +29,9 @@
 #include "am_mcu_apollo.h"
 #include "objects.h"
 
+#include <stdio.h>
+#include <inttypes.h>
+
 void pin_config(PinName pin, am_hal_gpio_pincfg_t pincfg)
 {
     if (pin == (PinName)NC) {
@@ -126,4 +129,10 @@ void pin_mode(PinName pin, PinMode mode)
     }
 
     ap3_hal_gpio_pinconfig_partial(pin, bfGpioCfg, sAllowableChanges);
+}
+
+bool pin_get_string_name(PinName pin, char* name) {
+    snprintf(name, MBED_MAX_PIN_NAME_STRING_LEN + 1,
+        "IO_%d", (int)pin);
+    return true;
 }

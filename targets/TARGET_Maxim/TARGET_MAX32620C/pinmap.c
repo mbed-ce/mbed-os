@@ -36,6 +36,9 @@
 #include "objects.h"
 #include "gpio_regs.h"
 
+#include "stdio.h"
+#include "inttypes.h"
+
 void pin_function(PinName name, int function)
 {
     MBED_ASSERT(name != (PinName)NC);
@@ -78,4 +81,20 @@ void pin_mode(PinName name, PinMode mode)
 
     /* Set mode based on current direction */
     pin_dir_mode(name, direction, mode);
+}
+
+bool pin_get_string_name(PinName pin, char* name) {
+    const unsigned int port = PINNAME_TO_PORT(name);
+    const unsigned int pin_num = PINNAME_TO_PIN(name);
+
+    if (port == 0xA) {
+        snprintf(name, MBED_MAX_PIN_NAME_STRING_LEN + 1,
+         "AIN_%u", pin_num);
+    }
+    else {
+        snprintf(name, MBED_MAX_PIN_NAME_STRING_LEN + 1,
+        "P%u_%u", port, pin_num);
+    }
+
+    return true;
 }

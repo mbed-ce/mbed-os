@@ -45,6 +45,9 @@
 #include "PinNames.h"
 #include "adi_gpio.h"
 
+#include <stdio.h>
+#include <inttypes.h>
+
 void pin_function(PinName pin, int function)
 {
     // pin is composed of port and pin
@@ -100,4 +103,13 @@ void pin_mode(PinName pin, PinMode mode)
         default:
             break;
     }
+}
+
+bool pin_get_string_name(PinName pin, char* name) {
+    uint8_t port = pin >> GPIO_PORT_SHIFT;
+    uint8_t pinNum = pin & 0xFF;
+
+    snprintf(name, MBED_MAX_PIN_NAME_STRING_LEN + 1,
+        "P%" PRIu8 "_%02" PRIu8, port, pinNum);
+    return true;
 }

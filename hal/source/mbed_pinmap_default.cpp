@@ -81,7 +81,7 @@ MBED_WEAK const PinList *pinmap_gpio_restricted_pins()
 #if DEVICE_SERIAL
 MBED_WEAK const PeripheralList *pinmap_uart_restricted_peripherals()
 {
-    static const int stdio_uart = pinmap_peripheral(CONSOLE_TX, serial_tx_pinmap());
+    static const int stdio_uart = pinmap_peripheral(CONSOLE_TX, serial_tx_pinmap(), "UART_TX");
 
     static const int peripherals[] = {
         stdio_uart

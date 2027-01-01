@@ -17,6 +17,9 @@
 #include "mbed_assert.h"
 #include "pinmap.h"
 
+#include <stdio.h>
+#include <inttypes.h>
+
 void pin_function(PinName pin, int function) {
     MBED_ASSERT(pin != (PinName)NC);
 
@@ -37,4 +40,15 @@ void pin_mode(PinName pin, PinMode mode) {
 
     // pin pullup bits: [1:0] -> 11 = (0x3)
     *pin_pcr = (*pin_pcr & ~0x3) | mode;
+}
+
+bool pin_get_string_name(PinName pin, char* name) {
+    uint32_t instance = pin >> GPIO_PORT_SHIFT;
+    uint8_t pinNum = pin & 0xFF;
+
+    char portChar = 'A' + instance;
+
+    snprintf(name, MBED_MAX_PIN_NAME_STRING_LEN + 1,
+        "PT%c%" PRIu8, portChar, pinNum);
+    return true;
 }

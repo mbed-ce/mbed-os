@@ -33,6 +33,8 @@ typedef enum {
 
 #define GPIO_PORT_SHIFT 12
 
+#define MBED_MAX_PIN_NAME_STRING_LEN 8 // because of DAC0_OUT
+
 typedef enum {
     PTA0  = (0 << GPIO_PORT_SHIFT | 0 ),
     PTA1  = (0 << GPIO_PORT_SHIFT | 1 ),

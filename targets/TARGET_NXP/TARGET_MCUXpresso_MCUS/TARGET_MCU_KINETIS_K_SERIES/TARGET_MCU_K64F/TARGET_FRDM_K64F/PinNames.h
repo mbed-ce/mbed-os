@@ -29,6 +29,8 @@ extern "C" {
 /* If this macro is defined, then constexpr utility functions for pin-map seach can be used. */
 #define STATIC_PINMAP_READY 1
 
+#define MBED_MAX_PIN_NAME_STRING_LEN 8 // because of DAC0_OUT
+
 typedef enum {
     PIN_INPUT,
     PIN_OUTPUT
