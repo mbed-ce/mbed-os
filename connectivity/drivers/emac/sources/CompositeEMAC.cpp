@@ -23,6 +23,8 @@
 
 #include <algorithm>
 
+#include "mbed_error.h"
+
 #define TRACE_GROUP "CEMAC"
 
 // Flags for the MAC thread
@@ -34,6 +36,20 @@ static uint32_t THREAD_FLAG_SHUTDOWN = 1 << 3;
 namespace mbed {
     // Defined in PhyDrivers.cpp
     CompositeEMAC::PHYDriver * get_eth_phy_driver();
+
+    void CompositeEMAC::reAddMulticastMacs() {
+        if(numSubscribedMcastMacs >= MBED_CONF_NSAPI_EMAC_MAX_MCAST_SUBSCRIBES) {
+            set_all_multicast(true);
+        }
+        else {
+            for(size_t macIdx = 0; macIdx < numSubscribedMcastMacs; ++macIdx) {
+                if(mac.addMcastMAC(mcastMacs[macIdx]) != ErrCode::SUCCESS) {
+                    tr_err("addMcastMAC() failed!");
+                }
+            }
+        }
+
+    }
 
     void CompositeEMAC::rxISR() {
         // Note: Not locking mutex here as this is an ISR and should be able to run while the MAC thread is executing.
@@ -61,6 +77,11 @@ namespace mbed {
             tr_error("phyTask(): Phy failed to check link status");
         }
 
+        // Inhibit link?
+        if (test_mode_inhibit_link) {
+            phyLinkState = false;
+        }
+
         if(linkState == LinkState::UP) {
             if(!phyLinkState) {
                 tr_info("Link down");
@@ -82,7 +103,28 @@ namespace mbed {
                     return;
                 }
 
-#if MBED_TRACE_MAX_LEVEL >= TRACE_LEVEL_INFO
+                // On some EMACs (e.g. Kinetis/MIMXRT), the duplex value is locked in when the MAC is first
+                // initialized and cannot be changed later. If that quirk is enabled, deinit and reinit the MAC.
+                // We also need to do the DMA because deinitializing the MAC often wipes away the DMA configuration.
+                if (quirks.duplexChangeRequiresReinit && lastDuplex.has_value() && *lastDuplex != duplex) {
+                    if(txDMA.deinit() != ErrCode::SUCCESS || rxDMA.deinit() != ErrCode::SUCCESS) {
+                        MBED_ERROR(MBED_MAKE_ERROR(MBED_MODULE_DRIVER_ETHERNET, MBED_ERROR_CODE_NOT_READY), "power_down(): Failed to disable DMA");
+                    }
+                    if(mac.deinit() != ErrCode::SUCCESS) {
+                        MBED_ERROR(MBED_MAKE_ERROR(MBED_MODULE_DRIVER_ETHERNET, MBED_ERROR_CODE_NOT_READY), "power_down(): Failed to disable MAC");
+                    }
+                    if(mac.init() != ErrCode::SUCCESS) {
+                        MBED_ERROR(MBED_MAKE_ERROR(MBED_MODULE_DRIVER_ETHERNET, MBED_ERROR_CODE_NOT_READY), "power_up(): Failed to init MAC!");
+                        return;
+                    }
+                    if(txDMA.init() != ErrCode::SUCCESS || rxDMA.init() != ErrCode::SUCCESS) {
+                        MBED_ERROR(MBED_MAKE_ERROR(MBED_MODULE_DRIVER_ETHERNET, MBED_ERROR_CODE_NOT_READY), "power_up(): Failed to init DMA!");
+                    }
+                    mac.setOwnMACAddr(ourMacAddr);
+                    reAddMulticastMacs();
+                }
+
+#if MBED_CONF_MBED_TRACE_ENABLE && MBED_TRACE_MAX_LEVEL >= TRACE_LEVEL_INFO
                 char const * speedStr;
                 if(speed == LinkSpeed::LINK_10MBIT) {
                     speedStr = "10Mbps";
@@ -101,7 +143,7 @@ namespace mbed {
                 if(mac.enable(speed, duplex) != ErrCode::SUCCESS) {
                     tr_error("phyTask(): Mac failed to enable");
                 }
-
+                lastDuplex = duplex;
                 linkStateCallback(true);
             }
         }
@@ -174,9 +216,8 @@ namespace mbed {
             return;
         }
 
-        MACAddress macAddr;
-        memcpy(macAddr.data(), addr, MAC_ADDR_SIZE);
-        mac.setOwnMACAddr(macAddr);
+        memcpy(ourMacAddr.data(), addr, MAC_ADDR_SIZE);
+        mac.setOwnMACAddr(ourMacAddr);
     }
 
     bool CompositeEMAC::link_out(emac_mem_buf_t *buf)
@@ -371,11 +412,7 @@ namespace mbed {
             tr_err("clearMcastFilter() failed!");
             return;
         }
-        for(size_t macIdx = 0; macIdx < numSubscribedMcastMacs; ++macIdx) {
-            if(mac.addMcastMAC(mcastMacs[macIdx]) != ErrCode::SUCCESS) {
-                tr_err("addMcastMAC() failed!");
-            }
-        }
+        reAddMulticastMacs();
     }
 
     void CompositeEMAC::set_all_multicast(bool all) {

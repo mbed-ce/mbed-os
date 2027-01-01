@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2013 - 2014, Freescale Semiconductor, Inc.
+ * SPDX-License-Identifier: BSD-3-Clause
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without modification,

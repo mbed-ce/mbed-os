@@ -39,7 +39,6 @@ target_sources(mbed-mcu-mimxrt105x_6x INTERFACE
     mbed-mcux-sdk/drivers/pwm/fsl_pwm.c
     mbed-mcux-sdk/drivers/edma/fsl_edma.c
     mbed-mcux-sdk/drivers/dmamux/fsl_dmamux.c
-    mbed-mcux-sdk/drivers/enet/fsl_enet.c
     mbed-mcux-sdk/drivers/flexspi/fsl_flexspi.c
     mbed-mcux-sdk/drivers/flexspi/fsl_flexspi_edma.c
     mbed-mcux-sdk/drivers/wdog01/fsl_wdog.c
@@ -68,7 +67,6 @@ target_include_directories(mbed-mcu-mimxrt105x_6x
         mbed-mcux-sdk/drivers/pwm
         mbed-mcux-sdk/drivers/edma
         mbed-mcux-sdk/drivers/dmamux
-        mbed-mcux-sdk/drivers/enet
         mbed-mcux-sdk/drivers/flexspi
         mbed-mcux-sdk/drivers/xbara
         mbed-mcux-sdk/drivers/wdog01

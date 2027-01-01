@@ -16,10 +16,12 @@ A message that notes the main changes in the update.
 - All Kinetis K-series and KWx1-series targets gained support for DMA SPI transfers. This used to only be implemented for K64F-based targets.
 - Kinetis K-series targets gained support for open-drain I/O pins
 - Flash API is now supported on Teensy4.0/4.1
+- KSZ8081 and DP83825 Ethernet PHYs now supported by new PHY driver system
 - LPC546xx:
   - An error will now be generated if you try to use the same Flexcomm instance for two different peripherals (e.g. use FC0 as both UART and SPI)
   - `spi_get_capabilities()` is now supported
   - SPI pins are now tri-stated when an SPI is destroyed
+- Kinetis K6x and MIMXRT105x now use a new, written-from-scratch CompositeEMAC-based zero-copy Ethernet driver. This provides better performance and better memory efficiency, and the new driver has much better support for features like multicast and being able to be powered off and on again.
 
 ### Changed
 - All MCUX SDK drivers for all NXP devices have been updated to the latest version

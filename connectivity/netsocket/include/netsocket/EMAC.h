@@ -193,6 +193,19 @@ public:
      * @param mem_mngr Pointer to memory manager
      */
     virtual void set_memory_manager(EMACMemoryManager &mem_mngr) = 0;
+
+    /**
+     * @brief Function used in testing only. Allows inhibiting the link and making it appear down.
+     *
+     * @param inhibit True to inhibit link reporting and pretend the link is down
+     *
+     * @return True if supported, false if not supported and inhibiting not performed.
+     */
+    virtual bool test_mode_set_inhibit_link(bool inhibit)
+    {
+        (void)inhibit;
+        return false;
+    }
 };
 
 #endif  /* EMAC_H */

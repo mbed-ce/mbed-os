@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2013 - 2014, Freescale Semiconductor, Inc.
+ * SPDX-License-Identifier: BSD-3-Clause
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without modification,
@@ -38,7 +39,17 @@
  ******************************************************************************/
 static void BOARD_InitModuleClock(void)
 {
-    const clock_enet_pll_config_t config = {true, false, 1};
+    const clock_enet_pll_config_t config = {
+        true,
+        true,
+        1,
+        kCLOCK_PllClkSrc24M,
+#if TARGET_MIMXRT1060
+        true,
+        1
+#endif
+    };
+
     CLOCK_InitEnetPll(&config);
 }
 
@@ -209,7 +220,12 @@ void kinetis_init_eth_hardware(void)
     BOARD_InitModuleClock();
 
     IOMUXC_EnableMode(IOMUXC_GPR, kIOMUXC_GPR_ENET1TxClkOutputDir, true);
+    IOMUXC_EnableMode(IOMUXC_GPR, kIOMUXC_GPR_ENET1RefClkMode, false);
 
+    // GPIO_AD_B1_09 mapped to PHY reset line.
+    // GPIO_AD_B1_10 is a strapping pin for the PHY that puts it into NAND Tree Test Mode if not configured
+    // before reset. Unfortunately this pin is also used as the JTAG TDO signal, so you can't use Ethernet
+    // and JTAG at the same time. Nice job NXP, no notes.
     GPIO_PinInit(GPIO1, 9, &gpio_config);
     GPIO_PinInit(GPIO1, 10, &gpio_config);
     /* pull up the ENET_INT before RESET. */
