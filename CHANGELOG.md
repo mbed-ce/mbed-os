@@ -13,6 +13,10 @@ UNRELEASED CHANGES - add all changes committed to Mbed here pending the next rel
 A message that notes the main changes in the update.
 
 ### Added
+- Memory map script (memap) responsible for showing size breakdown after a build has been completely rewritten:
+  - Now uses modern Python code style with type annotations and passes a linter and type checker
+  - Results can be formatted as a Pydantic model and dumped to JSON (with a new format that includes a lot more information)
+  - Most dependence on hardcoded output section names has been removed; instead, output sections are classified based on their location in the target's memory banks and whether the linker assigns them a VMA. This allows memap to properly support output sections beyond the traditional set, such as noncached, shared, and thread-local memory.
 - All Kinetis K-series and KWx1-series targets gained support for DMA SPI transfers. This used to only be implemented for K64F-based targets.
 - Kinetis K-series targets gained support for open-drain I/O pins
 - Flash API is now supported on Teensy4.0/4.1

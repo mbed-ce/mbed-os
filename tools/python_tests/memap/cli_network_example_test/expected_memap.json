@@ -1,0 +1,4377 @@
+{
+    "summary": {
+        "static_ram": 45128,
+        "static_ram_delta": -216,
+        "total_flash": 243937,
+        "total_flash_delta": 166
+    },
+    "usage_subtotals": {
+        "FLASH": 240961,
+        "RAM_INIT": 2976,
+        "RAM_NO_INIT": 42152
+    },
+    "delta_usage_subtotals": {
+        "FLASH": 166,
+        "RAM_INIT": 0,
+        "RAM_NO_INIT": -216
+    },
+    "usage_breakdown": [
+        {
+            "source": "CMakeFiles/mbed-cli-network-example.dir/main.cpp.obj",
+            "usage": {
+                ".text": 1711,
+                ".data": 4,
+                ".bss": 36
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".data": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 1711,
+                "RAM_INIT": 4,
+                "RAM_NO_INIT": 36
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_INIT": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "CMakeFiles/mbed-cli-network-example.dir/mbed-client-cli/source/ns_cmdline.c.obj",
+            "usage": {
+                ".text": 7237,
+                ".bss": 2116
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 7237,
+                "RAM_NO_INIT": 2116
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "CMakeFiles/mbed-cli-network-example.dir/network_connection_cmds.cpp.obj",
+            "usage": {
+                ".text": 1522,
+                ".data": 6,
+                ".bss": 4
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".data": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 1522,
+                "RAM_INIT": 6,
+                "RAM_NO_INIT": 4
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_INIT": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "CMakeFiles/mbed-cli-network-example.dir/network_demo_cmds.cpp.obj",
+            "usage": {
+                ".text": 1935,
+                ".bss": 1473
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 1935,
+                "RAM_NO_INIT": 1473
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "CMakeFiles/mbed-cli-network-example.dir/ntp_cmds.cpp.obj",
+            "usage": {
+                ".text": 682,
+                ".bss": 1
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 682,
+                "RAM_NO_INIT": 1
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "[fill]",
+            "usage": {
+                ".text": 824,
+                ".iplt": 1,
+                ".data": 23,
+                ".bss": 56,
+                ".heap_0": 10936,
+                ".stack_dummy": 1024,
+                ".AHBSRAM_bss": 10,
+                ".heap": 8208
+            },
+            "delta_usage": {
+                ".text": -4,
+                ".iplt": 0,
+                ".data": 0,
+                ".bss": 4,
+                ".heap_0": -8,
+                ".stack_dummy": 0,
+                ".AHBSRAM_bss": 0,
+                ".heap": 224
+            },
+            "usage_by_type": {
+                "FLASH": 825,
+                "RAM_INIT": 23,
+                "RAM_NO_INIT": 66,
+                "UNKNOWN": 20168
+            },
+            "delta_usage_by_type": {
+                "FLASH": -4,
+                "RAM_INIT": 0,
+                "RAM_NO_INIT": 4,
+                "UNKNOWN": 216
+            }
+        },
+        {
+            "source": "[toolchain]/[misc]/crt0.o",
+            "usage": {
+                ".text": 124,
+                ".iplt": 8
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".iplt": 0
+            },
+            "usage_by_type": {
+                "FLASH": 132
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/[misc]/crtbegin.o",
+            "usage": {
+                ".text": 140,
+                ".data": 12,
+                ".bss": 25
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".data": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 140,
+                "RAM_INIT": 12,
+                "RAM_NO_INIT": 25
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_INIT": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "[toolchain]/[misc]/crtend.o",
+            "usage": {
+                ".text": 4
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 4
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/[misc]/crti.o",
+            "usage": {
+                ".text": 8
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 8
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/[misc]/crtn.o",
+            "usage": {
+                ".text": 16
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 16
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-abort.o",
+            "usage": {
+                ".text": 16
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 16
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-abs.o",
+            "usage": {
+                ".text": 8
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 8
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-assert.o",
+            "usage": {
+                ".text": 131
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 131
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-atoi.o",
+            "usage": {
+                ".text": 8
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 8
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-callocr.o",
+            "usage": {
+                ".text": 108
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 108
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-categories.o",
+            "usage": {
+                ".text": 13896
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 13896
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-closer.o",
+            "usage": {
+                ".text": 36
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 36
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-ctype_.o",
+            "usage": {
+                ".text": 257
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 257
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-dtoa.o",
+            "usage": {
+                ".text": 4587
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 4587
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-environ.o",
+            "usage": {
+                ".data": 4,
+                ".bss": 4
+            },
+            "delta_usage": {
+                ".data": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "RAM_INIT": 4,
+                "RAM_NO_INIT": 4
+            },
+            "delta_usage_by_type": {
+                "RAM_INIT": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-errno.o",
+            "usage": {
+                ".text": 12
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 12
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-fclose.o",
+            "usage": {
+                ".text": 192
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 192
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-fflush.o",
+            "usage": {
+                ".text": 492
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 492
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-findfp.o",
+            "usage": {
+                ".text": 412,
+                ".data": 12,
+                ".bss": 316
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".data": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 412,
+                "RAM_INIT": 12,
+                "RAM_NO_INIT": 316
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_INIT": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-fiprintf.o",
+            "usage": {
+                ".text": 40
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 40
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-freer.o",
+            "usage": {
+                ".text": 672
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 672
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-fstatr.o",
+            "usage": {
+                ".text": 40
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 40
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-fvwrite.o",
+            "usage": {
+                ".text": 732
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 732
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-fwalk.o",
+            "usage": {
+                ".text": 68
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 68
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-getc.o",
+            "usage": {
+                ".text": 96
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 96
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-getchar.o",
+            "usage": {
+                ".text": 16
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 16
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-getenv.o",
+            "usage": {
+                ".text": 28
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 28
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-getenv_r.o",
+            "usage": {
+                ".text": 144
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 144
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-gettzinfo.o",
+            "usage": {
+                ".text": 8,
+                ".data": 88
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".data": 0
+            },
+            "usage_by_type": {
+                "FLASH": 8,
+                "RAM_INIT": 88
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_INIT": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-gmtime_r.o",
+            "usage": {
+                ".text": 460
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 460
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-impure.o",
+            "usage": {
+                ".data": 516
+            },
+            "delta_usage": {
+                ".data": 0
+            },
+            "usage_by_type": {
+                "RAM_INIT": 516
+            },
+            "delta_usage_by_type": {
+                "RAM_INIT": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-init.o",
+            "usage": {
+                ".text": 80
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 80
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-isattyr.o",
+            "usage": {
+                ".text": 36
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 36
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-iswspace.o",
+            "usage": {
+                ".text": 8
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 8
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-iswspace_l.o",
+            "usage": {
+                ".text": 40
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 40
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-jp2uc.o",
+            "usage": {
+                ".text": 13929
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 13929
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-labs.o",
+            "usage": {
+                ".text": 8
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 8
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-lcltime.o",
+            "usage": {
+                ".text": 16
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 16
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-lcltime_r.o",
+            "usage": {
+                ".text": 576
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 576
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-locale.o",
+            "usage": {
+                ".text": 88,
+                ".data": 596
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".data": 0
+            },
+            "usage_by_type": {
+                "FLASH": 88,
+                "RAM_INIT": 596
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_INIT": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-localeconv.o",
+            "usage": {
+                ".text": 8
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 8
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-lock.o",
+            "usage": {
+                ".text": 24,
+                ".bss": 2
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 24,
+                "RAM_NO_INIT": 2
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-lseekr.o",
+            "usage": {
+                ".text": 44
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 44
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-makebuf.o",
+            "usage": {
+                ".text": 208
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 208
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-malloc.o",
+            "usage": {
+                ".text": 32
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 32
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-mallocr.o",
+            "usage": {
+                ".text": 1404,
+                ".data": 1040,
+                ".bss": 52
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".data": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 1404,
+                "RAM_INIT": 1040,
+                "RAM_NO_INIT": 52
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_INIT": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-mbrtowc.o",
+            "usage": {
+                ".text": 85
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 85
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-mbtowc_r.o",
+            "usage": {
+                ".text": 44
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 44
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-memchr-stub.o",
+            "usage": {
+                ".text": 128
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 128
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-memcmp.o",
+            "usage": {
+                ".text": 92
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 92
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-memcpy.o",
+            "usage": {
+                ".text": 236
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 236
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-memmove.o",
+            "usage": {
+                ".text": 304
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 304
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-memset.o",
+            "usage": {
+                ".text": 156
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 156
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-month_lengths.o",
+            "usage": {
+                ".text": 96
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 96
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-mprec.o",
+            "usage": {
+                ".text": 2312
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 2312
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-printf.o",
+            "usage": {
+                ".text": 40
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 40
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-putc.o",
+            "usage": {
+                ".text": 120
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 120
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-putchar.o",
+            "usage": {
+                ".text": 16
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 16
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-puts.o",
+            "usage": {
+                ".text": 206
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 206
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-readr.o",
+            "usage": {
+                ".text": 44
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 44
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-realloc.o",
+            "usage": {
+                ".text": 20
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 20
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-reallocr.o",
+            "usage": {
+                ".text": 848
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 848
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-reent.o",
+            "usage": {
+                ".bss": 4
+            },
+            "delta_usage": {
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "RAM_NO_INIT": 4
+            },
+            "delta_usage_by_type": {
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-refill.o",
+            "usage": {
+                ".text": 276
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 276
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-rget.o",
+            "usage": {
+                ".text": 76
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 76
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-sbrkr.o",
+            "usage": {
+                ".text": 36
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 36
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-sccl.o",
+            "usage": {
+                ".text": 156
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 156
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-signal.o",
+            "usage": {
+                ".text": 88
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 88
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-signalr.o",
+            "usage": {
+                ".text": 44
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 44
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-siscanf.o",
+            "usage": {
+                ".text": 88
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 88
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-sniprintf.o",
+            "usage": {
+                ".text": 140
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 140
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-snprintf.o",
+            "usage": {
+                ".text": 140
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 140
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-sprint_r.o",
+            "usage": {
+                ".text": 32
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 32
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-sprintf.o",
+            "usage": {
+                ".text": 68
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 68
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-ssprint_r.o",
+            "usage": {
+                ".text": 88
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 88
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-ssputs_r.o",
+            "usage": {
+                ".text": 192
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 192
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-stdio.o",
+            "usage": {
+                ".text": 148
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 148
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-strchr.o",
+            "usage": {
+                ".text": 208
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 208
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-strcmp.o",
+            "usage": {
+                ".text": 444
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 444
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-strcpy.o",
+            "usage": {
+                ".text": 188
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 188
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-strcspn.o",
+            "usage": {
+                ".text": 60
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 60
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-strerror.o",
+            "usage": {
+                ".text": 2765
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 2765
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-strftime.o",
+            "usage": {
+                ".text": 3684
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 3684
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-strlen-stub.o",
+            "usage": {
+                ".text": 92
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 92
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-strncmp.o",
+            "usage": {
+                ".text": 120
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 120
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-strncpy.o",
+            "usage": {
+                ".text": 108
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 108
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-strnlen.o",
+            "usage": {
+                ".text": 44
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 44
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-strstr.o",
+            "usage": {
+                ".text": 1064
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 1064
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-strtol.o",
+            "usage": {
+                ".text": 344
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 344
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-strtoll.o",
+            "usage": {
+                ".text": 384
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 384
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-strtoul.o",
+            "usage": {
+                ".text": 340
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 340
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-strtoull.o",
+            "usage": {
+                ".text": 408
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 408
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-svfiprintf.o",
+            "usage": {
+                ".text": 4591
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 4591
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-svfiscanf.o",
+            "usage": {
+                ".text": 6450
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 6450
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-svfprintf.o",
+            "usage": {
+                ".text": 8862
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 8862
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-sysconf.o",
+            "usage": {
+                ".text": 28
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 28
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-timelocal.o",
+            "usage": {
+                ".text": 597
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 597
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-tzcalc_limits.o",
+            "usage": {
+                ".text": 432
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 432
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-tzlock.o",
+            "usage": {
+                ".text": 24
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 24
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-tzset.o",
+            "usage": {
+                ".text": 12
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 12
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-tzset_r.o",
+            "usage": {
+                ".text": 1279,
+                ".bss": 28
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 1279,
+                "RAM_NO_INIT": 28
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-tzvars.o",
+            "usage": {
+                ".text": 4,
+                ".data": 8,
+                ".bss": 8
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".data": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 4,
+                "RAM_INIT": 8,
+                "RAM_NO_INIT": 8
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_INIT": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-u_strerr.o",
+            "usage": {
+                ".text": 4
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 4
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-ungetc.o",
+            "usage": {
+                ".text": 116
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 116
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-vfiprintf.o",
+            "usage": {
+                ".text": 4875
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 4875
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-vfprintf.o",
+            "usage": {
+                ".text": 9294
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 9294
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-vprintf.o",
+            "usage": {
+                ".text": 20
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 20
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-vsnprintf.o",
+            "usage": {
+                ".text": 116
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 116
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-wbuf.o",
+            "usage": {
+                ".text": 172
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 172
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-wcrtomb.o",
+            "usage": {
+                ".text": 76
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 76
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-wcsnrtombs.o",
+            "usage": {
+                ".text": 276
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 276
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-wcsrtombs.o",
+            "usage": {
+                ".text": 24
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 24
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-wctomb_r.o",
+            "usage": {
+                ".text": 28
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 28
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-writer.o",
+            "usage": {
+                ".text": 44
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 44
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-wsetup.o",
+            "usage": {
+                ".text": 252
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 252
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libc_a-xpg_strerror_r.o",
+            "usage": {
+                ".text": 92
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 92
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libc.a/libm_a-s_frexp.o",
+            "usage": {
+                ".text": 108
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 108
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libgcc.a/_aeabi_ldivmod.o",
+            "usage": {
+                ".text": 160
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 160
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libgcc.a/_aeabi_uldivmod.o",
+            "usage": {
+                ".text": 48
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 48
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libgcc.a/_arm_addsubdf3.o",
+            "usage": {
+                ".text": 888
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 888
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libgcc.a/_arm_addsubsf3.o",
+            "usage": {
+                ".text": 540
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 540
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libgcc.a/_arm_cmpdf2.o",
+            "usage": {
+                ".text": 272
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 272
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libgcc.a/_arm_fixdfsi.o",
+            "usage": {
+                ".text": 80
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 80
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libgcc.a/_arm_muldivdf3.o",
+            "usage": {
+                ".text": 1060
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 1060
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libgcc.a/_arm_muldivsf3.o",
+            "usage": {
+                ".text": 672
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 672
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libgcc.a/_arm_unorddf2.o",
+            "usage": {
+                ".text": 44
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 44
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libgcc.a/_dvmd_tls.o",
+            "usage": {
+                ".text": 4
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 4
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libgcc.a/_udivmoddi4.o",
+            "usage": {
+                ".text": 756
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 756
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libgcc.a/libunwind.o",
+            "usage": {
+                ".text": 408
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 408
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libgcc.a/pr-support.o",
+            "usage": {
+                ".text": 948,
+                ".iplt": 80
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".iplt": 0
+            },
+            "usage_by_type": {
+                "FLASH": 1028
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libgcc.a/unwind-arm.o",
+            "usage": {
+                ".text": 2688,
+                ".iplt": 132
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".iplt": 0
+            },
+            "usage_by_type": {
+                "FLASH": 2820
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libstdc++.a/class_type_info.o",
+            "usage": {
+                ".text": 342,
+                ".iplt": 16
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".iplt": 0
+            },
+            "usage_by_type": {
+                "FLASH": 358
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libstdc++.a/cow-stdexcept.o",
+            "usage": {
+                ".text": 338,
+                ".iplt": 48
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".iplt": 0
+            },
+            "usage_by_type": {
+                "FLASH": 386
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libstdc++.a/cow-string-inst.o",
+            "usage": {
+                ".text": 116,
+                ".iplt": 16,
+                ".bss": 16
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".iplt": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 132,
+                "RAM_NO_INIT": 16
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libstdc++.a/eh_alloc.o",
+            "usage": {
+                ".text": 608,
+                ".iplt": 8,
+                ".data": 4,
+                ".bss": 16
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".iplt": 0,
+                ".data": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 616,
+                "RAM_INIT": 4,
+                "RAM_NO_INIT": 16
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_INIT": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libstdc++.a/eh_arm.o",
+            "usage": {
+                ".text": 400,
+                ".iplt": 16
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".iplt": 0
+            },
+            "usage_by_type": {
+                "FLASH": 416
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libstdc++.a/eh_call.o",
+            "usage": {
+                ".text": 308,
+                ".iplt": 52
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".iplt": 0
+            },
+            "usage_by_type": {
+                "FLASH": 360
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libstdc++.a/eh_catch.o",
+            "usage": {
+                ".text": 264,
+                ".iplt": 28
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".iplt": 0
+            },
+            "usage_by_type": {
+                "FLASH": 292
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libstdc++.a/eh_exception.o",
+            "usage": {
+                ".text": 206
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 206
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libstdc++.a/eh_globals.o",
+            "usage": {
+                ".text": 16,
+                ".bss": 12
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 16,
+                "RAM_NO_INIT": 12
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libstdc++.a/eh_personality.o",
+            "usage": {
+                ".text": 1568,
+                ".iplt": 80
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".iplt": 0
+            },
+            "usage_by_type": {
+                "FLASH": 1648
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libstdc++.a/eh_term_handler.o",
+            "usage": {
+                ".data": 4
+            },
+            "delta_usage": {
+                ".data": 0
+            },
+            "usage_by_type": {
+                "RAM_INIT": 4
+            },
+            "delta_usage_by_type": {
+                "RAM_INIT": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libstdc++.a/eh_terminate.o",
+            "usage": {
+                ".text": 96,
+                ".iplt": 92
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".iplt": 0
+            },
+            "usage_by_type": {
+                "FLASH": 188
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libstdc++.a/eh_throw.o",
+            "usage": {
+                ".text": 304,
+                ".iplt": 32
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".iplt": 0
+            },
+            "usage_by_type": {
+                "FLASH": 336
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libstdc++.a/eh_unex_handler.o",
+            "usage": {
+                ".data": 4
+            },
+            "delta_usage": {
+                ".data": 0
+            },
+            "usage_by_type": {
+                "RAM_INIT": 4
+            },
+            "delta_usage_by_type": {
+                "RAM_INIT": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libstdc++.a/functexcept.o",
+            "usage": {
+                ".text": 192,
+                ".iplt": 112
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".iplt": 0
+            },
+            "usage_by_type": {
+                "FLASH": 304
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libstdc++.a/new_handler.o",
+            "usage": {
+                ".text": 1
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 1
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libstdc++.a/si_class_type_info.o",
+            "usage": {
+                ".text": 377,
+                ".iplt": 16
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".iplt": 0
+            },
+            "usage_by_type": {
+                "FLASH": 393
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libstdc++.a/stdexcept.o",
+            "usage": {
+                ".text": 747
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 747
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libstdc++.a/string-inst.o",
+            "usage": {
+                ".text": 3485,
+                ".iplt": 52
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".iplt": 0
+            },
+            "usage_by_type": {
+                "FLASH": 3537
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libstdc++.a/system_error.o",
+            "usage": {
+                ".text": 881,
+                ".iplt": 83,
+                ".data": 12
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".iplt": 0,
+                ".data": 0
+            },
+            "usage_by_type": {
+                "FLASH": 964,
+                "RAM_INIT": 12
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_INIT": 0
+            }
+        },
+        {
+            "source": "[toolchain]/libstdc++.a/tinfo.o",
+            "usage": {
+                ".text": 73,
+                ".iplt": 8
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".iplt": 0
+            },
+            "usage_by_type": {
+                "FLASH": 81
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-ntp-client/libfreertos-coreSNTP.a/core_sntp_client.c.obj",
+            "usage": {
+                ".text": 2305
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 2305
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-ntp-client/libfreertos-coreSNTP.a/core_sntp_serializer.c.obj",
+            "usage": {
+                ".text": 582
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 582
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-ntp-client/libmbed-ntp-client.a/NTPClient.cpp.obj",
+            "usage": {
+                ".text": 1302,
+                ".bss": 316
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 1302,
+                "RAM_NO_INIT": 316
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/cmsis/CMSIS-RTX/Source",
+            "usage": {
+                ".text": 8928,
+                ".data": 164,
+                ".bss": 1636
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".data": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 8928,
+                "RAM_INIT": 164,
+                "RAM_NO_INIT": 1636
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_INIT": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/cmsis/CMSIS_6/CMSIS",
+            "usage": {
+                ".text": 118,
+                ".bss": 1
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 118,
+                "RAM_NO_INIT": 1
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/cmsis/device/rtos",
+            "usage": {
+                ".text": 1430,
+                ".bss": 4352,
+                ".data": 4
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0,
+                ".data": 0
+            },
+            "usage_by_type": {
+                "FLASH": 1430,
+                "RAM_NO_INIT": 4352,
+                "RAM_INIT": 4
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0,
+                "RAM_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/connectivity/libraries/nanostack-libservice",
+            "usage": {
+                ".text": 163
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 163
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/drivers/source/AnalogIn.cpp.obj",
+            "usage": {
+                ".text": 195
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 195
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/drivers/source/BufferedSerial.cpp.obj",
+            "usage": {
+                ".text": 1990
+            },
+            "delta_usage": {
+                ".text": 10
+            },
+            "usage_by_type": {
+                "FLASH": 1990
+            },
+            "delta_usage_by_type": {
+                "FLASH": 10
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/drivers/source/InterruptIn.cpp.obj",
+            "usage": {
+                ".text": 181
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 181
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/drivers/source/MbedCRC.cpp.obj",
+            "usage": {
+                ".text": 64
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 64
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/drivers/source/SerialBase.cpp.obj",
+            "usage": {
+                ".text": 814
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 814
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/drivers/source/Timer.cpp.obj",
+            "usage": {
+                ".text": 266
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 266
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/events/source/EventQueue.cpp.obj",
+            "usage": {
+                ".text": 54
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 54
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/events/source/equeue.c.obj",
+            "usage": {
+                ".text": 1298
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 1298
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/events/source/equeue_mbed.cpp.obj",
+            "usage": {
+                ".text": 79
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 79
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/events/source/mbed_shared_queues.cpp.obj",
+            "usage": {
+                ".text": 418,
+                ".bss": 3128
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 418,
+                "RAM_NO_INIT": 3128
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/hal/source/mbed_critical_section_api.c.obj",
+            "usage": {
+                ".text": 228,
+                ".bss": 2
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 228,
+                "RAM_NO_INIT": 2
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/hal/source/mbed_gpio.c.obj",
+            "usage": {
+                ".text": 277
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 277
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/hal/source/mbed_pinmap_common.c.obj",
+            "usage": {
+                ".text": 109
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 109
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/hal/source/mbed_ticker_api.c.obj",
+            "usage": {
+                ".text": 1043
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 1043
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/hal/source/mbed_us_ticker_api.c.obj",
+            "usage": {
+                ".text": 108,
+                ".data": 4,
+                ".bss": 57
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".data": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 108,
+                "RAM_INIT": 4,
+                "RAM_NO_INIT": 57
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_INIT": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/hal/source/mpu",
+            "usage": {
+                ".text": 274
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 274
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/platform/mbed-trace/source",
+            "usage": {
+                ".text": 937,
+                ".data": 64
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".data": 0
+            },
+            "usage_by_type": {
+                "FLASH": 937,
+                "RAM_INIT": 64
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/platform/source/CriticalSectionLock.cpp.obj",
+            "usage": {
+                ".text": 24
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 24
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/platform/source/FileHandle.cpp.obj",
+            "usage": {
+                ".text": 50
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 50
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/platform/source/SingletonPtr.cpp.obj",
+            "usage": {
+                ".text": 36
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 36
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/platform/source/TARGET_CORTEX_M",
+            "usage": {
+                ".text": 941,
+                ".bss": 84
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 941,
+                "RAM_NO_INIT": 84
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/platform/source/mbed_alloc_wrappers.cpp.obj",
+            "usage": {
+                ".text": 16
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 16
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/platform/source/mbed_assert.c.obj",
+            "usage": {
+                ".text": 20
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 20
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/platform/source/mbed_atomic_impl.c.obj",
+            "usage": {
+                ".text": 74
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 74
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/platform/source/mbed_board.c.obj",
+            "usage": {
+                ".text": 446
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 446
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/platform/source/mbed_critical.c.obj",
+            "usage": {
+                ".text": 236,
+                ".bss": 4
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 236,
+                "RAM_NO_INIT": 4
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/platform/source/mbed_error.c.obj",
+            "usage": {
+                ".text": 1244,
+                ".bss": 114
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 1244,
+                "RAM_NO_INIT": 114
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/platform/source/mbed_interface.c.obj",
+            "usage": {
+                ".text": 22
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 22
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/platform/source/mbed_mktime.c.obj",
+            "usage": {
+                ".text": 474
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 474
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/platform/source/mbed_power_mgmt.c.obj",
+            "usage": {
+                ".text": 210,
+                ".bss": 2
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 210,
+                "RAM_NO_INIT": 2
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/platform/source/mbed_retarget.cpp.obj",
+            "usage": {
+                ".text": 1726,
+                ".data": 260,
+                ".bss": 860
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".data": 0,
+                ".bss": 4
+            },
+            "usage_by_type": {
+                "FLASH": 1726,
+                "RAM_INIT": 260,
+                "RAM_NO_INIT": 860
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_INIT": 0,
+                "RAM_NO_INIT": 4
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/platform/source/mbed_thread.cpp.obj",
+            "usage": {
+                ".text": 4
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 4
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/platform/source/mbed_wait_api_no_rtos.c.obj",
+            "usage": {
+                ".text": 76
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 76
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/rtos/source/EventFlags.cpp.obj",
+            "usage": {
+                ".text": 274
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 274
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/rtos/source/Kernel.cpp.obj",
+            "usage": {
+                ".text": 52,
+                ".bss": 8
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 52,
+                "RAM_NO_INIT": 8
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/rtos/source/Mutex.cpp.obj",
+            "usage": {
+                ".text": 389
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 389
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/rtos/source/Semaphore.cpp.obj",
+            "usage": {
+                ".text": 257
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 257
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/rtos/source/ThisThread.cpp.obj",
+            "usage": {
+                ".text": 346
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 346
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/rtos/source/Thread.cpp.obj",
+            "usage": {
+                ".text": 1061
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 1061
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/CMakeFiles/mbed-os.dir/targets/TARGET_NXP/TARGET_LPC17XX",
+            "usage": {
+                ".text": 15647,
+                ".bss": 241,
+                ".data": 4
+            },
+            "delta_usage": {
+                ".text": 18,
+                ".bss": 0,
+                ".data": 0
+            },
+            "usage_by_type": {
+                "FLASH": 15647,
+                "RAM_NO_INIT": 241,
+                "RAM_INIT": 4
+            },
+            "delta_usage_by_type": {
+                "FLASH": 18,
+                "RAM_NO_INIT": 0,
+                "RAM_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/drivers/emac/libmbed-emac.a/CompositeEMAC.cpp.obj",
+            "usage": {
+                ".text": 3177
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 3177
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/drivers/emac/libmbed-emac.a/GenericEthPhy.cpp.obj",
+            "usage": {
+                ".text": 1423
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 1423
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/drivers/emac/libmbed-emac.a/LPC17xxEthMac.cpp.obj",
+            "usage": {
+                ".text": 4732,
+                ".bss": 392,
+                ".AHBSRAM_bss": 288
+            },
+            "delta_usage": {
+                ".text": 48,
+                ".bss": 0,
+                ".AHBSRAM_bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 4732,
+                "RAM_NO_INIT": 680
+            },
+            "delta_usage_by_type": {
+                "FLASH": 48,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/drivers/emac/libmbed-emac.a/PhyDrivers.cpp.obj",
+            "usage": {
+                ".text": 128,
+                ".data": 40,
+                ".bss": 44
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".data": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 128,
+                "RAM_INIT": 40,
+                "RAM_NO_INIT": 44
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_INIT": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/libraries/nanostack-libservice/libmbed-nanostack-libservice.a/ip4tos.c.obj",
+            "usage": {
+                ".text": 108
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 108
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/libraries/nanostack-libservice/libmbed-nanostack-libservice.a/ns_list.c.obj",
+            "usage": {
+                ".text": 74
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 74
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/libraries/nanostack-libservice/libmbed-nanostack-libservice.a/stoip4.c.obj",
+            "usage": {
+                ".text": 104
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 104
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/libraries/nanostack-libservice/libmbed-nanostack-libservice.a/stoip6.c.obj",
+            "usage": {
+                ".text": 258
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 258
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/libraries/ppp/libmbed-ppp.a/ppp_md5.c.obj",
+            "usage": {
+                ".text": 2086
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 2086
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/LWIPInterface.cpp.obj",
+            "usage": {
+                ".text": 2189,
+                ".bss": 4
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 2189,
+                "RAM_NO_INIT": 4
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/LWIPInterfaceEMAC.cpp.obj",
+            "usage": {
+                ".text": 438
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 438
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/LWIPMemoryManager.cpp.obj",
+            "usage": {
+                ".text": 690
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 690
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/LWIPStack.cpp.obj",
+            "usage": {
+                ".text": 2886,
+                ".bss": 280
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 2886,
+                "RAM_NO_INIT": 280
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/lwip_api_lib.c.obj",
+            "usage": {
+                ".text": 1292
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 1292
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/lwip_api_msg.c.obj",
+            "usage": {
+                ".text": 3137
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 3137
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/lwip_checksum.c.obj",
+            "usage": {
+                ".text": 122
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 122
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/lwip_dhcp.c.obj",
+            "usage": {
+                ".text": 3846,
+                ".bss": 59
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 3846,
+                "RAM_NO_INIT": 59
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/lwip_dns.c.obj",
+            "usage": {
+                ".text": 302,
+                ".bss": 12
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 302,
+                "RAM_NO_INIT": 12
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/lwip_etharp.c.obj",
+            "usage": {
+                ".text": 1442,
+                ".bss": 241
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 1442,
+                "RAM_NO_INIT": 241
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/lwip_ethernet.c.obj",
+            "usage": {
+                ".text": 248
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 248
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/lwip_icmp.c.obj",
+            "usage": {
+                ".text": 478
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 478
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/lwip_igmp.c.obj",
+            "usage": {
+                ".text": 1068,
+                ".bss": 8
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 1068,
+                "RAM_NO_INIT": 8
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/lwip_inet_chksum.c.obj",
+            "usage": {
+                ".text": 200
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 200
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/lwip_init.c.obj",
+            "usage": {
+                ".text": 42
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 42
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/lwip_ip.c.obj",
+            "usage": {
+                ".bss": 24
+            },
+            "delta_usage": {
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "RAM_NO_INIT": 24
+            },
+            "delta_usage_by_type": {
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/lwip_ip4.c.obj",
+            "usage": {
+                ".text": 1082,
+                ".bss": 6
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 1082,
+                "RAM_NO_INIT": 6
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/lwip_ip4_addr.c.obj",
+            "usage": {
+                ".text": 472
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 472
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/lwip_ip4_frag.c.obj",
+            "usage": {
+                ".text": 1476,
+                ".bss": 6
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 1476,
+                "RAM_NO_INIT": 6
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/lwip_mem.c.obj",
+            "usage": {
+                ".text": 764,
+                ".bss": 60
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 764,
+                "RAM_NO_INIT": 60
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/lwip_memcpy.c.obj",
+            "usage": {
+                ".text": 60
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 60
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/lwip_memp.c.obj",
+            "usage": {
+                ".text": 384,
+                ".bss": 56,
+                ".AHBSRAM_bss": 11955
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0,
+                ".AHBSRAM_bss": -224
+            },
+            "usage_by_type": {
+                "FLASH": 384,
+                "RAM_NO_INIT": 12011
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": -224
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/lwip_netbuf.c.obj",
+            "usage": {
+                ".text": 138
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 138
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/lwip_netif.c.obj",
+            "usage": {
+                ".text": 800,
+                ".bss": 9
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 800,
+                "RAM_NO_INIT": 9
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/lwip_pbuf.c.obj",
+            "usage": {
+                ".text": 1180,
+                ".bss": 1
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 1180,
+                "RAM_NO_INIT": 1
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/lwip_random.c.obj",
+            "usage": {
+                ".text": 12
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 12
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/lwip_sys_arch.c.obj",
+            "usage": {
+                ".text": 1894,
+                ".bss": 776,
+                ".AHBSRAM_bss": 12307
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0,
+                ".AHBSRAM_bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 1894,
+                "RAM_NO_INIT": 13083
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/lwip_tcp.c.obj",
+            "usage": {
+                ".text": 3720,
+                ".data": 2,
+                ".bss": 23
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".data": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 3720,
+                "RAM_INIT": 2,
+                "RAM_NO_INIT": 23
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_INIT": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/lwip_tcp_in.c.obj",
+            "usage": {
+                ".text": 4528,
+                ".bss": 52
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 4528,
+                "RAM_NO_INIT": 52
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/lwip_tcp_isn.c.obj",
+            "usage": {
+                ".text": 176,
+                ".bss": 68
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 176,
+                "RAM_NO_INIT": 68
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/lwip_tcp_out.c.obj",
+            "usage": {
+                ".text": 2752
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 2752
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/lwip_tcpip.c.obj",
+            "usage": {
+                ".text": 475,
+                ".bss": 128
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 475,
+                "RAM_NO_INIT": 128
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/lwip_timeouts.c.obj",
+            "usage": {
+                ".text": 454,
+                ".bss": 12
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 454,
+                "RAM_NO_INIT": 12
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/lwip_tools.cpp.obj",
+            "usage": {
+                ".text": 376
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 376
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/lwipstack/libmbed-lwipstack.a/lwip_udp.c.obj",
+            "usage": {
+                ".text": 1300,
+                ".data": 2,
+                ".bss": 4
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".data": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 1300,
+                "RAM_INIT": 2,
+                "RAM_NO_INIT": 4
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_INIT": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/netsocket/libmbed-netsocket-api.a/EMACInterface.cpp.obj",
+            "usage": {
+                ".text": 922
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 922
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/netsocket/libmbed-netsocket-api.a/EthernetInterface.cpp.obj",
+            "usage": {
+                ".text": 1720,
+                ".bss": 204
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 1720,
+                "RAM_NO_INIT": 204
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/netsocket/libmbed-netsocket-api.a/InternetDatagramSocket.cpp.obj",
+            "usage": {
+                ".text": 646
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 646
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/netsocket/libmbed-netsocket-api.a/InternetSocket.cpp.obj",
+            "usage": {
+                ".text": 924
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 924
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/netsocket/libmbed-netsocket-api.a/NetStackMemoryManager.cpp.obj",
+            "usage": {
+                ".text": 312
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 312
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/netsocket/libmbed-netsocket-api.a/NetworkInterface.cpp.obj",
+            "usage": {
+                ".text": 560,
+                ".data": 8
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".data": 0
+            },
+            "usage_by_type": {
+                "FLASH": 560,
+                "RAM_INIT": 8
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/netsocket/libmbed-netsocket-api.a/NetworkInterfaceDefaults.cpp.obj",
+            "usage": {
+                ".text": 22
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 22
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/netsocket/libmbed-netsocket-api.a/NetworkStack.cpp.obj",
+            "usage": {
+                ".text": 950
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 950
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/netsocket/libmbed-netsocket-api.a/SocketAddress.cpp.obj",
+            "usage": {
+                ".text": 584
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 584
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/netsocket/libmbed-netsocket-api.a/TCPSocket.cpp.obj",
+            "usage": {
+                ".text": 1387
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 1387
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/netsocket/libmbed-netsocket-api.a/UDPSocket.cpp.obj",
+            "usage": {
+                ".text": 152
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 152
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/netsocket/libmbed-netsocket-api.a/nsapi_dns.cpp.obj",
+            "usage": {
+                ".text": 5271,
+                ".data": 91,
+                ".bss": 133
+            },
+            "delta_usage": {
+                ".text": 94,
+                ".data": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 5271,
+                "RAM_INIT": 91,
+                "RAM_NO_INIT": 133
+            },
+            "delta_usage_by_type": {
+                "FLASH": 94,
+                "RAM_INIT": 0,
+                "RAM_NO_INIT": 0
+            }
+        },
+        {
+            "source": "mbed-os/connectivity/netsocket/libmbed-netsocket-api.a/nsapi_types.cpp.obj",
+            "usage": {
+                ".text": 465
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 465
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/platform/randlib/libmbed-randlib.a/arm_hal_random.c.obj",
+            "usage": {
+                ".text": 6
+            },
+            "delta_usage": {
+                ".text": 0
+            },
+            "usage_by_type": {
+                "FLASH": 6
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0
+            }
+        },
+        {
+            "source": "mbed-os/platform/randlib/libmbed-randlib.a/randLIB.c.obj",
+            "usage": {
+                ".text": 458,
+                ".bss": 16
+            },
+            "delta_usage": {
+                ".text": 0,
+                ".bss": 0
+            },
+            "usage_by_type": {
+                "FLASH": 458,
+                "RAM_NO_INIT": 16
+            },
+            "delta_usage_by_type": {
+                "FLASH": 0,
+                "RAM_NO_INIT": 0
+            }
+        }
+    ],
+    "bank_usage": [
+        {
+            "bank_type": "ROM",
+            "bank_name": "IROM1",
+            "bank_size": 524288,
+            "bytes_used": 243937,
+            "delta_bytes_used": 166,
+            "percent_used": 0.4652729034423828,
+            "delta_percent_used": 0.000316619873046875
+        },
+        {
+            "bank_type": "RAM",
+            "bank_name": "IRAM1",
+            "bank_size": 32768,
+            "bytes_used": 20568,
+            "delta_bytes_used": 8,
+            "percent_used": 0.627685546875,
+            "delta_percent_used": 0.000244140625
+        },
+        {
+            "bank_type": "RAM",
+            "bank_name": "IRAM2",
+            "bank_size": 32768,
+            "bytes_used": 24560,
+            "delta_bytes_used": -224,
+            "percent_used": 0.74951171875,
+            "delta_percent_used": -0.0068359375
+        }
+    ],
+    "output_section_types": {
+        ".text": "FLASH",
+        ".iplt": "FLASH",
+        ".data": "RAM_INIT",
+        ".bss": "RAM_NO_INIT",
+        ".AHBSRAM_bss": "RAM_NO_INIT",
+        ".heap_0": "UNKNOWN",
+        ".stack_dummy": "UNKNOWN",
+        ".heap": "UNKNOWN"
+    }
+}

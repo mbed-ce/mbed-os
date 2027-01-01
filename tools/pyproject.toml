@@ -12,6 +12,7 @@ dependencies = [
     # memap dependencies ---------------------------------------------------------------------
     "intelhex>=2.3.0,<3.0.0",
     "prettytable>=3.12.0",
+    "linkoscope>=0.3.2",
 
     # mbed_tools dependencies ----------------------------------------------------------------
     "jinja2>=2.11.3",
@@ -171,7 +172,6 @@ select = [
     'PERF', # Unnecessary performance costs
     'PGH',  # Pygrep hooks
     'PIE',  # Unnecessary code
-    'PL',   # Pylint
     'PT',   # Pytest
     'PTH',  # Use Pathlib
     'PYI',  # Stub files
@@ -218,6 +218,7 @@ ignore = [
     'ERA001',  # commented-out-code
     'T201',    # print
     'ICN001',  # Unconventional (or, apparently, no) import alias
+    'C901',    # Function complexity
 ]
 
 # Allow "unsafe" fixes to be done automatically for the following:
@@ -251,7 +252,8 @@ pythonVersion = "3.10"
 include = [
     "python/mbed_tools/**",
     "python/mbed_platformio/**",
-    "python/mbed_license_checker/**"
+    "python/mbed_license_checker/**",
+    "python/memap/**"
 ]
 
 # For right now, we can configure basedpyright in relatively permissive mode.
