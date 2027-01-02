@@ -22,7 +22,9 @@
 #include "CacheAlignedBuffer.h"
 #include "MbedCRC.h"
 #include "mbed_critical.h"
+#include "ThisThread.h"
 #include <atomic>
+#include <chrono>
 #include <optional>
 
 #define TRACE_GROUP  "GEDMA"
@@ -61,9 +63,6 @@ namespace mbed {
         /// The buffer address shall only be set for the *last* descriptor, so that the entire chain is freed
         /// when the last descriptor is returned.
         std::array<net_stack_mem_buf_t *, TX_NUM_DESCS> descStackBuffers{};
-
-        /// EventFlag used to signal when a Tx descriptor becomes available
-        rtos::EventFlags txDescAvailFlag;
 
         /// CRC generator. Only used if appendCRC is true.
         MbedCRC<POLY_32BIT_ANSI, 32> crcGenerator;
@@ -203,10 +202,6 @@ namespace mbed {
                 ++txDescsOwnedByApplication;
 
                 returnedAnyDescriptors = true;
-            }
-
-            if(returnedAnyDescriptors) {
-                txDescAvailFlag.set(1);
             }
 
             return returnedAnyDescriptors;
@@ -352,15 +347,26 @@ namespace mbed {
             }
 
 
-            // Step 4: Wait for enough free Tx descriptors so bursts don't cause drops.
-            // link_out() holds macOpsMutex, so waiting for macTask() to reclaim descriptors
-            // would deadlock: it needs the same mutex. Reclaim directly under the lock.
-            // If the next descriptor still belongs to DMA, wait briefly and poll again.
-            while(txDescsOwnedByApplication < neededFreeDescs)
+            // Step 4: Wait for needed amount of buffers to be available.
+            // Note that, in my experience, it's better to block here, as dropping the packet
+            // due to not having enough buffers can create weird effects when the application sends
+            // lots of packets at once.
+            // Also, the MAC thread cannot run to reclaim Tx descriptors via the normal path while we are
+            // in this function because the `macOpsMutex` in CompositeEMAC is locked.
+            // This means we basically have no choice but to sit here and spinlock until
+            // the hardware completes transmission of (at least some of) the currently submitted
+            // packets.
+            while(true)
             {
-                if(!reclaimTxDescs())
+                reclaimTxDescs();
+
+                if(txDescsOwnedByApplication >= neededFreeDescs)
                 {
-                    txDescAvailFlag.wait_any_for(1, rtos::Kernel::Clock::duration_u32(1));
+                    break;
+                }
+                else
+                {
+                    rtos::ThisThread::sleep_for(std::chrono::milliseconds(1));
                 }
             }
 
